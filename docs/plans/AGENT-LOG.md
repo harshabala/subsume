@@ -218,3 +218,25 @@ Done:
 Verified:
 - `npm run ci`: typecheck clean, lint clean, 112 test files passed (766 tests passed), vite build passed.
 
+
+## 2026-11-29, Antigravity (Gemini)
+Workstream: Workstream 7 (Ship and tidy — Chrome Web Store submission checklist & package)
+Done:
+- Audited Chrome Web Store readiness in `store/` and `docs/`:
+  - Verified icons in `src/assets/icons/`: `icon16.png` (16×16), `icon48.png` (48×48), `icon128.png` (128×128); `icon-master.png` (512×512) is excluded from `subsume.zip`.
+  - Verified privacy policy in `docs/PRIVACY.md` and `docs/privacy.html` (last updated September 27, 2026, contact `harshabalakrishnan@proton.me`).
+  - Verified store screenshots in `store/screenshots/` (`01-popup.png` through `05-settings.png`, all 1280×800 PNG) and promo tiles in `store/assets/` (`promo-small-440x280.png` 440×280, `promo-marquee-1400x560.png` 1400×560).
+  - Updated `store/LISTING.md` to remove the stale `Active tab` permission bullet (`activeTab` was removed from `manifest.json`).
+  - Updated `store/SUBMISSION_CHECKLIST.md` to list verified icon, screenshot, and promo asset paths/sizes and `npm run verify-package`.
+  - Built and verified clean `subsume.zip` (gitignored at repo root, 26 files, 374,790 bytes / 366.0 KB / 0.36 MB, manifest `key` stripped).
+
+Verified:
+- `npm run build && npm run ci` -> TypeScript typecheck clean (`tsc --noEmit`), ESLint clean (`0` warnings), Vitest `112` test files passed (`766` tests passed), Vite build clean (`dist/background.js` 211.14 kB, `dist/content.js` 107.84 kB).
+- `npm run package && npm run verify-package` -> `subsume.zip` created (26 files, 374,790 bytes / 366.0 KB / 0.36 MB); `Verification passed.`
+- `npm run smoke` -> `SMOKE PASSED` (`first_save_seconds: 12.28`, `first_save_within_budget: true`, all 9 pages rendered, `reflect_new_tabs: 0`, `reflect_reuses_tab: true`, `popup_broken_images: 0`, `page_errors: []`, `service_worker_errors: []`).
+- `npm run audit:pages` -> Passed (exited 0, wrote `docs/audit/results/results.json`).
+
+Commits: 3355982 (store checklist & listing fix + audit results)
+Not verified: Live Chrome Web Store upload / Google OAuth production consent screen (requires owner account; did not sign in anywhere).
+Needs the owner: `feel` (accepting all 10 pages in `sign-off.html`), `publish` (Chrome Web Store developer account, GitHub Pages privacy URL live, Google Cloud OAuth consent screen in production mode, final store upload).
+Plan score: 8/10 (unchanged — remaining points require owner)
