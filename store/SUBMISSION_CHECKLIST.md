@@ -48,12 +48,16 @@ Do not use a private gist or login-walled page.
 ```bash
 cd /path/to/Subsume
 npm ci
-npm run ci        # typecheck + lint + test + build
-npm run package   # rebuilds dist/ and writes subsume.zip (no nested dist/, no source maps)
+npm run ci              # typecheck + lint + test + build
+npm run package         # rebuilds dist/ and writes subsume.zip (no nested dist/, no source maps, no manifest "key")
+npm run verify-package  # unzips subsume.zip to a temp dir and verifies MV3 manifest, icons, CSP, no secrets/remote code
 ```
 
-Equivalents: `npm run build` then `npm run zip`, or `node scripts/package-extension.mjs` after a build.
+Equivalents: `npm run release-check` runs `ci`, `package`, and `verify-package` in sequence.
 
+- [x] **(repo)** `npm run package` + `npm run verify-package` configured; `subsume.zip` is gitignored so no build binary or secret is committed.
+- [x] **(repo)** Icons verified in `src/assets/icons/`: `icon16.png` (16×16), `icon48.png` (48×48), `icon128.png` (128×128); `icon-master.png` (512×512) is excluded from `subsume.zip`.
+- [x] **(repo)** Screenshots verified in `store/screenshots/` (all 1280×800 PNG): `01-popup.png`, `02-library.png`, `03-capture.png`, `04-plaques.png`, `05-settings.png`. Promo tiles in `store/assets/`: `promo-small-440x280.png` (440×280), `promo-marquee-1400x560.png` (1400×560).
 - [ ] **(owner)** `subsume.zip` created at repo root (or replace prior zip).
 - [ ] Unzip and spot-check: `manifest.json`, `background.js`, `content.js`, icons (`16`/`48`/`128`), `ui/`.
 - [ ] **Do not** zip `src/`, `node_modules/`, tests, or the PEM key.

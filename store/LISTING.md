@@ -48,7 +48,6 @@ Subsume is client-side only. There is no Subsume backend that stores your taste 
 
 Permissions in plain language
 • Storage — keep your library and preferences on this device
-• Active tab — interact with the page when you use the extension UI
 • Notifications — optional digests or alerts you enable
 • Alarms — schedule those digests
 • Identity — optional Google sign-in for Drive backup and restore
