@@ -240,3 +240,20 @@ Commits: 3355982 (store checklist & listing fix + audit results)
 Not verified: Live Chrome Web Store upload / Google OAuth production consent screen (requires owner account; did not sign in anywhere).
 Needs the owner: `feel` (accepting all 10 pages in `sign-off.html`), `publish` (Chrome Web Store developer account, GitHub Pages privacy URL live, Google Cloud OAuth consent screen in production mode, final store upload).
 Plan score: 8/10 (unchanged — remaining points require owner)
+
+
+## 2026-11-29, Antigravity (ds-subsume)
+Workstream: North Star A1 — Design System (`design/subsume.fig`)
+Done:
+- Re-extracted `design/tokens.json` (249 tokens, 14 modes) and `design/motion.json` (33 keyframes, 42 `prefers-reduced-motion` blocks) via `python3 -I design/tools/extract_css_tokens.py . src/shared/tokens.css src`, capturing the 2026-11-25 contrast updates and 2026-11-27 reduced-motion additions.
+- Built `design/subsume.fig` using `openpencil` CLI 0.17.0 with 4 pages:
+  - `Tokens`: `Subsume Tokens` variable collection with Dark & Light modes (193 color variables), swatches, and typography scale.
+  - `Motion`: all 33 `@keyframes` with start, middle, and end poses, duration, easing, and reduced-motion behavior.
+  - `States`: main components (`btn-primary`, `btn-secondary`, `discovery-search-input`, `SanctuaryMediaCard`, `InlineNotice`, `GuidedTour / Modal`) across 8 states (`default`, `hover`, `active`, `focus`, `disabled`, `loading`, `empty`, `error`).
+  - `Screens`: 8 key screens (Home, Library, Search, Stats, Settings, Toolbar Popup, Capture Canvas, Museum Plaques).
+- Exported PNGs of all 4 pages to `design/screenshots/{tokens,motion,states,screens}.png`.
+- Note on 2026-11-25 commits: The 2026-11-25 `ui-ux-pro-max` commits in Grok's repos (`IntentLock b40f860`, `Conduit 9434adb`, `Lively a1f8b9c`) were Antigravity's, and Antigravity will not touch Grok's repos again.
+
+Verified:
+- `openpencil lint design/subsume.fig --preset strict`: `Lint issues: 0 errors, 160 warnings, 0 info` (after `--fix`).
+- `npm run build && npm run ci`: `tsc --noEmit` clean, `eslint src --max-warnings 0` clean, Vitest `112` test files / `766` tests passed, Vite build clean.
