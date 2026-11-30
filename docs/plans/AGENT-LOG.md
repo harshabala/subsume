@@ -272,6 +272,26 @@ Done:
 Verified:
 - `openpencil lint design/subsume.fig --preset strict`: `Lint issues: 0 errors, 1099 warnings, 0 info`.
 
+## 2026-11-30, Antigravity (A3a — Motion Page Interpolated Translate Fix)
+Workstream: North Star A3a — Fix Interpolated Translate Values (`design/subsume.fig`)
+Done:
+- Fixed 50% (`50% (interpolated)`) pose interpolation for all 18 `@keyframes` rows with `translateY` in `design/subsume.fig` (`Motion` page), updating both the `Pose 1` caption text and `Actor` `y` coordinate relative to `Guide`:
+  - `alerts-form-enter`, `alerts-form-exit`, `inline-notice-enter`, `inline-notice-exit`: `y:-6px` → `y:-3px` (`Actor.y: 9`)
+  - `modal-enter`: `y:4px` → `y:2px` (`Actor.y: 14`)
+  - `empty-projector-in`, `onboarding-step-enter`, `popup-suggestion-enter`: `y:6px` → `y:3px` (`Actor.y: 15`)
+  - `discoveryFeedIn`, `libraryCardIn`: `y:8px` → `y:4px` (`Actor.y: 16`)
+  - `poetic-modal-enter`, `poetic-modal-exit`, `sanctuary-modal-enter`, `sanctuary-modal-exit`: `y:8px · sc:0.98` → `y:4px · sc:0.98` (`Actor.y: 16`)
+  - `popupSlide`, `tourCardExit`: `y:8px · sc:0.99` → `y:4px · sc:0.99` (`Actor.y: 16`)
+  - `fadeInSanctuary`: `y:10px` → `y:5px` (`Actor.y: 17`)
+  - `tourCardEnter`: `y:12px · sc:0.99` → `y:6px · sc:0.99` (`Actor.y: 18`)
+- Kept `opacity` and `scale` interpolation intact across all 33 `@keyframes` rows.
+- Re-exported `design/screenshots/motion.png` (883.3 KB) and visually verified the updated 50% pose offsets and captions.
+- No product code changed.
+
+Verified:
+- `openpencil lint design/subsume.fig --preset strict --json`: `0` errors, `1099` warnings, `0` info.
+  - Top 3 warning rules: `consistent-spacing` (396), `no-default-names` (265), `consistent-radius` (248).
+
 ## 2026-11-30, Antigravity (A4 — Design review, proposals only)
 Workstream: North Star A4 — Design Review & Proposals (`design/CHANGES.md`, `design/subsume.fig`)
 Done:
@@ -302,3 +322,18 @@ Done:
   - `docs/DESIGN_AGENT_BRIEF.md`: §4 table marked `FilmGrain`, `[data-atmosphere]` presets, and `empty-projector-*` as unimplemented.
 - Updated `DESIGN.md`, `brand.md`, `design/README.md`, `CINEMATIC_JOURNAL_DESIGN_SPEC.md` (`:root` + motion timings), and `docs/DESIGN_AGENT_BRIEF.md` (§4 table) on `design/2026-11-30` to align with `design/tokens.json` and `design/motion.json`.
 - No product code (`src/`) changed.
+
+## 2026-11-30, Antigravity — Sync `design/2026-11-30` with A3a (`db74328`) & verify A4
+Workstream: Branch Sync & Lint Audit (`design/subsume.fig`, `design/screenshots/motion.png`)
+Done:
+- Merged `agent/north-star` (`db74328`) into `design/2026-11-30`.
+- Preserved all A4 updates in `design/subsume.fig` (contrast/glow/type-scale tokens and `home-digest-enter`, `poetic-pulse`, `subsume-pulse` proposals) while applying A3a's 18 `translateY` 50%-pose fixes on the `Motion` page (verified `modal-enter` `Pose 1` has `op:0.5 · y:2px` and `Actor.y: 14`).
+- Re-exported `design/screenshots/motion.png` (883.5 KB).
+- No product code (`src/`) changed.
+
+Verified:
+- `openpencil lint design/subsume.fig --preset strict --json`: `0` errors, `1103` warnings, `0` info.
+- Top 3 warning rules audit (no hidden product/UI issues):
+  - `consistent-spacing` (396): 100% on `Motion` page `Pose 0`–`Pose 3` cards (`gap: 6px`, `paddingTop/Bottom: 10px` outside OpenPencil's default spacing scale).
+  - `no-default-names` (265): 264 `"Text"` captions inside `Motion` `Pose 0`–`Pose 3` cards + 1 `"COMPONENT"` node.
+  - `consistent-radius` (248): 244 `3px` radii on `Motion` `Actor`/`Guide` stage rectangles + 4 `14px` radii on `Notch` nodes.
