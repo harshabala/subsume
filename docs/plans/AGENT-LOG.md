@@ -271,3 +271,23 @@ Done:
 
 Verified:
 - `openpencil lint design/subsume.fig --preset strict`: `Lint issues: 0 errors, 1099 warnings, 0 info`.
+
+## 2026-11-30, Antigravity (A3a — Motion Page Interpolated Translate Fix)
+Workstream: North Star A3a — Fix Interpolated Translate Values (`design/subsume.fig`)
+Done:
+- Fixed 50% (`50% (interpolated)`) pose interpolation for all 18 `@keyframes` rows with `translateY` in `design/subsume.fig` (`Motion` page), updating both the `Pose 1` caption text and `Actor` `y` coordinate relative to `Guide`:
+  - `alerts-form-enter`, `alerts-form-exit`, `inline-notice-enter`, `inline-notice-exit`: `y:-6px` → `y:-3px` (`Actor.y: 9`)
+  - `modal-enter`: `y:4px` → `y:2px` (`Actor.y: 14`)
+  - `empty-projector-in`, `onboarding-step-enter`, `popup-suggestion-enter`: `y:6px` → `y:3px` (`Actor.y: 15`)
+  - `discoveryFeedIn`, `libraryCardIn`: `y:8px` → `y:4px` (`Actor.y: 16`)
+  - `poetic-modal-enter`, `poetic-modal-exit`, `sanctuary-modal-enter`, `sanctuary-modal-exit`: `y:8px · sc:0.98` → `y:4px · sc:0.98` (`Actor.y: 16`)
+  - `popupSlide`, `tourCardExit`: `y:8px · sc:0.99` → `y:4px · sc:0.99` (`Actor.y: 16`)
+  - `fadeInSanctuary`: `y:10px` → `y:5px` (`Actor.y: 17`)
+  - `tourCardEnter`: `y:12px · sc:0.99` → `y:6px · sc:0.99` (`Actor.y: 18`)
+- Kept `opacity` and `scale` interpolation intact across all 33 `@keyframes` rows.
+- Re-exported `design/screenshots/motion.png` (883.3 KB) and visually verified the updated 50% pose offsets and captions.
+- No product code changed.
+
+Verified:
+- `openpencil lint design/subsume.fig --preset strict --json`: `0` errors, `1099` warnings, `0` info.
+  - Top 3 warning rules: `consistent-spacing` (396), `no-default-names` (265), `consistent-radius` (248).
