@@ -257,3 +257,17 @@ Done:
 Verified:
 - `openpencil lint design/subsume.fig --preset strict`: `Lint issues: 0 errors, 160 warnings, 0 info` (after `--fix`).
 - `npm run build && npm run ci`: `tsc --noEmit` clean, `eslint src --max-warnings 0` clean, Vitest `112` test files / `766` tests passed, Vite build clean.
+
+## 2026-11-30, Antigravity (A3 — Make the Motion pages real)
+Workstream: North Star A3 — Motion Page Real Poses (`design/subsume.fig`)
+Done:
+- Preserved before-state screenshot at `design/screenshots/motion-before.png`.
+- Updated all 33 `@keyframes` rows on the `Motion` page of `design/subsume.fig` from `design/motion.json` via `openpencil eval -w`:
+  - Rendered real `opacity`, `translateY`, `scale`, `scaleX`, `rotate`, `LAYER_BLUR`, `circle`/`inset` clip-path geometry, and semantic element colours (Subsume Cinema Red, save-ceremony gold, projector beam, backdrop scrim, skeleton, card surface) across `START (0%)`, `50%`, and `END (100%)`.
+  - Marked 30 keyframes lacking an explicit `50%` step as `"50% (interpolated)"` with interpolated values; kept `"MIDDLE (50%)"` for the 3 keyframes with explicit `50%` steps (`poetic-pulse`, `subsume-pulse`, `subsume-skeleton-pulse`).
+  - Added a fourth pose (`reduced-motion`) to every row showing the `@media (prefers-reduced-motion: reduce)` resting/instant state, alongside duration, easing, and reduced-motion metadata.
+- Re-exported `design/screenshots/motion.png` (881.9 KB) and visually verified distinct, accurate poses across all 33 keyframes.
+- No product code changed.
+
+Verified:
+- `openpencil lint design/subsume.fig --preset strict`: `Lint issues: 0 errors, 1099 warnings, 0 info`.
