@@ -271,3 +271,21 @@ Done:
 
 Verified:
 - `openpencil lint design/subsume.fig --preset strict`: `Lint issues: 0 errors, 1099 warnings, 0 info`.
+
+## 2026-11-30, Antigravity (A4 — Design review, proposals only)
+Workstream: North Star A4 — Design Review & Proposals (`design/CHANGES.md`, `design/subsume.fig`)
+Done:
+- Audited `design/subsume.fig`, `design/tokens.json`, `design/motion.json`, `design/screenshots/{tokens,motion,states,screens}.png`, and `src/ui/` styles using `unslop` (9-pass order), `impeccable`, `design-motion-principles`, and `fixing-accessibility`.
+- Wrote `design/CHANGES.md` with 10 prioritized proposals (WCAG AA contrast fixes for `--nav-section-fg`, `--page-subtitle-fg`, `--info-fg`, `--status-watched-fg`, `--success-fg`, `--fg-subtle`; raising `--font-size-xs` from `11px` to `12px`; removing `--ambient-glow-cool`/`--ambient-glow-warm` and `--gradient-accent`; replacing `home-digest-enter` `filter: blur(8px)` with `translateY(6px)` + `opacity`; removing infinite `poetic-pulse` / `subsume-pulse` loops; unifying `--transition-base` onto `var(--ease-out)`).
+- Updated `design/subsume.fig` variables, swatches, typography scale (`--font-size-xs` -> `12px`), and `Motion` page rows (`home-digest-enter`, `poetic-pulse`, `subsume-pulse`) to reflect the proposals visually.
+- Re-exported screenshots:
+  - `design/screenshots/tokens.png`
+  - `design/screenshots/motion.png`
+  - `design/screenshots/states.png`
+  - `design/screenshots/screens.png`
+- No product code changed.
+
+Verified:
+- `openpencil lint design/subsume.fig --preset strict`: `Lint issues: 0 errors, 1103 warnings, 0 info`.
+
+Waiting for the owner to run /egm:egm-drift-report .
