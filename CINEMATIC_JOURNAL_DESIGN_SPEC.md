@@ -62,25 +62,28 @@ Inspired by the **Criterion Collection, MUBI, literary journals, and screenplay 
 
 ```css
 :root {
-  /* Sanctuary Palette — Deep Velvet & Warm Parchment Accents */
-  --bg-sanctuary: hsl(240, 18%, 5%); /* Deep Obsidian Auditorium */
-  --bg-plaque: hsla(240, 15%, 11%, 0.85); /* Museum Plaque Glass */
-  --border-restraint: hsla(0, 0%, 100%, 0.08); /* Whisper Border */
-  
-  /* Editorial Typography */
-  --font-editorial: 'Newsreader', 'Cormorant Garamond', Georgia, serif;
-  --font-ui: 'Outfit', 'Inter', -apple-system, sans-serif;
-  
-  /* Literary Text Hierarchy */
-  --text-reflection: hsl(0, 0%, 96%); /* High-contrast Hero Reflection */
-  --text-artwork: hsl(0, 0%, 82%);
-  --text-title: hsl(240, 10%, 70%);
-  --text-meta: hsl(240, 10%, 50%);
-  --text-control: hsl(240, 10%, 32%); /* Quiet UI Controls */
+  /* Sanctuary Palette — Cinema Black + Rosso Corsa (from design/tokens.json) */
+  --bg-sanctuary: #181818;
+  --bg-plaque: hsla(0, 0%, 12%, 0.92);
+  --border-restraint: hsla(0, 0%, 100%, 0.08);
+  --primary: #da291c;
 
-  /* Cinematic Motion Easing (Slow Dolly & Focus Pulls) */
+  /* Wave 2 Monofont Typography */
+  --font-editorial: 'Courier Prime', 'Courier New', ui-monospace, monospace;
+  --font-ui: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', 'Courier New', monospace;
+
+  /* Literary Text Hierarchy (Sanctuary) */
+  --text-reflection: #ffffff;
+  --text-artwork: #d2d2d2;
+  --text-title: #969696;
+  --text-meta: #8f8f8f;
+  --text-control: #8a8a8a;
+
+  /* Cinematic Motion Easing & Durations (from design/motion.json) */
   --ease-focus-pull: cubic-bezier(0.25, 1, 0.5, 1);
-  --duration-curtain: 450ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-curtain: 280ms;
+  --duration-curtain-close: 220ms;
 }
 ```
 
@@ -130,9 +133,9 @@ To eliminate administrative cognitive friction, capture flows abandon rigid form
 ## 5. 🎞️ Cinematic Motion Philosophy
 
 Animation communicates emotional weight. Constant pulsing, continuous glowing, and bouncy spring physics are strictly prohibited.
-*   **The Slow Dolly:** Viewport modal arrivals transition via a 450ms slow opacity rise accompanied by a subtle 4px upward drift.
+*   **The Slow Dolly:** Viewport modal arrivals transition via `--duration-curtain` (`280ms`) opacity rise accompanied by a subtle `4px` upward drift (`--ease-focus-pull`).
 *   **The Focus Pull:** When typing begins in the reflection textarea, surrounding poster artwork and title metadata blur smoothly (`filter: blur(8px); opacity: 0.4`), placing 100% visual focus on the written prose.
-*   **The Curtain Close:** Dismissing overlays fades out quietly over 300ms without abrupt snapping.
+*   **The Curtain Close:** Dismissing overlays fades out quietly over `--duration-curtain-close` (`220ms`) without abrupt snapping.
 
 ---
 

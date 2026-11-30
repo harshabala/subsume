@@ -90,11 +90,11 @@ Reference file (Open Design): `subsume-cinephile-extension-2.html`
 | Tab context auto-fill | ✅ Yes |
 | Full **Diary dashboard** with movie card grid | ❌ No |
 | **SVG soundwave** chart (average emotions) | ❌ No |
-| **Film grain** shader overlay | ❌ No |
-| **Cinema atmosphere** presets (sunset/emerald/french) | ❌ No |
+| **Film grain** shader overlay | ✅ Yes (`src/ui/components/FilmGrain.tsx`, `--grain-opacity-*`) |
+| **Cinema atmosphere** presets (sunset/emerald/french) | ✅ Yes (`[data-atmosphere]` in `src/shared/tokens.css`) |
 | **Gallery Light** theme toggle in mockup UI | ❌ No (Settings has White Canvas instead) |
 | Delete card → recalculate chart | ❌ No |
-| Empty state “projection” card | ⚠️ Partial (popup empty only) |
+| Empty state “projection” card | ✅ Yes (`empty-projector-*` in `emotional-components.css`) |
 
 **Fonts in mockup:** Playfair Display + Plus Jakarta Sans (historical)  
 **Fonts in extension:** Courier Prime + IBM Plex Mono (Wave 2 identity lock)  

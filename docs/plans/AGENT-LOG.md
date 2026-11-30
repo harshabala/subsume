@@ -289,3 +289,16 @@ Verified:
 - `openpencil lint design/subsume.fig --preset strict`: `Lint issues: 0 errors, 1103 warnings, 0 info`.
 
 Waiting for the owner to run /egm:egm-drift-report .
+
+## 2026-11-30, Antigravity (A5 — EGM drift report & doc rewrites)
+Workstream: North Star A5 — Design Doc Drift Check (`docs/reviews/egm/2026-11-30_DRIFT_REPORT.md`)
+Done:
+- Audited all 5 design docs (`DESIGN.md`, `brand.md`, `CINEMATIC_JOURNAL_DESIGN_SPEC.md`, `design/README.md`, `docs/DESIGN_AGENT_BRIEF.md`) against `src/shared/tokens.css`, `src/shared/shadowTokens.ts`, `src/shared/types.ts`, `src/ui/styles/`, `src/styles/fonts.css`, `design/tokens.json`, and `design/motion.json`.
+- Wrote `docs/reviews/egm/2026-11-30_DRIFT_REPORT.md` using `egm-drift-report` format. All 5 docs had reportable drift:
+  - `DESIGN.md`: light-mode `--bg-overlay` (`#ebebeb` vs `#ffffff`), font loading (local `@font-face` in `src/styles/fonts.css` vs Google Fonts / `SHADOW_FONT_STYLESHEET`), legacy infinite pulses >300ms, `shadowTokens.ts` `--destructive` (`#ef4444` vs `#ea580c`), undocumented atmosphere & aura tokens.
+  - `brand.md`: dark `--fg-subtle` (`#8a8a8a` vs `#666666`), `--on-primary` vs `--on-primary-fg`, font loading mechanism, >300ms legacy pulses, incomplete deprecated `--gold*` alias list.
+  - `CINEMATIC_JOURNAL_DESIGN_SPEC.md`: superseded `:root` palette/type block (`Newsreader`/`Outfit`, `450ms`), motion timings (`450ms`/`300ms` vs `280ms`/`220ms`), and `LibraryItem` schema drift vs `src/shared/types.ts`.
+  - `design/README.md`: mode count (`13` vs `14`) and pre-OpenPencil status.
+  - `docs/DESIGN_AGENT_BRIEF.md`: §4 table marked `FilmGrain`, `[data-atmosphere]` presets, and `empty-projector-*` as unimplemented.
+- Updated `DESIGN.md`, `brand.md`, `design/README.md`, `CINEMATIC_JOURNAL_DESIGN_SPEC.md` (`:root` + motion timings), and `docs/DESIGN_AGENT_BRIEF.md` (§4 table) on `design/2026-11-30` to align with `design/tokens.json` and `design/motion.json`.
+- No product code (`src/`) changed.

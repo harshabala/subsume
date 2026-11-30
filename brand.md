@@ -24,12 +24,12 @@ Voice: plaque, inscription, archive, dossier — archival / manuscript language,
 | `--bg-overlay` / surface | `#303030` | Cards |
 | `--fg-base` / ink | `#ffffff` | Strong text on dark |
 | `--fg-muted` / body | `#969696` | Secondary copy |
-| `--fg-subtle` / muted | `#666666` | Meta / control |
+| `--fg-subtle` / muted | `#8a8a8a` | Meta / control (`#595959` in light mode) |
 | `--primary` | `#da291c` | Rosso Corsa — **primary CTAs only** |
 | `--primary-soft` | `rgba(218, 41, 28, 0.10)` | Soft fills / chips |
 | `--primary-hover` | `#9d2211` | Hover |
 | `--primary-pressed` | `#b01e0a` | Active / pressed |
-| `--on-primary` | `#ffffff` | Text on primary |
+| `--on-primary-fg` | `#ffffff` | Text on primary (`--primary-foreground` alias) |
 | `--ring` | `#da291c` | Focus ring |
 
 ### Light Mode — White Canvas
@@ -64,7 +64,7 @@ Voice: plaque, inscription, archive, dossier — archival / manuscript language,
 
 **Do not use:** Inter as product type; Newsreader/Outfit dual-type (superseded); JetBrains Mono / Fira Code / Cascadia as the *display* face (IDE smell). Cascadia may appear only as a Plex Mono fallback.
 
-Loaded from Google Fonts in `index.html`, `popup.html`, and Shadow DOM via `shadowTokens.ts`.
+Loaded locally via `@font-face` in `src/styles/fonts.css`, and Shadow DOM local fallbacks in `src/shared/shadowTokens.ts`.
 
 ## Naming hygiene
 
@@ -72,15 +72,15 @@ Loaded from Google Fonts in `index.html`, `popup.html`, and Shadow DOM via `shad
 |---|---|
 | `.sanctuary-btn-primary` | `.sanctuary-btn-gold` |
 | `.btn-sanctuary-primary` | `.btn-sanctuary-gold` |
-| `--brand-text` / `--brand-soft-bg` | `--gold-text` / `--gold-soft-bg` |
+| `--brand-text` / `--brand-soft-bg` / `--brand-border` | `--gold-text` / `--gold-soft-bg` / `--accent-gold-border` |
 
-`--gold` and related tokens still resolve to Rosso primary for compatibility.
+`--gold`, `--accent-gold`, `--accent-gold-border-strong`, and `--gold-text-soft` also remain as aliases resolving to Rosso primary for compatibility.
 
 ## Motion
 
-- User-facing motion ≤ **300ms**
+- User-facing transitions ≤ **300ms** (`--duration-instant` 100ms, `--duration-fast` 130ms, `--duration-normal` 220ms, `--duration-slow` 260ms, `--duration-soft-settle` 280ms; legacy infinite pulses in `design/motion.json` are tracked in `design/CHANGES.md`)
 - Modal enter `--duration-curtain` 280ms; exit `--duration-curtain-close` 220ms
-- Prefer `--ease-out` / `--ease-focus-pull`
+- Prefer `--ease-out` (`cubic-bezier(0.16, 1, 0.3, 1)`), `--ease-focus-pull` (`cubic-bezier(0.25, 1, 0.5, 1)`), and `--ease-soft-settle`
 - Prefer `@media (hover: hover) and (pointer: fine)` for hover lifts
 
 ## Out of scope

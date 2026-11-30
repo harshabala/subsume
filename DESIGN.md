@@ -28,7 +28,8 @@ This is **not** a Ferrari marketing site. Rosso Corsa is borrowed voltage only �
 |------|--------|------|-------|
 | Canvas | `--bg-base` | `#181818` | `#f7f7f7` |
 | Elevated | `--bg-elevated` | `#242424` | `#ffffff` |
-| Card / overlay | `--bg-overlay` / `--card` | `#303030` | `#ffffff` |
+| Card | `--card` | `#303030` | `#ffffff` |
+| Overlay | `--bg-overlay` | `#303030` | `#ebebeb` |
 | Ink | `--fg-base` | `#ffffff` | `#181818` |
 | Body | `--fg-muted` | `#969696` | `#666666` |
 | Brand primary | `--primary` | `#da291c` | `#da291c` |
@@ -61,7 +62,7 @@ Monofont system (no dual serif/sans pairing):
 
 **Avoid as display face:** JetBrains Mono, Fira Code, Cascadia Code (developer-tool smell). Cascadia may appear only in the Plex Mono fallback stack.
 
-**Load:** Google Fonts in `src/ui/index.html`, `src/ui/popup.html`, and `SHADOW_FONT_STYLESHEET` in `shadowTokens.ts`.
+**Load:** Local `@font-face` declarations in `src/styles/fonts.css` for the app/popup, and local system/installed fallbacks in `SHADOW_TOKEN_CSS` (`src/shared/shadowTokens.ts` — content scripts never request third-party font origins).
 
 ---
 
@@ -70,8 +71,9 @@ Monofont system (no dual serif/sans pairing):
 - Radius: tight sanctuary (`--radius-sm` 2px, `--radius-md` 4px, `--radius-none` 0 for sharp CTAs where applied).
 - Spacing ladder includes `--spacing-3xl`…`--spacing-super` (48–128px) for editorial air; dense chrome may use smaller steps.
 - Shadows: soft, tinted — not harsh multi-tier SaaS stacks on every card.
-- Motion: user-facing ≤ **300ms**; curtain enter/exit tokens; `prefers-reduced-motion` nuclear coverage on shell and popup.
+- Motion: user-facing transitions ≤ **300ms** (`--duration-instant` 100ms, `--duration-fast` 130ms, `--duration-normal` 220ms, `--duration-slow` 260ms, `--duration-curtain` 280ms, `--duration-curtain-close` 220ms, `--duration-soft-settle` 280ms); `prefers-reduced-motion` coverage across shell, popup, and content overlays (`design/motion.json`). Note: loading/ambient pulses (`poetic-pulse` 1.8s, `subsume-pulse` 1.5s, `subsume-skeleton-pulse` 1.5s, `subsume-ui-spin` 0.8s) are legacy exceptions tracked in `design/CHANGES.md`.
 - Hover lifts: gate with `@media (hover: hover) and (pointer: fine)`.
+- Atmospheres & Aura: `data-atmosphere` presets (`sunset`, `emerald`, `french`) and emotional aura tokens (`--color-awe`, `--color-melancholy`, `--color-tension`, `--color-warmth`, `--grain-opacity-popup`, `--grain-opacity-app`) live in `src/shared/tokens.css` and `design/tokens.json`.
 
 ---
 
