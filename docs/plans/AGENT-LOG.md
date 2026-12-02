@@ -271,3 +271,22 @@ Done:
 
 Verified:
 - `openpencil lint design/subsume.fig --preset strict`: `Lint issues: 0 errors, 1099 warnings, 0 info`.
+
+## 2026-12-02, Antigravity (Full Design Capture — `design/full`)
+Workstream: Full Design Capture in OpenPencil (`DESIGN-FULL-2026-11-30.md`)
+Done:
+- Cut branch `design/full` from `origin/main` (`d344bc5`). No product code changed.
+- Created code-verified `design/inventory.md` with `source: file:line` citations: `24` screens, `27` components (`21` `src/ui/components/**` + `6` core controls), `67` variants/states, and `7` user flows across Dark/Light themes, 4 cinema atmospheres, reduced motion, high contrast, popup (`360px`), and desktop/mobile breakpoints.
+- Created `design/tools/build_full_fig.mjs` and built the 6-page `design/subsume.fig` (`3679` nodes):
+  - `Tokens` (`1229` nodes) and `Motion` (`1019` nodes) preserved, plus `FLOAT` variables (`space/*`, `radius/*`, `font/size/*`) added to `Subsume Tokens`.
+  - `Components` (`164` nodes): `27` `COMPONENT_SET`s / `67` `COMPONENT` variants bound to `Subsume Tokens` color & dimension variables with `source: file:line` descriptions.
+  - `States` (`352` nodes): 27 component rows rendered as live instances of every variant/state.
+  - `Screens` (`543` nodes): all 24 inventory screens in both `Dark` and `Light` modes (`48` frames, `Screen / <name>`) composed from component instances.
+  - `Flows` (`372` nodes): all 7 user flows rendered left-to-right with `17` labelled `createConnector()` edges.
+- Generated `design/component-map.json`, `design/fig.json`, and updated `design/README.md` with the 100% coverage table and regenerate steps.
+- Exported all 6 pages to `design/screenshots/{tokens,motion,components,states,screens,flows}.png`.
+
+Verified:
+- `openpencil info design/subsume.fig`: `6 pages, 3679 nodes` (`27 COMPONENT_SET`, `67 COMPONENT`, `304 INSTANCE`, `17 CONNECTOR`).
+- `openpencil lint design/subsume.fig --preset strict`: `0 errors, 3316 warnings, 0 info` (resolved all initial `color-contrast` errors by switching dark/light text bindings to `brand/text/soft` and `fg/secondary`).
+- Plan score: `8/10` (unchanged — remaining points require owner `feel` and `publish`).
