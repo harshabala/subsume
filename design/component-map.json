@@ -1,0 +1,761 @@
+{
+  "product": "Subsume",
+  "components": [
+    {
+      "id": "788979594:19",
+      "name": "Button",
+      "type": "COMPONENT_SET",
+      "source": "src/ui/pages/Settings.tsx:1148",
+      "variants": [
+        {
+          "id": "788979594:5",
+          "name": "Variant=Primary, State=Default"
+        },
+        {
+          "id": "788979594:7",
+          "name": "Variant=Primary, State=Hover"
+        },
+        {
+          "id": "788979594:9",
+          "name": "Variant=Primary, State=Focus"
+        },
+        {
+          "id": "788979594:11",
+          "name": "Variant=Primary, State=Disabled"
+        },
+        {
+          "id": "788979594:13",
+          "name": "Variant=Primary, State=Loading"
+        },
+        {
+          "id": "788979594:15",
+          "name": "Variant=Restraint, State=Default"
+        },
+        {
+          "id": "788979594:17",
+          "name": "Variant=Danger, State=Default"
+        }
+      ]
+    },
+    {
+      "id": "788979594:29",
+      "name": "Input",
+      "type": "COMPONENT_SET",
+      "source": "src/ui/pages/Search.tsx:120",
+      "variants": [
+        {
+          "id": "788979594:21",
+          "name": "State=Default"
+        },
+        {
+          "id": "788979594:23",
+          "name": "State=Focus"
+        },
+        {
+          "id": "788979594:25",
+          "name": "State=Disabled"
+        },
+        {
+          "id": "788979594:27",
+          "name": "State=Error"
+        }
+      ]
+    },
+    {
+      "id": "788979594:37",
+      "name": "Select",
+      "type": "COMPONENT_SET",
+      "source": "src/ui/components/archive/ArchiveControls.tsx:33",
+      "variants": [
+        {
+          "id": "788979594:31",
+          "name": "State=Default"
+        },
+        {
+          "id": "788979594:33",
+          "name": "State=Focus"
+        },
+        {
+          "id": "788979594:35",
+          "name": "State=Disabled"
+        }
+      ]
+    },
+    {
+      "id": "788979594:45",
+      "name": "CheckboxToggle",
+      "type": "COMPONENT_SET",
+      "source": "src/ui/pages/Settings.tsx:545",
+      "variants": [
+        {
+          "id": "788979594:39",
+          "name": "State=Unchecked"
+        },
+        {
+          "id": "788979594:41",
+          "name": "State=Checked"
+        },
+        {
+          "id": "788979594:43",
+          "name": "State=Focus"
+        }
+      ]
+    },
+    {
+      "id": "788979594:51",
+      "name": "RangeSlider",
+      "type": "COMPONENT_SET",
+      "source": "src/ui/components/DetailModal.tsx:1080",
+      "variants": [
+        {
+          "id": "788979594:47",
+          "name": "State=Unset"
+        },
+        {
+          "id": "788979594:49",
+          "name": "State=Committed"
+        }
+      ]
+    },
+    {
+      "id": "788979594:59",
+      "name": "Combobox",
+      "type": "COMPONENT_SET",
+      "source": "src/ui/popup.tsx:536",
+      "variants": [
+        {
+          "id": "788979594:53",
+          "name": "State=Closed"
+        },
+        {
+          "id": "788979594:55",
+          "name": "State=Loading"
+        },
+        {
+          "id": "788979594:57",
+          "name": "State=Open"
+        }
+      ]
+    },
+    {
+      "id": "788979594:63",
+      "name": "ArchiveHeader",
+      "type": "COMPONENT_SET",
+      "source": "src/ui/components/archive/ArchiveHeader.tsx:2",
+      "variants": [
+        {
+          "id": "788979594:61",
+          "name": "State=Default"
+        }
+      ]
+    },
+    {
+      "id": "788979594:71",
+      "name": "IntentNavigation",
+      "type": "COMPONENT_SET",
+      "source": "src/ui/components/archive/IntentNavigation.tsx:54",
+      "variants": [
+        {
+          "id": "788979594:65",
+          "name": "State=All"
+        },
+        {
+          "id": "788979594:67",
+          "name": "State=ScreenActive"
+        },
+        {
+          "id": "788979594:69",
+          "name": "State=Expanded"
+        }
+      ]
+    },
+    {
+      "id": "788979594:77",
+      "name": "ArchiveControls",
+      "type": "COMPONENT_SET",
+      "source": "src/ui/components/archive/ArchiveControls.tsx:10",
+      "variants": [
+        {
+          "id": "788979594:73",
+          "name": "State=Default"
+        },
+        {
+          "id": "788979594:75",
+          "name": "State=ActiveQuery"
+        }
+      ]
+    },
+    {
+      "id": "788979594:83",
+      "name": "TagFilterBar",
+      "type": "COMPONENT_SET",
+      "source": "src/ui/components/archive/ArchiveControls.tsx:55",
+      "variants": [
+        {
+          "id": "788979594:79",
+          "name": "State=AllSelected"
+        },
+        {
+          "id": "788979594:81",
+          "name": "State=TagSelected"
+        }
+      ]
+    },
+    {
+      "id": "788979594:93",
+      "name": "HardcoverSpineCard",
+      "type": "COMPONENT_SET",
+      "source": "src/ui/components/archive/HardcoverSpineCard.tsx:28",
+      "variants": [
+        {
+          "id": "788979594:85",
+          "name": "Medium=Movie, State=Default"
+        },
+        {
+          "id": "788979594:87",
+          "name": "Medium=Book, State=Default"
+        },
+        {
+          "id": "788979594:89",
+          "name": "Medium=Movie, State=DossierOpen"
+        },
+        {
+          "id": "788979594:91",
+          "name": "Medium=Movie, State=RemoveConfirm"
+        }
+      ]
+    },
+    {
+      "id": "788979594:101",
+      "name": "AuraVisualizer",
+      "type": "COMPONENT_SET",
+      "source": "src/ui/components/AuraVisualizer.tsx:13",
+      "variants": [
+        {
+          "id": "788979594:95",
+          "name": "Variant=Sanctuary, State=Default"
+        },
+        {
+          "id": "788979594:97",
+          "name": "Variant=Sanctuary, State=Ceremony"
+        },
+        {
+          "id": "788979594:99",
+          "name": "Variant=Popup, State=Default"
+        }
+      ]
+    },
+    {
+      "id": "788979594:107",
+      "name": "EmotionalSliders",
+      "type": "COMPONENT_SET",
+      "source": "src/ui/components/EmotionalSliders.tsx:13",
+      "variants": [
+        {
+          "id": "788979594:103",
+          "name": "Variant=Sanctuary, State=Default"
+        },
+        {
+          "id": "788979594:105",
+          "name": "Variant=Popup, State=Default"
+        }
+      ]
+    },
+    {
+      "id": "788979594:113",
+      "name": "EmotionalWeatherChart",
+      "type": "COMPONENT_SET",
+      "source": "src/ui/components/EmotionalWeatherChart.tsx:28",
+      "variants": [
+        {
+          "id": "788979594:109",
+          "name": "State=Populated"
+        },
+        {
+          "id": "788979594:111",
+          "name": "State=Empty"
+        }
+      ]
+    },
+    {
+      "id": "788979594:119",
+      "name": "EmptyStateProjection",
+      "type": "COMPONENT_SET",
+      "source": "src/ui/components/EmptyStateProjection.tsx:21",
+      "variants": [
+        {
+          "id": "788979594:115",
+          "name": "State=SingleAction"
+        },
+        {
+          "id": "788979594:117",
+          "name": "State=MultiAction"
+        }
+      ]
+    },
+    {
+      "id": "788979594:125",
+      "name": "ExpandableReflection",
+      "type": "COMPONENT_SET",
+      "source": "src/ui/components/ExpandableReflection.tsx:15",
+      "variants": [
+        {
+          "id": "788979594:121",
+          "name": "State=Collapsed"
+        },
+        {
+          "id": "788979594:123",
+          "name": "State=Expanded"
+        }
+      ]
+    },
+    {
+      "id": "788979594:133",
+      "name": "ExperienceHistory",
+      "type": "COMPONENT_SET",
+      "source": "src/ui/components/ExperienceHistory.tsx:52",
+      "variants": [
+        {
+          "id": "788979594:127",
+          "name": "State=Populated"
+        },
+        {
+          "id": "788979594:129",
+          "name": "State=Loading"
+        },
+        {
+          "id": "788979594:131",
+          "name": "State=Error"
+        }
+      ]
+    },
+    {
+      "id": "788979594:141",
+      "name": "ReflectionTimeline",
+      "type": "COMPONENT_SET",
+      "source": "src/ui/components/ReflectionTimeline.tsx:40",
+      "variants": [
+        {
+          "id": "788979594:135",
+          "name": "State=Populated"
+        },
+        {
+          "id": "788979594:137",
+          "name": "State=Empty"
+        },
+        {
+          "id": "788979594:139",
+          "name": "State=Error"
+        }
+      ]
+    },
+    {
+      "id": "788979594:147",
+      "name": "FilmGrain",
+      "type": "COMPONENT_SET",
+      "source": "src/ui/components/FilmGrain.tsx:14",
+      "variants": [
+        {
+          "id": "788979594:143",
+          "name": "State=Active"
+        },
+        {
+          "id": "788979594:145",
+          "name": "State=ReducedMotion"
+        }
+      ]
+    },
+    {
+      "id": "788979594:151",
+      "name": "PlatformChips",
+      "type": "COMPONENT_SET",
+      "source": "src/ui/components/PlatformChips.tsx:11",
+      "variants": [
+        {
+          "id": "788979594:149",
+          "name": "State=Default"
+        }
+      ]
+    },
+    {
+      "id": "788979594:157",
+      "name": "PosterImage",
+      "type": "COMPONENT_SET",
+      "source": "src/ui/components/PosterImage.tsx:11",
+      "variants": [
+        {
+          "id": "788979594:153",
+          "name": "State=Loaded"
+        },
+        {
+          "id": "788979594:155",
+          "name": "State=Fallback"
+        }
+      ]
+    },
+    {
+      "id": "788979594:161",
+      "name": "DiscoveryFeedCard",
+      "type": "COMPONENT_SET",
+      "source": "src/ui/components/DiscoveryFeedCard.tsx:23",
+      "variants": [
+        {
+          "id": "788979594:159",
+          "name": "State=Default"
+        }
+      ]
+    },
+    {
+      "id": "788979594:169",
+      "name": "SanctuaryMediaCard",
+      "type": "COMPONENT_SET",
+      "source": "src/ui/components/SanctuaryMediaCard.tsx:24",
+      "variants": [
+        {
+          "id": "788979594:163",
+          "name": "State=Default"
+        },
+        {
+          "id": "788979594:165",
+          "name": "State=Adding"
+        },
+        {
+          "id": "788979594:167",
+          "name": "State=Added"
+        }
+      ]
+    },
+    {
+      "id": "788979594:173",
+      "name": "RecommendationMediaCard",
+      "type": "COMPONENT_SET",
+      "source": "src/ui/components/RecommendationMediaCard.tsx:14",
+      "variants": [
+        {
+          "id": "788979594:171",
+          "name": "State=Default"
+        }
+      ]
+    },
+    {
+      "id": "788979594:179",
+      "name": "RecommendationAiCard",
+      "type": "COMPONENT_SET",
+      "source": "src/ui/components/RecommendationAiCard.tsx:15",
+      "variants": [
+        {
+          "id": "788979594:175",
+          "name": "State=Default"
+        },
+        {
+          "id": "788979594:177",
+          "name": "State=Added"
+        }
+      ]
+    },
+    {
+      "id": "788979594:187",
+      "name": "InlineNotice",
+      "type": "COMPONENT_SET",
+      "source": "src/ui/components/NoticeProvider.tsx:27",
+      "variants": [
+        {
+          "id": "788979594:181",
+          "name": "Tone=Info"
+        },
+        {
+          "id": "788979594:183",
+          "name": "Tone=Success"
+        },
+        {
+          "id": "788979594:185",
+          "name": "Tone=Error"
+        }
+      ]
+    },
+    {
+      "id": "788979594:191",
+      "name": "Icon",
+      "type": "COMPONENT_SET",
+      "source": "src/ui/components/icons.tsx:9",
+      "variants": [
+        {
+          "id": "788979594:189",
+          "name": "State=Decorative"
+        }
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "id": "788979594:547",
+      "name": "Screen / App Shell Skeleton (Dark)",
+      "source": null
+    },
+    {
+      "id": "788979594:556",
+      "name": "Screen / App Shell Skeleton (Light)",
+      "source": null
+    },
+    {
+      "id": "788979594:565",
+      "name": "Screen / Onboarding (Dark)",
+      "source": null
+    },
+    {
+      "id": "788979594:576",
+      "name": "Screen / Onboarding (Light)",
+      "source": null
+    },
+    {
+      "id": "788979594:587",
+      "name": "Screen / Home (Discovery) (Dark)",
+      "source": null
+    },
+    {
+      "id": "788979594:598",
+      "name": "Screen / Home (Discovery) (Light)",
+      "source": null
+    },
+    {
+      "id": "788979594:609",
+      "name": "Screen / Library (Archive) (Dark)",
+      "source": null
+    },
+    {
+      "id": "788979594:624",
+      "name": "Screen / Library (Archive) (Light)",
+      "source": null
+    },
+    {
+      "id": "788979594:639",
+      "name": "Screen / Search (Dark)",
+      "source": null
+    },
+    {
+      "id": "788979594:650",
+      "name": "Screen / Search (Light)",
+      "source": null
+    },
+    {
+      "id": "788979594:661",
+      "name": "Screen / Recommendations (Dark)",
+      "source": null
+    },
+    {
+      "id": "788979594:672",
+      "name": "Screen / Recommendations (Light)",
+      "source": null
+    },
+    {
+      "id": "788979594:683",
+      "name": "Screen / NewReleases (Now Showing) (Dark)",
+      "source": null
+    },
+    {
+      "id": "788979594:694",
+      "name": "Screen / NewReleases (Now Showing) (Light)",
+      "source": null
+    },
+    {
+      "id": "788979594:705",
+      "name": "Screen / People (Creators) (Dark)",
+      "source": null
+    },
+    {
+      "id": "788979594:716",
+      "name": "Screen / People (Creators) (Light)",
+      "source": null
+    },
+    {
+      "id": "788979594:727",
+      "name": "Screen / FilmographyView (Dark)",
+      "source": null
+    },
+    {
+      "id": "788979594:738",
+      "name": "Screen / FilmographyView (Light)",
+      "source": null
+    },
+    {
+      "id": "788979594:749",
+      "name": "Screen / Stats (House Stats) (Dark)",
+      "source": null
+    },
+    {
+      "id": "788979594:760",
+      "name": "Screen / Stats (House Stats) (Light)",
+      "source": null
+    },
+    {
+      "id": "788979594:771",
+      "name": "Screen / Alerts (Premiere Alerts) (Dark)",
+      "source": null
+    },
+    {
+      "id": "788979594:782",
+      "name": "Screen / Alerts (Premiere Alerts) (Light)",
+      "source": null
+    },
+    {
+      "id": "788979594:793",
+      "name": "Screen / Settings (Dark)",
+      "source": null
+    },
+    {
+      "id": "788979594:806",
+      "name": "Screen / Settings (Light)",
+      "source": null
+    },
+    {
+      "id": "788979594:819",
+      "name": "Screen / Popup — Overview (Dark)",
+      "source": null
+    },
+    {
+      "id": "788979594:830",
+      "name": "Screen / Popup — Overview (Light)",
+      "source": null
+    },
+    {
+      "id": "788979594:841",
+      "name": "Screen / Popup — Log View (Dark)",
+      "source": null
+    },
+    {
+      "id": "788979594:854",
+      "name": "Screen / Popup — Log View (Light)",
+      "source": null
+    },
+    {
+      "id": "788979594:867",
+      "name": "Screen / DetailModal (Dark)",
+      "source": null
+    },
+    {
+      "id": "788979594:884",
+      "name": "Screen / DetailModal (Light)",
+      "source": null
+    },
+    {
+      "id": "788979594:901",
+      "name": "Screen / FirstInscriptionGate (Dark)",
+      "source": null
+    },
+    {
+      "id": "788979594:910",
+      "name": "Screen / FirstInscriptionGate (Light)",
+      "source": null
+    },
+    {
+      "id": "788979594:919",
+      "name": "Screen / GuidedTour (Dark)",
+      "source": null
+    },
+    {
+      "id": "788979594:928",
+      "name": "Screen / GuidedTour (Light)",
+      "source": null
+    },
+    {
+      "id": "788979594:937",
+      "name": "Screen / PoeticCaptureCanvas (Dark)",
+      "source": null
+    },
+    {
+      "id": "788979594:950",
+      "name": "Screen / PoeticCaptureCanvas (Light)",
+      "source": null
+    },
+    {
+      "id": "788979594:963",
+      "name": "Screen / SettingsDiagnosticsPanel (Dark)",
+      "source": null
+    },
+    {
+      "id": "788979594:976",
+      "name": "Screen / SettingsDiagnosticsPanel (Light)",
+      "source": null
+    },
+    {
+      "id": "788979594:989",
+      "name": "Screen / Mobile Nav Drawer (Dark)",
+      "source": null
+    },
+    {
+      "id": "788979594:998",
+      "name": "Screen / Mobile Nav Drawer (Light)",
+      "source": null
+    },
+    {
+      "id": "788979594:1007",
+      "name": "Screen / AuteurScreenplayDock (Dark)",
+      "source": null
+    },
+    {
+      "id": "788979594:1016",
+      "name": "Screen / AuteurScreenplayDock (Light)",
+      "source": null
+    },
+    {
+      "id": "788979594:1025",
+      "name": "Screen / HoverCard (Dark)",
+      "source": null
+    },
+    {
+      "id": "788979594:1038",
+      "name": "Screen / HoverCard (Light)",
+      "source": null
+    },
+    {
+      "id": "788979594:1051",
+      "name": "Screen / MuseumPlaqueOverlay (Dark)",
+      "source": null
+    },
+    {
+      "id": "788979594:1060",
+      "name": "Screen / MuseumPlaqueOverlay (Light)",
+      "source": null
+    },
+    {
+      "id": "788979594:1069",
+      "name": "Screen / BookPlaqueManager (Dark)",
+      "source": null
+    },
+    {
+      "id": "788979594:1078",
+      "name": "Screen / BookPlaqueManager (Light)",
+      "source": null
+    }
+  ],
+  "flows": [
+    {
+      "id": "788979594:1090",
+      "name": "Flow 1: First Run & Onboarding"
+    },
+    {
+      "id": "788979594:1160",
+      "name": "Flow 2: Web Detection -> Capture"
+    },
+    {
+      "id": "788979594:1223",
+      "name": "Flow 3: Popup Quick-Log"
+    },
+    {
+      "id": "788979594:1267",
+      "name": "Flow 4: Archive Browse -> DetailModal"
+    },
+    {
+      "id": "788979594:1323",
+      "name": "Flow 5: Discovery -> Search -> Recs"
+    },
+    {
+      "id": "788979594:1386",
+      "name": "Flow 6: Stats & Premiere Alerts"
+    },
+    {
+      "id": "788979594:1428",
+      "name": "Flow 7: Settings, Drive Sync & Diagnostics"
+    }
+  ]
+}

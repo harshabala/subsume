@@ -1,0 +1,23 @@
+{
+  "product": "Subsume",
+  "slug": "subsume",
+  "fig": "design/subsume.fig",
+  "tokens": "design/tokens.json",
+  "motion": "design/motion.json",
+  "inventory": "design/inventory.md",
+  "componentMap": "design/component-map.json",
+  "pages": ["Tokens", "Motion", "Components", "States", "Screens", "Flows"],
+  "modes": ["Dark", "Light"],
+  "counts": {
+    "screens": 24,
+    "screenFrames": 48,
+    "components": 27,
+    "variantsAndStates": 67,
+    "flows": 7
+  },
+  "regenerate": {
+    "tokensAndMotion": "python3 -I design/tools/extract_css_tokens.py . src/shared/tokens.css src",
+    "fullFig": "node design/tools/build_full_fig.mjs",
+    "lint": "openpencil lint design/subsume.fig --preset strict"
+  }
+}
