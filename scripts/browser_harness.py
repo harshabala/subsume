@@ -1,4 +1,4 @@
-"""Shared real-browser harness for scripts/smoke_extension.py and scripts/audit_pages.py.
+"""Real-browser harness for scripts/smoke_extension.py.
 
 Loads dist/ as an unpacked extension into a fresh temporary Chromium profile.
 Branded Google Chrome ignores --load-extension, so this uses Playwright's bundled

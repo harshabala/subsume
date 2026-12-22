@@ -1,20 +1,24 @@
 import 'fake-indexeddb/auto';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import {
+  clearSamples,
   exportLibraryData,
+  getAllLibraryItems,
   getDb,
+  getLibraryItem,
   getReflectionsForWork,
   getRelationship,
   getWork,
   importLibraryData,
+  offerSamplesOnce,
+  putBackEntry,
   putExperience,
   putLibraryItem,
   putMediaItem,
   putReflection,
   putRelationship,
   putWork,
-  removeLibraryItem,
-  seedDemoLibraryIfEmpty,
+  removeEntry,
 } from '@/background/storage';
 import type { LibraryItem, MediaItem } from '@/shared/types';
 
@@ -89,25 +93,96 @@ describe('removing a title', () => {
       if (this.name === 'reflections') throw new Error('disk full');
       return real.call(this, key);
     };
-    await removeLibraryItem(BOOK.id).catch(() => {});
+    await removeEntry(BOOK.id).catch(() => {});
     IDBObjectStore.prototype.delete = real;
     expect(await db.get('library', BOOK.id)).toBeDefined();
     expect(await getRelationship(BOOK.id)).toBeDefined();
 
-    await removeLibraryItem(BOOK.id);
+    await removeEntry(BOOK.id);
     expect(await db.get('library', BOOK.id)).toBeUndefined();
     expect(await getReflectionsForWork(BOOK.id)).toEqual([]);
     expect(await db.getAll('experiences')).toEqual([]);
   });
+
+  it('can be undone', async () => {
+    await keepBook();
+    const taken = (await removeEntry(BOOK.id))!;
+    await putBackEntry(taken);
+    expect(await getLibraryItem(BOOK.id)).toMatchObject({ notes: 'True journey is return.' });
+    expect((await getReflectionsForWork(BOOK.id)).map(({ body }) => body)).toContain('The wall.');
+    expect((await exportLibraryData()).removed).toBeUndefined();
+  });
 });
 
-describe('the demo archive', () => {
-  it('reaches the catalogue as well as the pages', async () => {
+describe('two devices', () => {
+  const entry = (rating: number, updatedAt: number): LibraryItem => ({
+    mediaId: BOOK.id,
+    status: 'watched',
+    userRating: rating,
+    addedAt: 1,
+    updatedAt,
+  });
+  const copy = (library: LibraryItem[], removed?: { mediaId: string; at: number }[]) =>
+    importLibraryData({ schemaVersion: 2, media: [BOOK], library, removed });
+  const rating = async () => (await getLibraryItem(BOOK.id))?.userRating;
+
+  beforeEach(async () => {
     const db = await getDb();
     for (const store of db.objectStoreNames) await db.clear(store);
-    expect(await seedDemoLibraryIfEmpty()).toBe(true);
-    expect(await db.count('relationships')).toBe(await db.count('library'));
-    expect(await db.count('works')).toBe(await db.count('media'));
-    expect(await seedDemoLibraryIfEmpty()).toBe(false);
+  });
+
+  it('keep the newer score, whichever side it is on', async () => {
+    await copy([entry(6, 100)]);
+    await copy([entry(8, 200)]);
+    expect(await rating()).toBe(8);
+    await copy([entry(3, 150)]);
+    expect(await rating()).toBe(8);
+  });
+
+  it('do not bring back a title the other one removed', async () => {
+    await copy([entry(6, 100)]);
+    await copy([], [{ mediaId: BOOK.id, at: 200 }]);
+    expect(await rating()).toBeUndefined();
+    await copy([entry(6, 100)]);
+    expect(await rating()).toBeUndefined();
+  });
+
+  it('keep a title that was scored again after it was removed', async () => {
+    await copy([entry(9, 300)]);
+    await copy([], [{ mediaId: BOOK.id, at: 200 }]);
+    expect(await rating()).toBe(9);
+  });
+
+  it('bring it back when the owner picks the file themself', async () => {
+    await copy([], [{ mediaId: BOOK.id, at: 200 }]);
+    await importLibraryData({ schemaVersion: 2, media: [BOOK], library: [entry(6, 100)] }, { bringBack: true });
+    expect(await rating()).toBe(6);
+  });
+});
+
+describe('the samples', () => {
+  beforeEach(async () => {
+    const db = await getDb();
+    for (const store of db.objectStoreNames) await db.clear(store);
+  });
+
+  it('fill a new shelf once, stay out of backups, and leave when asked', async () => {
+    await offerSamplesOnce();
+    const db = await getDb();
+    expect(await db.count('library')).toBeGreaterThan(20);
+    expect((await exportLibraryData()).library).toEqual([]);
+
+    await clearSamples();
+    expect(await db.count('library')).toBe(0);
+    await offerSamplesOnce();
+    expect(await db.count('library')).toBe(0);
+  });
+
+  it('never take away one the owner has written about', async () => {
+    await offerSamplesOnce();
+    const [{ sample: _sample, ...touched }] = await getAllLibraryItems();
+    await putLibraryItem({ ...touched, userRating: 9 });
+    await clearSamples();
+    expect(await getAllLibraryItems()).toHaveLength(1);
   });
 });

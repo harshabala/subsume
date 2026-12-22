@@ -1,565 +1,113 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="Privacy policy for Subsume, a client-side Chrome extension for personal film, TV, and book libraries. No Subsume backend; data stays on your device unless you enable optional Drive backup." />
-  <title>Privacy Policy — Subsume</title>
+  <meta name="description" content="What Subsume stores, what it sends, and to whom. There is no Subsume server." />
+  <title>Privacy Policy for Subsume</title>
   <style>
-    :root {
-      --bg: #0c0b0a;
-      --bg-elevated: #141210;
-      --text: #e8e2d6;
-      --text-muted: #9a9285;
-      --gold: #c4a35a;
-      --gold-dim: #8a7340;
-      --border: #2a2620;
-      --link: #d4b86a;
-      --code-bg: #1a1714;
-      --radius: 8px;
-      --max: 42rem;
+    :root { color-scheme: dark; --bg: #100f0e; --ink: #f3f1ef; --ink-2: #bdb8b4; --hair: #2c2a28; }
+    @media (prefers-color-scheme: light) {
+      :root { color-scheme: light; --bg: #f8f6f5; --ink: #1b1816; --ink-2: #55504c; --hair: #dcd8d5; }
     }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-      font-size: 1.05rem;
-      line-height: 1.65;
-      color: var(--text);
-      background:
-        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(196, 163, 90, 0.08), transparent),
-        var(--bg);
-    }
-
-    a {
-      color: var(--link);
-      text-decoration-thickness: 1px;
-      text-underline-offset: 0.15em;
-    }
-
-    a:hover {
-      color: var(--gold);
-    }
-
-    .wrap {
-      max-width: calc(var(--max) + 4rem);
-      margin: 0 auto;
-      padding: 2.5rem 1.5rem 4rem;
-    }
-
-    header {
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 1.75rem;
-      margin-bottom: 2.5rem;
-    }
-
-    .brand {
-      font-size: 0.75rem;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: var(--gold-dim);
-      margin: 0 0 0.75rem;
-    }
-
-    h1 {
-      font-size: clamp(1.75rem, 4vw, 2.25rem);
-      font-weight: 400;
-      letter-spacing: 0.02em;
-      margin: 0 0 0.5rem;
-      color: var(--text);
-    }
-
-    .meta {
-      color: var(--text-muted);
-      font-size: 0.95rem;
-      margin: 0;
-    }
-
-    nav.toc {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.25rem 1.5rem;
-      margin-bottom: 2.5rem;
-    }
-
-    nav.toc h2 {
-      font-size: 0.7rem;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--gold-dim);
-      margin: 0 0 0.75rem;
-      font-weight: 600;
-      font-family: system-ui, -apple-system, sans-serif;
-    }
-
-    nav.toc ol {
-      margin: 0;
-      padding-left: 1.25rem;
-      color: var(--text-muted);
-      font-family: system-ui, -apple-system, sans-serif;
-      font-size: 0.9rem;
-    }
-
-    nav.toc li {
-      margin: 0.35rem 0;
-    }
-
-    main h2 {
-      font-size: 1.25rem;
-      font-weight: 500;
-      color: var(--gold);
-      margin: 2.5rem 0 0.85rem;
-      letter-spacing: 0.01em;
-    }
-
-    main h2:first-child {
-      margin-top: 0;
-    }
-
-    main p,
-    main li {
-      color: var(--text);
-    }
-
-    main p {
-      margin: 0 0 1rem;
-    }
-
-    main ul,
-    main ol {
-      margin: 0 0 1.25rem;
-      padding-left: 1.35rem;
-    }
-
-    main li {
-      margin: 0.4rem 0;
-    }
-
-    .callout {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--gold-dim);
-      border-radius: 0 var(--radius) var(--radius) 0;
-      padding: 1rem 1.25rem;
-      margin: 1.25rem 0 1.5rem;
-      font-size: 0.98rem;
-    }
-
-    .callout strong {
-      color: var(--gold);
-      font-weight: 500;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 1rem 0 1.5rem;
-      font-size: 0.92rem;
-      font-family: system-ui, -apple-system, sans-serif;
-    }
-
-    th,
-    td {
-      text-align: left;
-      vertical-align: top;
-      padding: 0.65rem 0.75rem;
-      border: 1px solid var(--border);
-    }
-
-    th {
-      background: var(--bg-elevated);
-      color: var(--gold-dim);
-      font-weight: 600;
-      font-size: 0.75rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
-
-    td {
-      color: var(--text);
-    }
-
-    code {
-      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-      font-size: 0.85em;
-      background: var(--code-bg);
-      padding: 0.12em 0.35em;
-      border-radius: 3px;
-      color: var(--text);
-    }
-
-    footer {
-      margin-top: 3.5rem;
-      padding-top: 1.5rem;
-      border-top: 1px solid var(--border);
-      color: var(--text-muted);
-      font-size: 0.9rem;
-    }
-
-    footer p {
-      margin: 0.4rem 0;
-    }
-
-    .back {
-      display: inline-block;
-      margin-top: 0.75rem;
-      font-family: system-ui, -apple-system, sans-serif;
-      font-size: 0.85rem;
-    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink-2); font: 400 15px/1.65 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
+    main { max-width: 760px; margin: 0 auto; padding: 64px 20px 96px; }
+    h1, h2, h3 { color: var(--ink); font-family: 'Courier Prime', 'Courier New', ui-monospace, monospace; font-weight: 400; line-height: 1.2; text-wrap: balance; }
+    h1 { font-size: 36px; margin: 0 0 16px; }
+    h2 { font-size: 24px; margin: 48px 0 12px; }
+    h3 { font-size: 18px; margin: 28px 0 8px; }
+    strong { color: var(--ink); font-weight: 500; }
+    a { color: var(--ink); text-underline-offset: 3px; }
+    ul { padding-left: 20px; }
+    li { margin: 8px 0; }
+    .table { overflow-x: auto; }
+    table { border-collapse: collapse; min-width: 600px; font-size: 13px; }
+    th, td { padding: 10px 16px 10px 0; border-bottom: 1px solid var(--hair); text-align: left; vertical-align: top; }
+    th { color: var(--ink); font-weight: 500; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <p class="brand">Subsume</p>
-      <h1>Privacy Policy</h1>
-      <p class="meta">Effective date: July 1, 2026 · Last updated: September 27, 2026 · Developer: Harsha Balakrishnan</p>
-    </header>
-
-    <nav class="toc" aria-label="Table of contents">
-      <h2>Contents</h2>
-      <ol>
-        <li><a href="#contact">Contact</a></li>
-        <li><a href="#summary">Summary</a></li>
-        <li><a href="#information">Information processed</a></li>
-        <li><a href="#storage">How data is stored</a></li>
-        <li><a href="#network">Network requests</a></li>
-        <li><a href="#not-do">What we do not do</a></li>
-        <li><a href="#controls">Your controls</a></li>
-        <li><a href="#permissions">Permissions</a></li>
-        <li><a href="#children">Children’s privacy</a></li>
-        <li><a href="#retention">Data retention</a></li>
-        <li><a href="#international">International use</a></li>
-        <li><a href="#changes">Changes</a></li>
-      </ol>
-    </nav>
-
-    <main>
-      <p>
-        This privacy policy describes how <strong>Subsume</strong>, a Chrome browser extension developed by
-        <strong>Harsha Balakrishnan</strong> (“we,” “us,” or “the developer”), handles information when you install and use the extension.
-      </p>
-      <p>
-        Subsume is a private multi-medium sanctuary: a client-side tool for tracking films, television, and books you care about,
-        recording notes and emotional ratings, and optionally enriching metadata or recommendations through third-party
-        services you choose. There is <strong>no Subsume backend server</strong>. Your library lives on your device unless
-        you explicitly enable optional cloud backup.
-      </p>
-
-      <h2 id="contact">Contact</h2>
-      <p>
-        For privacy questions or requests, contact
-        <strong>Harsha Balakrishnan</strong> at
-        <a href="mailto:harshabalakrishnan@proton.me">harshabalakrishnan@proton.me</a>.
-      </p>
-
-      <h2 id="summary">Summary</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Topic</th>
-            <th>Practice</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Subsume servers</td>
-            <td>None. The extension does not operate a Subsume backend or account system.</td>
-          </tr>
-          <tr>
-            <td>Where your library lives</td>
-            <td>On your device (IndexedDB and <code>chrome.storage.local</code>), unless you enable optional Google Drive appData backup.</td>
-          </tr>
-          <tr>
-            <td>Selling data</td>
-            <td>We do not sell personal data.</td>
-          </tr>
-          <tr>
-            <td>Advertising</td>
-            <td>No ads; no advertising SDKs.</td>
-          </tr>
-          <tr>
-            <td>Analytics</td>
-            <td>No third-party analytics SDKs.</td>
-          </tr>
-          <tr>
-            <td>Encryption at rest</td>
-            <td>API keys you enter and the Google Drive access token are <strong>encrypted with AES-GCM</strong> using a per-install key stored in the same browser profile (see “How data is stored”). This is a limited safeguard, not full protection. Your notes, ratings, reflections, and the rest of your library are <strong>not</strong> encrypted by Subsume. Protect access to your browser profile and device.</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <h2 id="information">Information the extension processes</h2>
-      <p>
-        Subsume processes data <strong>on your device</strong> and, when you enable features that require it, sends limited
-        requests to third-party APIs. Categories include:
-      </p>
-
-      <h3 style="font-size:1.05rem;color:var(--text-muted);font-weight:500;margin:1.5rem 0 0.5rem;">Personal media library</h3>
-      <p>
-        Titles you save (films, TV shows, and books), status (for example watched, wishlist, reading progress, or sanctuary intents), ratings,
-        emotional scales, free-text notes and reflections, people you follow (directors, cast, crew, authors), alerts, and related preferences.
-      </p>
-
-      <h3 style="font-size:1.05rem;color:var(--text-muted);font-weight:500;margin:1.5rem 0 0.5rem;">Preferences and settings</h3>
-      <p>
-        Feature toggles, theme choices, disabled domains (content-script blacklist), platform/streaming preferences,
-        digest settings, and similar configuration stored locally.
-      </p>
-
-      <h3 style="font-size:1.05rem;color:var(--text-muted);font-weight:500;margin:1.5rem 0 0.5rem;">Optional API keys</h3>
-      <p>
-        If you supply them in Settings, Subsume stores keys you provide for services such as TMDb, OMDb, optional Google Books, and large language
-        model providers (OpenAI, Anthropic, and/or Google Gemini). These keys are stored in your device’s IndexedDB as part of user preferences. Before being written, each key is
-        encrypted with WebCrypto AES-GCM using a random per-install key that Subsume keeps in <code>chrome.storage.local</code>
-        <strong>in the same browser profile</strong>. This helps against casual inspection of stored data and against other
-        extensions or sync tooling reading raw values. It does <strong>not</strong> protect against someone who can use your
-        unlocked browser profile or device, or against malicious code running inside the extension itself, because the key
-        needed to decrypt sits alongside the data. Keys are decrypted in the background context only when needed to call the
-        providers you configure.
-      </p>
-      <div class="callout">
-        <strong>API keys are never sent to content scripts.</strong> Content scripts receive feature toggles and limited
-        library lookup results only, not credentials.
-      </div>
-
-      <h3 style="font-size:1.05rem;color:var(--text-muted);font-weight:500;margin:1.5rem 0 0.5rem;">Optional Google Drive backup</h3>
-      <p>
-        If you connect Google Drive, Subsume may back up library-related data to Google Drive <strong>appData</strong>
-        (application-specific storage associated with the extension’s OAuth client). Connection uses Chrome’s identity /
-        OAuth flow. Backup is a <strong>manual snapshot</strong>: it runs only when you press Backup or Restore in Settings.
-        There is no automatic or continuous sync, and Subsume does not merge changes between devices. The snapshot is the same
-        JSON export described under “Your controls” (it excludes API keys), uploaded to a single file in your Drive appData
-        folder, and it contains your notes, ratings, and reflections in <strong>unencrypted</strong> form; it is protected only
-        by your Google account. Sign-in uses Google’s OAuth implicit grant via <code>chrome.identity</code>; the resulting
-        short-lived access token is stored on your device encrypted with the same per-install AES-GCM scheme described above
-        (with the same limits). If Google returns your account email, Subsume also stores it locally to show “Connected as…”.
-        You can disconnect at any time with <strong>Disconnect Google Drive</strong> in Settings: Subsume asks Google to revoke
-        the current access token and deletes the token and stored email from your device. Disconnecting does not delete the
-        backup file already in your Drive appData folder. The access token is also short-lived (about an hour) and stops
-        working when it expires; uninstalling removes it and the stored email from your device. You can revoke Subsume’s access at any time in your Google Account’s third-party access settings. Drive is
-        optional; the extension works without it.
-      </p>
-
-      <h3 style="font-size:1.05rem;color:var(--text-muted);font-weight:500;margin:1.5rem 0 0.5rem;">Page context for discovery (content scripts)</h3>
-      <p>
-        To detect posters, titles, and books while you browse, content scripts may run on <strong>http</strong> and
-        <strong>https</strong> pages. They inspect page content for media titles, poster or cover images, structured book data,
-        and ISBNs so Subsume can show quiet overlays (for example rating plaques or hover cards). You can turn book or screen
-        detection off in <strong>Settings → Books &amp; detection</strong>, and disable Subsume on specific domains via
-        <strong>Settings → Disabled Domains</strong>. Uninstalling the extension removes the scripts entirely.
-      </p>
-      <p>
-        When a book candidate is found, the extension may send <strong>titles, authors, and/or ISBNs</strong> to Open Library
-        (and optionally Google Books if you supply a key) for resolution. <strong>Full page HTML is not sent</strong> to those
-        providers—only the identifiers needed to match a work or edition.
-      </p>
-      <p>
-        Content scripts do not receive your API keys. Sensitive library export and settings operations are restricted to
-        the extension UI and background service worker, not arbitrary page scripts.
-      </p>
-
-      <h2 id="storage">How data is stored</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Location</th>
-            <th>What is stored</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>IndexedDB</strong> (on your device)</td>
-            <td>Media records, library entries, people, caches, preferences (optional API keys are stored AES-GCM encrypted), and related sanctuary data.</td>
-          </tr>
-          <tr>
-            <td><code>chrome.storage.local</code> (on your device)</td>
-            <td>Small state, diagnostic logs (see below), page-reflection dock notes keyed by page path, the per-install encryption key, the encrypted Drive access token, and the connected Google account email if any.</td>
-          </tr>
-          <tr>
-            <td><strong>Google Drive appData</strong> (optional)</td>
-            <td>Backup of library data when you connect and use Drive backup/restore.</td>
-          </tr>
-        </tbody>
-      </table>
-      <p>
-        <strong>What is and is not encrypted.</strong> Only the API keys (TMDb, OMDb, LLM primary and secondary, Google Books)
-        and the Google Drive access token are encrypted by Subsume, with AES-GCM and a per-install key held in the same
-        profile. Everything else, including your library, notes, ratings, reflections, and preferences other than those keys,
-        is stored <strong>unencrypted</strong> in IndexedDB and <code>chrome.storage.local</code>. Anyone with access to your
-        user account, unlocked device, or Chrome profile may be able to read that data, and may be able to recover the API
-        keys as well. Use device encryption, a strong OS login, and browser profile hygiene as appropriate for your risk
-        tolerance.
-      </p>
-      <h3 style="font-size:1.05rem;color:var(--text-muted);font-weight:500;margin:1.5rem 0 0.5rem;">Diagnostic logs</h3>
-      <p>
-        Subsume keeps a local diagnostic log (up to 500 entries) in <code>chrome.storage.local</code> to help troubleshoot
-        problems. Entries contain a timestamp, severity, source, and a short message or detail. Before saving, Subsume redacts
-        recognizable secrets (API-key patterns, bearer tokens, JWTs, secret-like query parameters, encrypted-key blobs) and
-        masks email addresses; where Subsume records a web page address for diagnostics it records the origin (scheme and
-        host) only, not the full path or query. Redaction is pattern-based and best-effort. Diagnostic logs are
-        <strong>never transmitted</strong> by Subsume to the developer or any third party; they leave your device only if you
-        copy them out yourself.
-      </p>
-      <p>
-        When you uninstall Subsume, Chrome removes the extension’s local storage. Optional Drive appData may remain in your
-        Google account until you delete it through Google’s tools.
-      </p>
-
-      <h2 id="network">Network requests and third parties</h2>
-      <p>
-        Subsume does not send your library to a Subsume-operated server. Network traffic goes only to services you use
-        (or that the extension is built to query for public metadata), including:
-      </p>
-      <table>
-        <thead>
-          <tr>
-            <th>Service</th>
-            <th>Purpose</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>TMDb</strong> (The Movie Database)</td>
-            <td>Film/TV metadata, posters, people, search, and related catalogue data. Requires your TMDb API key when configured.</td>
-          </tr>
-          <tr>
-            <td><strong>OMDb</strong> (optional)</td>
-            <td>Supplemental title metadata when you provide an OMDb API key.</td>
-          </tr>
-          <tr>
-            <td><strong>Open Library</strong></td>
-            <td>Default book catalogue: search, work/edition resolution, covers. No user API key required. May receive ISBNs, titles, and authors for lookups—not full page HTML.</td>
-          </tr>
-          <tr>
-            <td><strong>Google Books</strong> (optional)</td>
-            <td>Optional book enrichment (covers, descriptions, recent titles) when you provide a Google Books API key. Lookups use limited identifiers (ISBN/title/author), not full page HTML.</td>
-          </tr>
-          <tr>
-            <td><strong>OpenAI / Anthropic / Google Gemini</strong> (optional)</td>
-            <td>AI recommendations or digests using <strong>your</strong> API keys, from the background service worker. Prompt material may include short excerpts of your notes and taste profile built from your local library—not arbitrary full page DOM dumps.</td>
-          </tr>
-          <tr>
-            <td><strong>Trakt</strong></td>
-            <td>Trending/discovery and media metadata (title or search queries) using the extension’s Trakt application key; no Trakt account or login.</td>
-          </tr>
-          <tr>
-            <td><strong>TVMaze</strong></td>
-            <td>Television metadata (show and title queries).</td>
-          </tr>
-          <tr>
-            <td><strong>Wikidata / Wikipedia</strong></td>
-            <td>Structured and encyclopedic metadata for titles or people (SPARQL queries and page summaries by name).</td>
-          </tr>
-          <tr>
-            <td><strong>Google APIs / Google sign-in</strong></td>
-            <td>Google OAuth sign-in, account email lookup, and Drive appData backup/restore when you connect Drive; Google Books API when a Books key is configured.</td>
-          </tr>
-          <tr>
-            <td><strong>Image hosts</strong> (<code>image.tmdb.org</code>, <code>covers.openlibrary.org</code>)</td>
-            <td>Poster, cover, and author-photo images are loaded from these hosts for display, including inside the small overlays Subsume draws on pages you visit. Those hosts can see your IP address and the image requested.</td>
-          </tr>
-        </tbody>
-      </table>
-      <p>
-        Each third party processes requests under <strong>its own</strong> privacy policy and terms. Subsume does not control
-        those services. Review their policies before enabling optional integrations or providing API keys.
-      </p>
-      <p>
-        This product uses the TMDb API but is not endorsed or certified by TMDb. Book data may come from Open Library;
-        Subsume is not affiliated with the Internet Archive or Open Library.
-      </p>
-
-      <h2 id="not-do">What we do not do</h2>
-      <ul>
-        <li>We do <strong>not</strong> sell your personal data.</li>
-        <li>We do <strong>not</strong> show advertisements in the extension.</li>
-        <li>We do <strong>not</strong> embed third-party analytics, advertising, or tracking SDKs.</li>
-        <li>We do <strong>not</strong> operate a Subsume cloud account that aggregates all users’ libraries.</li>
-        <li>We do <strong>not</strong> send API keys to content scripts or to host pages.</li>
-      </ul>
-      <p>
-        Diagnostic logging stays in local extension storage (with best-effort secret redaction, as described above) and is
-        never sent anywhere by Subsume.
-      </p>
-
-      <h2 id="controls">Your controls</h2>
-      <ol>
-        <li><strong>Export</strong> your library from the extension. Export payloads are multi-medium (media, library, works, editions, relationships) and are <strong>designed to exclude API keys and preference secrets</strong> — never include TMDb, OMDb, Google Books, or LLM keys.</li>
-        <li><strong>Import Goodreads CSV</strong> (optional): if you use Settings → Import Goodreads CSV, the file is parsed <strong>on your device</strong> to seed archive rows. The CSV is <strong>not</strong> sent to an LLM or to a Subsume server. This is a one-shot import, not continuous Goodreads sync.</li>
-        <li><strong>Disable domains</strong> so content scripts do not run their discovery UI on sites you blacklist.</li>
-        <li><strong>Stop using Google Drive backup</strong> by not pressing Backup/Restore, and revoke Subsume’s access in your Google Account settings. Uninstalling removes the stored token and email from your device. Deleting the backup file itself is done through your Google account’s app-data management.</li>
-        <li><strong>Clear or change API keys</strong> in Settings; stop using optional LLM, OMDb, or Google Books features at any time. Turn off book detection or Open Library under <strong>Books &amp; detection</strong>.</li>
-        <li><strong>Uninstall</strong> the extension to remove it and its local Chrome extension data from the browser.</li>
-        <li><strong>Backup-waitlist toggle:</strong> Settings shows a “coming soon” row for a possible future paid encrypted backup. Ticking “Notify me on this device” only saves a yes/no flag and timestamp in your local preferences. No email or account is collected, and nothing is sent over the network. No such product exists today.</li>
-        <li><strong>Contact</strong> the developer at the email above with privacy questions.</li>
-      </ol>
-
-      <h2 id="permissions">Permissions (plain language)</h2>
-      <p>Chrome may show that Subsume requests permissions such as:</p>
-      <ul>
-        <li><strong>Storage</strong> — save your library and settings on the device.</li>
-        <li><strong>Active tab</strong> — work with the page you are viewing when you use extension UI.</li>
-        <li><strong>Notifications</strong> — optional digests or alerts you enable.</li>
-        <li><strong>Alarms</strong> — schedule periodic tasks such as digests.</li>
-        <li><strong>Identity</strong> — sign in to Google for optional Drive backup.</li>
-        <li><strong>Host access</strong> — call the metadata, AI, and Google endpoints listed above (TMDb, OMDb, Open Library, Trakt, TVMaze, Wikidata, Wikipedia, Google Books/Google APIs, OpenAI, Anthropic, Google Gemini).</li>
-        <li><strong>Content scripts on web pages</strong> — detect titles, posters, covers, and book identifiers for discovery overlays; controllable via detection toggles and domain blacklist.</li>
-      </ul>
-
-      <h2 id="children">Children’s privacy</h2>
-      <p>
-        Subsume is <strong>not directed at children under 13</strong>. We do not knowingly collect personal information from
-        children under 13. If you believe a child under 13 has provided personal information through the extension in a way
-        that concerns you, contact us at the email above and we will take reasonable steps to address the issue.
-      </p>
-
-      <h2 id="retention">Data retention</h2>
-      <ul>
-        <li><strong>On device:</strong> Data remains until you delete it within the extension, clear site/extension data, or uninstall.</li>
-        <li><strong>Drive appData (optional):</strong> Retained in your Google account under Google’s policies until you delete it (for example by revoking Subsume’s access and deleting its app data in your Google Account).</li>
-        <li><strong>Third-party APIs:</strong> Retention of request logs is governed by those providers, not by Subsume.</li>
-      </ul>
-
-      <h2 id="international">International use</h2>
-      <p>
-        Processing occurs on your device and, when features are used, via third-party services that may operate in various
-        countries. By using Subsume, you understand that optional API and Drive traffic may cross borders according to those
-        providers’ infrastructure.
-      </p>
-
-      <h2 id="changes">Changes to this policy</h2>
-      <p>
-        We may update this privacy policy when the extension’s practices change. The <strong>effective date</strong> at the
-        top will be revised. Material changes should be reflected in the policy hosted for the Chrome Web Store listing.
-        Continued use after an update constitutes acceptance of the revised policy where permitted by law.
-      </p>
-
-      <div class="callout">
-        This policy describes Subsume’s actual architecture: a client-side Chrome extension without a Subsume backend.
-        It is not legal advice. If you redistribute a fork, update contact details, OAuth clients, and this policy to match
-        your deployment.
-      </div>
-    </main>
-
-    <footer>
-      <p><em>Subsume — a private sanctuary for screen and page, on your device.</em></p>
-      <p>
-        Developer: Harsha Balakrishnan ·
-        <a href="mailto:harshabalakrishnan@proton.me">harshabalakrishnan@proton.me</a>
-      </p>
-      <a class="back" href="https://github.com/harshabala/Subsume">← github.com/harshabala/Subsume</a>
-    </footer>
-  </div>
+<!-- The same text as PRIVACY.md. Change both. -->
+<main>
+<h1>Privacy Policy for Subsume</h1>
+<p><strong>Effective date:</strong> December 22, 2026 · <strong>Last updated:</strong> December 22, 2026</p>
+<p>Subsume is a Chrome extension by <strong>Harsha Balakrishnan</strong>. It keeps a private journal of films, series and books. This page says what it stores, what it sends, and to whom.</p>
+<h2>In short</h2>
+<ul>
+  <li><strong>There is no Subsume server.</strong> Nobody but you holds your journal, including the developer.</li>
+  <li><strong>Your journal is on your device.</strong> If you connect Google Drive, a copy is also kept there, in a folder only Subsume can open.</li>
+  <li><strong>Subsume does not record which pages you visit.</strong> Titles on a page are recognised inside your browser, and nothing is looked up until you press the button.</li>
+  <li><strong>No ads, no analytics, no tracking, and nothing is sold.</strong></li>
+  <li><strong>An AI sees your journal only if you add your own key.</strong> It sees what you wrote only if you also turn that on.</li>
+</ul>
+<h2>What is stored on your device</h2>
+<ul>
+  <li><strong>Your journal:</strong> the titles you add, whether you have seen them, your scores, what worked and what did not, whether you would go back, and your words.</li>
+  <li><strong>Facts about those titles:</strong> credits, posters, public scores and descriptions from the services below.</li>
+  <li><strong>Your settings</strong>, including sites where Subsume should stay away, and suggestions you dismissed.</li>
+  <li><strong>Keys you paste in</strong>, if any: TMDb, OMDb, and Anthropic, OpenAI or Google Gemini. Versions before 0.4 could also store a Google Books key and it is still used if you added one.</li>
+  <li><strong>If you connect Google Drive:</strong> a short-lived sign-in token, the email address of the account, and when it last synced.</li>
+  <li><strong>A diagnostic log</strong> of up to 500 short messages, to help when something goes wrong. Subsume removes recognisable keys, tokens and email addresses first, as well as it can, and never sends the log anywhere.</li>
+</ul>
+<h3>What is encrypted</h3>
+<p>Keys and the Google sign-in token are encrypted with AES-GCM. The key that unlocks them is kept in the same browser profile, so this stops a casual look and not someone who can use your unlocked browser or malicious code inside the extension. Everything else, including your journal, is stored unencrypted. Lock your computer.</p>
+<h2>On the web pages you visit</h2>
+<p>Subsume runs on http and https pages so that you can add a title from any of them. When you rest on something, it checks, inside your browser, whether that is the title of a film, series or book, and whether you already have it. If it is a title, a small button appears.</p>
+<ul>
+  <li>Nothing leaves your device until you press the button. Then only the <strong>title, and the year, kind or ISBN if the page shows them,</strong> are sent to look it up.</li>
+  <li>The address of the page is not saved with the title and is not sent.</li>
+  <li>Selecting text and choosing "Add to Subsume" from the right-click menu sends only the text you selected.</li>
+  <li>The page cannot see your journal or your keys.</li>
+</ul>
+<p>You can turn this off, or keep it off certain sites, in <strong>Settings, Adding from web pages</strong>.</p>
+<p>When you open Subsume from the toolbar, it reads the title of the tab you are on, to offer to add it. The same rule applies: nothing is sent until you press.</p>
+<h2>What is sent, and to whom</h2>
+<div class="table"><table>
+<thead><tr><th scope="col">Service</th><th scope="col">When</th><th scope="col">What it receives</th></tr></thead>
+<tbody>
+<tr><td><strong>Wikipedia and Wikidata</strong></td><td>You search, add or open a title, or look at New</td><td>The words you searched, or the titles' public identifiers. For New, the identifiers of up to eight titles you scored 8 or more, to find other work by the same people. Not your scores</td></tr>
+<tr><td><strong>TVmaze</strong></td><td>You search or add a series</td><td>The words you searched</td></tr>
+<tr><td><strong>Open Library</strong></td><td>You search or add a book</td><td>The words you searched, the author, or the ISBN</td></tr>
+<tr><td><strong>Trakt</strong></td><td>You look at New</td><td>Nothing about you. It returns what is popular</td></tr>
+<tr><td><strong>TMDb</strong> (only with your key)</td><td>You search, add or open a title</td><td>Your key, and the words or identifier</td></tr>
+<tr><td><strong>OMDb</strong> (only with your key)</td><td>You add or open a title</td><td>Your key, and the title or identifier</td></tr>
+<tr><td><strong>Google Books</strong> (only with a key you added earlier)</td><td>You add or open a book</td><td>Your key, and the title, author or ISBN</td></tr>
+<tr><td><strong>Anthropic, OpenAI or Google Gemini</strong> (only the one you choose, only with your key)</td><td>You look at New</td><td>Your key, and up to 150 titles from your journal with your score, what worked, what did not and whether you would go back, plus titles you dismissed. <strong>Your own words are left out unless you turn on "Let it read what you wrote"</strong></td></tr>
+<tr><td><strong>Google Drive</strong> (only if you connect it)</td><td>After a change, when the browser starts, and every few hours</td><td>A copy of your journal. Never your keys</td></tr>
+<tr><td><strong>Image hosts</strong> of TMDb, Wikimedia, TVmaze and Open Library</td><td>A poster is shown</td><td>The address of the picture</td></tr>
+</tbody></table></div>
+<p>As with any website, each service can also see your IP address. Each has its own privacy policy, and Subsume does not control what they do.</p>
+<p>This product uses the TMDb API but is not endorsed or certified by TMDb. Subsume is not affiliated with the Wikimedia Foundation, TVmaze, Trakt, the Internet Archive or Open Library.</p>
+<h2>Google Drive</h2>
+<p>Connecting is your choice. Once connected, Subsume saves your journal to a hidden app folder in your own Drive, by itself, after you change something, and brings in changes from your other computers. It can only see that folder, not your other files.</p>
+<p>The copy is not encrypted by Subsume. It is protected by your Google account.</p>
+<p>You can <strong>Disconnect Google Drive</strong> at any time in Settings. Subsume then asks Google to cancel its access and deletes the sign-in token and email address from your device. The copy in Drive stays until you delete it: in Google Drive on the web, open Settings, then Manage apps, and delete Subsume's hidden app data.</p>
+<p>Subsume's use of information received from Google APIs follows the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+<h2>Your choices</h2>
+<ul>
+  <li><strong>Take a copy</strong> of everything, as a file, in Settings. Keys are never in it.</li>
+  <li><strong>Bring in</strong> a Subsume backup or a Goodreads export. The file is read on your device.</li>
+  <li><strong>Remove</strong> any title, or any key, whenever you like.</li>
+  <li><strong>Uninstall</strong> to delete everything Subsume stored in the browser. A copy in Drive stays until you delete it.</li>
+</ul>
+<p>Files saved from older versions may contain fields the app no longer shows, such as moods. They are kept so nothing you wrote is lost.</p>
+<h2>Permissions</h2>
+<ul>
+  <li><strong>Storage:</strong> keep your journal and settings on this device.</li>
+  <li><strong>Alarms:</strong> sync to Google Drive a little after a change and every few hours.</li>
+  <li><strong>Identity:</strong> sign in to Google, if you connect Drive.</li>
+  <li><strong>Context menus:</strong> "Add to Subsume" when you right-click selected text.</li>
+  <li><strong>Active tab:</strong> read the title of the current tab when you open Subsume from the toolbar.</li>
+  <li><strong>Access to web pages:</strong> notice the title you are resting on.</li>
+  <li><strong>Access to the services above:</strong> look titles up.</li>
+</ul>
+<h2>Children</h2>
+<p>Subsume is not directed at children under 13 and does not knowingly collect information from them.</p>
+<h2>Changes</h2>
+<p>When what Subsume does with data changes, this page changes first, and the date at the top with it.</p>
+<h2>Contact</h2>
+<p><strong>Harsha Balakrishnan</strong>, <a href="mailto:harshabalakrishnan@proton.me">harshabalakrishnan@proton.me</a></p>
+</main>
 </body>
 </html>

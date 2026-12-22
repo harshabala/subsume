@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type { MediaItem, LibraryItem, PersonItem } from '@/shared/types';
+import type { Creator } from '@/shared/catalogTypes';
 import type { IDBPDatabase } from 'idb';
 
 const openConnections: IDBPDatabase[] = [];
@@ -20,10 +21,6 @@ vi.mock('idb', async (importOriginal) => {
 vi.mock('@/background/seedData', () => ({
   SEED_MEDIA: [],
   SEED_LIBRARY: [],
-  SEED_PEOPLE: [],
-  SEED_PEOPLE_OBSOLETE_IDS: [],
-  SEED_CATALOGUE_VERSION: 1,
-  SEED_CATALOGUE_VERSION_KEY: 'subsume_seed_catalogue_version',
 }));
 
 const DB_NAME = 'subsume-db';
@@ -151,6 +148,11 @@ async function resetStorageState(): Promise<void> {
   });
 }
 
+/** Creators are kept for older backups. No screen reads them, so the test looks in the store. */
+async function allCreators(storage: { getDb: () => Promise<unknown> }): Promise<Creator[]> {
+  return ((await storage.getDb()) as IDBPDatabase).getAll('creators');
+}
+
 async function loadStorage() {
   return import('@/background/storage');
 }
@@ -174,7 +176,7 @@ describe('IndexedDB v4 multi-medium migration', () => {
     const storage = await loadStorage();
     const works = await storage.getAllWorks();
     const relationships = await storage.getAllRelationships();
-    const creators = await storage.getAllCreators();
+    const creators = await allCreators(storage);
 
     expect(works).toEqual([]);
     expect(relationships).toEqual([]);
@@ -231,7 +233,7 @@ describe('IndexedDB v4 multi-medium migration', () => {
     const planned = await storage.getRelationship('tmdb_tv_1396');
     expect(planned?.status).toBe('planned');
 
-    const creators = await storage.getAllCreators();
+    const creators = await allCreators(storage);
     expect(creators).toHaveLength(1);
     expect(creators[0].id).toBe('tmdb_person_12345');
     expect(creators[0].name).toBe('Ridley Scott');
@@ -240,7 +242,7 @@ describe('IndexedDB v4 multi-medium migration', () => {
     // Legacy stores preserved.
     expect(await storage.getMediaItem('tmdb_movie_42')).toBeDefined();
     expect(await storage.getLibraryItem('tmdb_movie_42')).toBeDefined();
-    expect(await storage.getPersonById('12345')).toBeDefined();
+    expect(await (await storage.getDb()).get('people', '12345')).toBeDefined();
 
     const pairs = await storage.getArchivePairs();
     expect(pairs).toHaveLength(2);
@@ -257,7 +259,7 @@ describe('IndexedDB v4 multi-medium migration', () => {
     const storage = await loadStorage();
     const worksBefore = await storage.getAllWorks();
     const relsBefore = await storage.getAllRelationships();
-    const creatorsBefore = await storage.getAllCreators();
+    const creatorsBefore = await allCreators(storage);
     const reflectionsBefore = await storage.getReflectionsForWork('tmdb_movie_42');
 
     // Explicit second pass.
@@ -265,7 +267,7 @@ describe('IndexedDB v4 multi-medium migration', () => {
 
     expect(await storage.getAllWorks()).toHaveLength(worksBefore.length);
     expect(await storage.getAllRelationships()).toHaveLength(relsBefore.length);
-    expect(await storage.getAllCreators()).toHaveLength(creatorsBefore.length);
+    expect(await allCreators(storage)).toHaveLength(creatorsBefore.length);
     expect(await storage.getReflectionsForWork('tmdb_movie_42')).toHaveLength(
       reflectionsBefore.length
     );
@@ -275,7 +277,7 @@ describe('IndexedDB v4 multi-medium migration', () => {
     await storage.migrateV3ToV4IfNeeded();
     expect(await storage.getAllWorks()).toHaveLength(worksBefore.length);
     expect(await storage.getAllRelationships()).toHaveLength(relsBefore.length);
-    expect(await storage.getAllCreators()).toHaveLength(creatorsBefore.length);
+    expect(await allCreators(storage)).toHaveLength(creatorsBefore.length);
   });
 
   it('copies library when works are dual-written but relationships empty and flag is false', async () => {
@@ -400,7 +402,7 @@ describe('IndexedDB v4 multi-medium migration', () => {
     expect(await storage.getExperiencesForWork('tmdb_tv_1396')).toHaveLength(0);
   });
 
-  it('dual-writes media/library/people through existing public APIs', async () => {
+  it('dual-writes media and library through existing public APIs', async () => {
     const storage = await loadStorage();
 
     await storage.putMediaItem(sampleMedia);
@@ -409,15 +411,8 @@ describe('IndexedDB v4 multi-medium migration', () => {
     await storage.putLibraryItem(libraryWatched);
     expect((await storage.getRelationship('tmdb_movie_42'))?.status).toBe('completed');
 
-    await storage.savePerson(samplePerson);
-    const creators = await storage.getAllCreators();
-    expect(creators.some((c) => c.id === 'tmdb_person_12345')).toBe(true);
-
-    await storage.removeLibraryItem('tmdb_movie_42');
+    await storage.removeEntry('tmdb_movie_42');
     expect(await storage.getRelationship('tmdb_movie_42')).toBeUndefined();
-
-    await storage.deletePerson('12345');
-    expect((await storage.getAllCreators()).find((c) => c.id === 'tmdb_person_12345')).toBeUndefined();
   });
 
   it('resolveCanonicalId follows id_redirects and getArchivePairs joins works', async () => {

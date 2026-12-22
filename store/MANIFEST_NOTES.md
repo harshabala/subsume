@@ -13,38 +13,16 @@ The **store package does not contain `key`**: `scripts/package-extension.mjs` st
 
 ## `identity`
 
-Used for optional Google Drive backup via `chrome.identity.launchWebAuthFlow` and `chrome.identity.getRedirectURL()`. Subsume does not use `getAuthToken` or a manifest `oauth2` block. See `docs/GOOGLE_DRIVE_SETUP.md`.
+Used for optional Google Drive sync via `chrome.identity.launchWebAuthFlow` and `chrome.identity.getRedirectURL()`. Subsume does not use `getAuthToken` or a manifest `oauth2` block. See `docs/GOOGLE_DRIVE_SETUP.md`.
 
 ## `content_scripts` matches (`http://*/*`, `https://*/*`)
 
-The product injects a lightweight journal dock and title detection while the user browses film-related sites, streaming catalogs, and general web pages where titles appear. Matches cannot be limited to a fixed host list without breaking discovery on arbitrary sites. Scripts run at `document_idle` and only surface UI when relevant content is detected.
+Resting on a title on any page offers to add it. Titles are mentioned everywhere, so a fixed list of sites would break the purpose. The script runs at `document_idle` and shows nothing until the pointer rests on a title.
 
-Equivalent intent to broad matching: the user is journaling cinema wherever they encounter it, not only on one platform.
+## Everything else
 
-## `host_permissions`
+Each permission and host, with what is sent, is in [`PERMISSIONS.md`](./PERMISSIONS.md). `openlibrary.org` covers and other posters load as ordinary images and need no host permission.
 
-Each host is called from the extension origin (service worker / options page) for user-initiated features:
+`minimum_chrome_version` is 123, for `light-dark()` in the stylesheets.
 
-| Host | Purpose |
-|------|---------|
-| `api.themoviedb.org` | Title metadata, posters, credits, providers |
-| `www.omdbapi.com` | Optional OMDb metadata |
-| `api.trakt.tv` | Optional Trakt recommendations / trending |
-| `api.tvmaze.com` | TV episode / show metadata |
-| `query.wikidata.org`, `en.wikipedia.org` | People / context enrichment |
-| `api.openai.com`, `api.anthropic.com`, `generativelanguage.googleapis.com` | Optional user-supplied AI keys for recommendations |
-| `openlibrary.org` | Default book catalogue (search, works, editions, authors) |
-| `www.googleapis.com` | Google Drive appData snapshot backup/restore, OAuth userinfo, optional Google Books API |
-
-Users supply their own API keys where required; hosts are not scraped via content scripts.
-
-## Other permissions
-
-- **storage** — local journal, settings, prefs
-- **notifications** — optional alerts (releases, digests)
-- **alarms** — scheduled digest / background refresh
-
-## Store listing alignment
-
-- **Short description** (manifest `description`, ≤132 chars): private film journal; capture, follow filmmakers, discover while browsing.
-- **Version** for first public store candidate: **0.3.0** (kept in sync with `package.json`; enforced by `tests/releaseDocs.test.ts`).
+The version is **0.4.0**, kept the same as `package.json` by `tests/releaseDocs.test.ts`.

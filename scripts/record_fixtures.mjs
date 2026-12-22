@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Records REAL keyless provider responses (Open Library, TVmaze) for the page audit.
+ * Records REAL keyless provider responses (Open Library, TVmaze) for the tests.
  *
- * Run by hand, rarely:   node scripts/audit/record_fixtures.mjs
- * The audit itself (`npm run audit:pages`) never calls this and never touches the network;
- * it replays tests/fixtures/audit/recorded/responses.json.
+ * Run by hand, rarely:   node scripts/record_fixtures.mjs
+ * The tests never call this and never touch the network;
+ * they read tests/fixtures/recorded/responses.json.
  *
  * Every entry keeps the exact URL the extension code requests, the HTTP status and the body
  * as served (no trimming), plus recordedAt. Provenance for all of them is "recorded".
@@ -13,9 +13,9 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const OUT = join(ROOT, 'tests', 'fixtures', 'audit', 'recorded', 'responses.json');
-const UA = 'subsume-audit-fixture-recorder (local dev; keyless public endpoints only)';
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = join(ROOT, 'tests', 'fixtures', 'recorded', 'responses.json');
+const UA = 'subsume-fixture-recorder (local dev; keyless public endpoints only)';
 
 const enc = encodeURIComponent;
 const OL = 'https://openlibrary.org';

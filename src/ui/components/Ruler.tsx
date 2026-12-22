@@ -34,18 +34,18 @@ export function Ruler(props: RulerProps) {
   useEffect(() => {
     const drawn: number[] = [];
     return at.watch((position) => {
-        const rows = box.current?.children;
-        if (!rows) return;
-        for (let i = 0; i < rows.length; i++) {
-          const near = Math.max(0, 1 - Math.abs(i - position) / REACH);
-          const swell = near * near * (3 - 2 * near);
-          if (swell === 0 && drawn[i] === 0) continue;
-          drawn[i] = swell;
-          const tick = rows[i] as HTMLElement;
-          tick.style.transform = `scaleY(${mix(isMajor?.(i) ? 0.44 : 0.22, 1, swell)})`;
-          tick.style.setProperty('--near', swell.toFixed(3));
-        }
-      });
+      const rows = box.current?.children;
+      if (!rows) return;
+      for (let i = 0; i < rows.length; i++) {
+        const near = Math.max(0, 1 - Math.abs(i - position) / REACH);
+        const swell = near * near * (3 - 2 * near);
+        if (swell === 0 && drawn[i] === 0) continue;
+        drawn[i] = swell;
+        const tick = rows[i] as HTMLElement;
+        tick.style.transform = `scaleY(${mix(isMajor?.(i) ? 0.44 : 0.22, 1, swell)})`;
+        tick.style.setProperty('--near', swell.toFixed(3));
+      }
+    });
   }, [at, ticks, isMajor]);
 
   const tickUnder = (event: PointerEvent) => {

@@ -41,9 +41,14 @@ async function report(change: Partial<Saved>): Promise<void> {
   broadcast({ type: 'SYNC_CHANGED', status: await getSyncStatus() });
 }
 
-/** The archive without the moment it was exported, so two equal copies compare equal. */
-export function fingerprint({ exportedAt: _at, ...data }: ImportLibraryData): string {
-  const rows = Object.entries(data).map(([name, value]) => [
+/**
+ * The archive without the moments it was written, so two equal copies compare equal. The catalogue
+ * is rebuilt from the titles, so when that last happened says nothing either.
+ */
+export function fingerprint({ exportedAt: _at, works, ...data }: ImportLibraryData): string {
+  const catalogue = works?.map(({ updatedAt: _updated, ...work }) => work);
+  const kept = Object.entries({ ...data, works: catalogue }).filter(([, value]) => value !== undefined);
+  const rows = kept.map(([name, value]) => [
     name,
     Array.isArray(value) ? value.map((row) => JSON.stringify(row, sortedKeys)).sort() : value,
   ]);

@@ -27,8 +27,8 @@ does not compile. `sendMessage` rejects on failure, so callers never check `succ
 | `schema.ts` | Stores, indexes, and the upgrade from every past version |
 | `connection.ts` | Opening the database, the v4 copy, and `write()`, which is one transaction |
 | `mirror.ts` | The only code that writes both copies of a title, entry or person |
-| `media`, `library`, `people`, `catalog`, `alerts`, `preferences` | Reads and writes for each |
-| `backup.ts`, `seed.ts` | Export and restore, and the demo archive |
+| `media`, `library`, `catalog`, `preferences` | Reads and writes for each |
+| `backup.ts`, `samples.ts` | Export and restore, and the sample shelf |
 | `validate.ts` | What a row must look like to be let in |
 
 ## Consequences

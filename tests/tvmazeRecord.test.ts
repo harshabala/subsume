@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import recorded from './fixtures/audit/recorded/responses.json';
+import recorded from './fixtures/recorded/responses.json';
 import { searchTvMazeMulti } from '@/background/tvmaze';
 
 const REC = recorded as unknown as Record<string, { body: unknown }>;

@@ -8,11 +8,14 @@ interface PosterProps {
   eager?: boolean;
 }
 
+/** Pictures already drawn once. A second copy, such as the one that flies off the shelf, starts with its picture on. */
+const drawn = new Set<string>();
+
 /** The poster, or a plain title card when there is none or it will not load. */
 export function Poster({ media, eager }: PosterProps) {
   const { posterUrl } = media;
   const [result, setResult] = useState<{ url: string; state: 'shown' | 'failed' } | null>(null);
-  const state = result?.url === posterUrl ? result.state : 'loading';
+  const state = result?.url === posterUrl ? result.state : drawn.has(posterUrl) ? 'shown' : 'loading';
 
   return (
     <span className="poster" data-state={posterUrl ? state : 'failed'}>
@@ -26,8 +29,11 @@ export function Poster({ media, eager }: PosterProps) {
           alt=""
           draggable={false}
           loading={eager ? 'eager' : 'lazy'}
-          decoding="async"
-          onLoad={() => setResult({ url: posterUrl, state: 'shown' })}
+          decoding={drawn.has(posterUrl) ? 'sync' : 'async'}
+          onLoad={() => {
+            drawn.add(posterUrl);
+            setResult({ url: posterUrl, state: 'shown' });
+          }}
           onError={() => setResult({ url: posterUrl, state: 'failed' })}
         />
       )}

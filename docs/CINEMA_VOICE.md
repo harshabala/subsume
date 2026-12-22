@@ -1,13 +1,14 @@
 # Voice
 
-Subsume sounds like a person who loves films and books and does not need to prove it: calm, warm, and brief.
+Subsume talks like the person at the ticket window who has seen everything twice: short, dry, on your side,
+never selling.
 
-- **Say what happens.** "Save reflection", "Add to archive", "Remove". A button never needs a second reading.
-- **Lead with the person.** What stayed with you, how it felt, what you wrote. Not scores, counts or streaks.
-- **One sentence under a heading**, and only if it helps.
+- **Say what happens.** "Seen it", "Take it off", "Save a copy". A button never needs a second reading.
+- **Have a view, but never about the owner's taste.** "They loved it. You were not fooled" is on their side.
+- **Say why.** A pick always comes with its reason: who made it, and what you gave their last one.
 - **Errors say what went wrong and what to do.** No jokes, no codes.
-- **Archive, reflection, programme and now showing** are the house words. Use them where they are the plain word.
-- **Leave out** vault, dossier, ledger, marquee, sanctuary, inscription and luminary. They made people translate.
+- **Be plain about privacy**, in the place where it matters, not only in a policy.
+- **Leave out** vault, dossier, ledger, sanctuary, inscribe and reflection. They made people translate.
 - **Sentence case**, no exclamation marks, no em-dashes.
 
-Shared strings live in `src/shared/productCopy.ts` and `src/shared/statusLabels.ts`.
+The lines that change with what you do live in [`src/ui/lib/voice.ts`](../src/ui/lib/voice.ts).

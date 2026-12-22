@@ -35,12 +35,19 @@ describe('release docs stay accurate', () => {
     }
   });
 
+  it('the hosted privacy page says what the policy says', () => {
+    const plain = (text: string) => text.replace(/\W+/g, '');
+    const policy = read('docs/PRIVACY.md').replace(/\]\([^)]*\)/g, ']').replace(/:---/g, '');
+    const page = read('docs/privacy.html').replace(/^[\s\S]*<main>/, '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
+    expect(plain(page)).toBe(plain(policy));
+  });
+
   it('privacy policy discloses encryption limits and local-only diagnostics', () => {
     for (const file of ['docs/PRIVACY.md', 'docs/privacy.html']) {
       const text = read(file).replace(/<[^>]+>/g, '').replace(/\*/g, '');
       expect(text, file).toContain('AES-GCM');
       expect(text, file).toContain('same browser profile');
-      expect(text, file).toContain('September 27, 2026');
+      expect(text, file).toContain('December 22, 2026');
       expect(text, file).toContain('Disconnect Google Drive');
       expect(text, file).toContain('harshabalakrishnan@proton.me');
       expect(text, file).not.toContain('harsha16balakrishnan');

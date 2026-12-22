@@ -75,6 +75,7 @@
 }
 
 .flow {
+  isolation: isolate;
   position: relative;
   flex-shrink: 0;
   align-self: stretch;
@@ -97,7 +98,7 @@
   width: var(--cover-w);
   height: var(--cover-h);
   cursor: inherit;
-  will-change: transform, filter;
+  will-change: transform;
 }
 
 .cover[data-front='true'] {
@@ -176,6 +177,8 @@
 
 /* ── What is in front ── */
 .caption {
+  position: relative; /* Above the reflection. */
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;

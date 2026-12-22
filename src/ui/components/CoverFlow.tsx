@@ -82,9 +82,10 @@ export function CoverFlow({ covers, at, away, onCentre, onOpen, handle }: CoverF
       element.style.transform = `translate3d(${x}px, 0, ${z}px) rotateY(${-turn * TURN}deg)`;
       element.style.zIndex = String(200 - Math.round(Math.abs(d) * 10));
       element.style.opacity = String(clamp(REACH - 0.5 - Math.abs(d), 0, 1));
-      // Covers further back sit further from the light.
+      // Covers further back sit further from the light. Only the pictures dim, so the floor stays the floor.
       const light = 1 - Math.min(0.62, Math.abs(turn) * 0.34 + Math.abs(beyond) * 0.05);
-      element.style.filter = light > 0.995 ? '' : `brightness(${light.toFixed(3)})`;
+      const filter = light > 0.995 ? '' : `brightness(${light.toFixed(3)})`;
+      for (const picture of element.getElementsByClassName('poster')) (picture as HTMLElement).style.filter = filter;
     });
   };
 

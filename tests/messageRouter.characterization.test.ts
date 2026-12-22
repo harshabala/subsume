@@ -39,8 +39,8 @@ describe('characterization: message router always returns true after dispatch', 
   }
 
   it('sync handler: one sendResponse, return true', async () => {
-    const { syncReturn, responses } = await dispatch(MessageType.GET_LIBRARY, { x: 1 }, () => {
-      install({ [MessageType.GET_LIBRARY]: () => ({ ok: true }) });
+    const { syncReturn, responses } = await dispatch(MessageType.GET_SHELF, { x: 1 }, () => {
+      install({ [MessageType.GET_SHELF]: () => ({ ok: true }) });
     });
     await new Promise((r) => setTimeout(r, 0));
     expect(syncReturn).toBe(true);
@@ -49,14 +49,14 @@ describe('characterization: message router always returns true after dispatch', 
 
   it('async handler: one sendResponse, return true', async () => {
     install({
-      [MessageType.GET_LIBRARY]: async () => {
+      [MessageType.GET_SHELF]: async () => {
         await Promise.resolve();
         return { async: true };
       },
     });
     const responses: unknown[] = [];
     const syncReturn = listener(
-      { type: MessageType.GET_LIBRARY, payload: {} },
+      { type: MessageType.GET_SHELF, payload: {} },
       { url: `${extensionOrigin}ui/index.html` } as chrome.runtime.MessageSender,
       (r) => responses.push(r)
     );
@@ -68,13 +68,13 @@ describe('characterization: message router always returns true after dispatch', 
 
   it('async throwing handler: one error sendResponse, return true', async () => {
     install({
-      [MessageType.GET_LIBRARY]: async () => {
+      [MessageType.GET_SHELF]: async () => {
         throw new Error('boom-handler');
       },
     });
     const responses: unknown[] = [];
     const syncReturn = listener(
-      { type: MessageType.GET_LIBRARY, payload: {} },
+      { type: MessageType.GET_SHELF, payload: {} },
       { url: `${extensionOrigin}ui/index.html` } as chrome.runtime.MessageSender,
       (r) => responses.push(r)
     );
@@ -89,12 +89,12 @@ describe('characterization: message router always returns true after dispatch', 
       throw new Error('before-fail');
     });
     install(
-      { [MessageType.GET_LIBRARY]: () => ({ after: true }) },
+      { [MessageType.GET_SHELF]: () => ({ after: true }) },
       { onBeforeDispatch: before }
     );
     const responses: unknown[] = [];
     const syncReturn = listener(
-      { type: MessageType.GET_LIBRARY, payload: { keep: 1 } },
+      { type: MessageType.GET_SHELF, payload: { keep: 1 } },
       { url: `${extensionOrigin}ui/index.html` } as chrome.runtime.MessageSender,
       (r) => responses.push(r)
     );

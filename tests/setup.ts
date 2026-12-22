@@ -81,6 +81,7 @@ const chromeMock = {
       addListener: vi.fn(),
       removeListener: vi.fn(),
     },
+    onStartup: { addListener: vi.fn(), removeListener: vi.fn() },
     getURL: vi.fn((path: string) => 
       `chrome-extension://test-extension-id/${path}`),
   },
@@ -102,17 +103,21 @@ const chromeMock = {
     update: vi.fn().mockResolvedValue({}),
     sendMessage: vi.fn().mockResolvedValue({}),
   },
+  contextMenus: {
+    create: vi.fn(),
+    onClicked: { addListener: vi.fn(), removeListener: vi.fn() },
+  },
   windows: {
     update: vi.fn().mockResolvedValue({}),
   },
   action: {
     setBadgeText: vi.fn(),
     setBadgeBackgroundColor: vi.fn(),
+    setTitle: vi.fn(),
   },
   alarms: {
     create: vi.fn(),
     get: vi.fn((_name: string, cb?: (alarm?: chrome.alarms.Alarm) => void) => {
-      // Callback form used by reconcileDispatchAlarm / ensurePeriodAlarm.
       if (cb) cb(undefined);
       return Promise.resolve(undefined);
     }),
@@ -120,15 +125,8 @@ const chromeMock = {
       if (cb) cb();
       return Promise.resolve(true);
     }),
+    getAll: vi.fn().mockResolvedValue([]),
     onAlarm: { addListener: vi.fn() },
-  },
-  notifications: {
-    create: vi.fn(),
-    clear: vi.fn(),
-    onClicked: {
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-    },
   },
 };
 

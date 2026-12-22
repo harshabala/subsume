@@ -116,6 +116,8 @@ export async function importLibraryData(
     }
 
     const relationships = valid('relationship', data.relationships, isValidRelationship);
+    const experiences = valid('experience', data.experiences, isValidExperience);
+    const reflections = valid('reflection', data.reflections, isValidReflection);
     for (const row of valid('library item', data.library, isValidLibraryItem)) {
       const mine = await tx.objectStore('library').get(row.mediaId);
       if (mine && !mine.sample && mine.updatedAt >= row.updatedAt) continue;
@@ -124,6 +126,13 @@ export async function importLibraryData(
       await tx.objectStore('removed').delete(row.mediaId);
       const relationship = relationships.find((r) => r.workId === row.mediaId);
       if (relationship) await tx.objectStore('relationships').put(relationship);
+      // Its history goes first, or writing the entry would start a new one from the notes.
+      for (const past of experiences) {
+        if (past.workId === row.mediaId) await tx.objectStore('experiences').put(past);
+      }
+      for (const past of reflections) {
+        if (past.workId === row.mediaId) await tx.objectStore('reflections').put(past);
+      }
       await writeLibrary(
         tx,
         normalizeLibraryItem(gone && bringBack ? { ...row, updatedAt: Date.now() } : row),
@@ -133,10 +142,10 @@ export async function importLibraryData(
     // What was written about a title only comes along if the title is here.
     const isHere = async (workId: string) =>
       (await tx.objectStore('removed').get(workId)) === undefined;
-    for (const row of valid('experience', data.experiences, isValidExperience)) {
+    for (const row of experiences) {
       if (await isHere(row.workId)) await tx.objectStore('experiences').put(row);
     }
-    for (const row of valid('reflection', data.reflections, isValidReflection)) {
+    for (const row of reflections) {
       if (await isHere(row.workId)) await tx.objectStore('reflections').put(row);
     }
 

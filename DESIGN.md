@@ -6,21 +6,57 @@ disagree, the tokens are right.
 
 ## The idea
 
-Subsume is a private place for what a film or a book left with you. The posters and your own words
-are the loudest things on every screen. Everything else is quiet, dark and typed.
+A dark room, a row of posters, and what you thought of each one. Turn a poster over and the back is
+paper: that is where you write.
 
-**Rosso is the tally light**, the small red lamp on a film camera that is on while it is recording. It
-marks two things: where you are, and the one thing to do next. If a screen has two red buttons, one of
-them is wrong.
+The posters are the only colour. **Rosso is the tally light**, the small red lamp on a film camera that is
+on while it is recording. It marks where you are, your own score, and the one thing to do next.
+
+## One screen
+
+There are no pages to learn. There is the shelf, and things that open out of it.
+
+| Place | What it is | How it opens |
+|---|---|---|
+| **The shelf** | One line of covers: **Seen**, then **Next**, then **New** | It is always there |
+| **A title** | The poster, and everything worth knowing beside it | The cover on the shelf flies to its place |
+| **The back** | Your score, what worked, what did not, and your words | The poster turns over |
+| **The tray** | Search and add, or settings | It grows out of the button that opened it |
+| **The button on a web page** | Add this title | It appears beside a title you rest on |
+
+Seen is behind you, Next is where you start, New is ahead. The left and right arrow keys, the wheel, a
+drag and the ruler all walk the same line.
 
 ## Principles
 
-1. **The owner's words come first.** Their writing is set larger than the facts about a title.
+1. **The posters and the owner's words come first.** Everything else is quiet.
 2. **One accent, and it means something.** Red is never text, decoration, or an error.
-3. **Weight is not hierarchy.** Size, ink and space are. There are two weights.
-4. **Say it plainly.** Buttons name what they do. No uppercase, no letter-spaced labels, no kickers.
-5. **State is never colour alone.** Every state has a word next to it.
-6. **Motion explains.** It shows where something came from, or it does not happen.
+3. **Everything comes from somewhere and goes back there.** Nothing fades in from nowhere.
+4. **Never lock the hand out.** Any movement can be caught, turned round or cut short.
+5. **Undo, not "are you sure".** Taking a title off happens at once, with a way back.
+6. **Weight is not hierarchy.** Size, ink and space are. There are two weights.
+7. **State is never colour alone.** Every state has a word next to it.
+
+## Motion
+
+Things you can touch run on springs ([`spring.ts`](./src/ui/motion/spring.ts)). A spring has no duration: it
+starts from wherever the thing is now, at whatever speed it is going, so a new instruction bends the
+movement and never restarts it.
+
+- **Press:** controls answer when the pointer goes down, not when it comes up, then spring back.
+- **Drag:** the shelf stays under the hand. Let go and it travels as far as the throw would carry it,
+  then settles on a cover. Past either end it resists.
+- **Bounce** is earned. Only something thrown or let go of overshoots.
+- **In and out are the same path.** A title returns to the place on the shelf it came from. The tray goes back into
+  its button.
+- **Words that change, change in place.** A button that becomes "One moment" does not jump.
+- **Reduced motion** jumps straight to the end. Nothing is lost, only the journey.
+
+CSS handles the rest: `--t-press` 120ms, `--t-hover` 160ms, `--t-move` 220ms, `--t-enter` 280ms, and `--spring` over
+`--t-spring` 480ms, which is the same physics sampled. Hover effects sit behind `@media (hover: hover)`.
+
+Only `transform`, `opacity` and the dimming of a picture may change while something moves. The browser check
+fails if a typical frame of scrolling takes longer than 34ms.
 
 ## Colour
 
@@ -28,15 +64,15 @@ One ink ramp, written once per colour with `light-dark()`. The theme only sets `
 
 | Token | Use |
 |---|---|
-| `--bg`, `--bg-2`, `--bg-3`, `--bg-4` | Page, raised, field, pressed or chosen |
+| `--bg`, `--bg-2`, `--bg-3`, `--bg-4` | Room, raised, field, pressed or chosen |
 | `--hair`, `--hair-2` | Rules, and borders you can act on |
 | `--ink`, `--ink-2`, `--ink-3` | Text, supporting text, facts. All pass 4.5:1 |
 | `--accent`, `--accent-2`, `--on-accent` | The tally light and the primary action, its hover, its label |
+| `--paper`, `--paper-2` | The back of a poster. Warm and light, whatever the room |
 | `--ok`, `--warn`, `--danger` | State, always with a word. Danger is orange so it is not mistaken for Rosso |
-| `--color-awe`, `-melancholy`, `-tension`, `-warmth` | The four moods. They are data, so nothing else may use them |
 
-Themes are **Cinema Black**, **White Canvas** and **System**. An atmosphere (`data-atmosphere`) tints the
-ramp and changes the lamp, and touches nothing else.
+The room is **Lights off**, **Lights on**, or the same as the computer. Titles, scores and feelings have no
+colours of their own.
 
 ## Type
 
@@ -45,49 +81,33 @@ ramp and changes the lamp, and touches nothing else.
 | Courier Prime | 400 | Headings, titles, and the owner's own words |
 | IBM Plex Mono | 400, 500 | Everything else. 500 is for labels, buttons and names |
 
-Eight sizes, `--fs-xs` (12px) to `--fs-4xl` (44px). Nothing is smaller than 12px. Italic means the title
-of a work or something the owner wrote. The faces are bundled; nothing is fetched.
+Eight sizes, `--fs-xs` (12px) to `--fs-4xl` (44px). Nothing is smaller than 12px. The faces are bundled;
+nothing is fetched.
 
 ## Space and shape
 
-Space runs `--spacing-xs` (4px) to `--spacing-4xl` (64px). Controls are `--control-h` (40px) tall. Corners
-are 4px for controls and 8px for posters and windows. Depth comes from the ramp and a hairline; only
-things that float have a shadow.
+Space runs `--spacing-xs` (4px) to `--spacing-4xl` (64px). Controls are `--control-h` (40px) tall. Corners are 5px
+for covers, 10px for fields, 18px for things that float, and round for buttons. Only things that float
+have a shadow.
 
-## Motion
+## Voice
 
-| Token | Use |
-|---|---|
-| `--t-press` 120ms | Press, `scale(0.97)` |
-| `--t-hover` 160ms | Hover and focus colour |
-| `--t-move` 220ms | Something changing place or leaving |
-| `--t-enter` 280ms | Something arriving |
+The person at the ticket window who has seen everything twice: short, dry, on your side. See
+[`docs/CINEMA_VOICE.md`](./docs/CINEMA_VOICE.md).
 
-Enter with `--ease-out`, travel with `--ease-in-out`, and leave faster than you arrived. Hover effects sit
-behind `@media (hover: hover)`. With reduced motion, movement goes and short fades stay.
+## On someone else's page
 
-## Components
-
-| Component | Rule |
-|---|---|
-| `.btn` | One `.btn--primary` per screen. `.btn--text` for quiet actions, `.btn--danger` only for deleting |
-| `ConfirmButton` | Anything that cannot be undone asks again in place |
-| `MediaCard` | Every title in every grid. Pages add to it with `details` and `children` |
-| `FilterTabs` | `segmented` for a short fixed set, `chips` when it may wrap. One tab stop, arrow keys move |
-| `Dialog` | Native `<dialog>`: focus, Escape and the inert background come from the browser |
-| `EmptyState` | What is missing, why, and what to do about it |
-| `PageHeader` | A title and at most one sentence |
-
-Page overlays (hover card, dock, plaques) live in closed shadow roots and use the same tokens through
-[`src/shared/shadowTokens.ts`](./src/shared/shadowTokens.ts). They are always Cinema Black, whatever the theme, so
-they read as Subsume and never as part of someone else's page.
+The add button lives in a closed shadow root and uses the same tokens through
+[`shadowTokens.ts`](./src/shared/shadowTokens.ts). It is always dark, so it reads as Subsume and never as part of the
+page. It ignores clicks that the page makes up.
 
 ## What the check enforces
 
-[`scripts/check-design.mjs`](./scripts/check-design.mjs) runs in CI. It rejects raw colours, sizes, weights,
-radii, durations and curves outside `tokens.css`, uppercase text, unknown tokens, and tokens nobody uses.
+[`scripts/check-design.mjs`](./scripts/check-design.mjs) runs in CI. It rejects raw colours, sizes, weights, radii,
+durations and curves outside `tokens.css`, uppercase text, unknown tokens, and tokens or classes nobody uses.
 
 ## Retired
 
-Gold and the `gold` class names, bold and semibold, uppercase labels, glass, grain and glow, hardcover
-spines, the settings drawer, and the 249-token file they needed.
+The nine pages and their navigation, the four mood colours and atmospheres, the capture canvas, plaques, hover
+cards and reflection dock on web pages, the creators, alerts and digest screens, confirmation windows,
+gold, glass, grain and glow.
