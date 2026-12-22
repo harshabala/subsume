@@ -42,9 +42,10 @@ When you open Subsume from the toolbar, it reads the title of the tab you are on
 
 | Service | When | What it receives |
 | :--- | :--- | :--- |
-| **Wikipedia and Wikidata** | You search, add or open a title, or look at New | The words you searched, or the titles' public identifiers. For New, the identifiers of up to eight titles you scored 8 or more, to find other work by the same people. Not your scores |
+| **Wikipedia and Wikidata** | You search, add or open a title, or look at New | The words you searched, or the titles' public identifiers. For New, the identifiers of up to eight films or series and eight books you scored 8 or more, to find other work by the same people. Not your scores |
 | **TVmaze** | You search or add a series | The words you searched |
-| **Open Library** | You search or add a book | The words you searched, the author, or the ISBN |
+| **Open Library** | You search, add or open a book, or a book on your shelf has no reading links yet | The words you searched, the title and author, the ISBN, or the book's public identifier |
+| **Somewhere to watch or read** (such as Netflix, JustWatch, WorldCat or Amazon) | You press its link | What any link sends: the page asked for, which can include the title. Nothing before you press it |
 | **Trakt** | You look at New | Nothing about you. It returns what is popular |
 | **TMDb** (only with your key) | You search, add or open a title | Your key, and the words or identifier |
 | **OMDb** (only with your key) | You add or open a title | Your key, and the title or identifier |

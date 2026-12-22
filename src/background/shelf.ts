@@ -38,6 +38,7 @@ export async function getShelf(): Promise<Shelf> {
 const seenAt = ({ library }: LibraryMediaPair) => library.contemplatedAt ?? library.updatedAt;
 
 const tried = new Set<string>();
+const FILL_AT_ONCE = 36;
 
 /** Films and series with a poster need one request between them. The rest are looked up in turn. */
 async function fillIn(thin: MediaItem[]): Promise<void> {
@@ -45,7 +46,7 @@ async function fillIn(thin: MediaItem[]): Promise<void> {
   const isSimple = ({ type, posterUrl }: MediaItem) =>
     !tmdbApiKey && !omdbApiKey && type !== 'book' && Boolean(posterUrl);
   const full = await addWikidataFacts(thin.filter(isSimple));
-  await putMediaItems(full.map((media) => ({ ...media, enrichedAt: Date.now() })));
+  await putMediaItems(full.map((media) => ({ ...media, places: media.places ?? [], enrichedAt: Date.now() })));
   for (const media of thin.filter((item) => !isSimple(item))) await enrichStored(media.id);
 }
 
@@ -53,8 +54,8 @@ async function fillIn(thin: MediaItem[]): Promise<void> {
 async function fillGaps(journal: LibraryMediaPair[]): Promise<void> {
   const thin = journal
     .map(({ media }) => media)
-    .filter(({ id, enrichedAt }) => !enrichedAt && !tried.has(id))
-    .slice(0, 24);
+    .filter(({ id, enrichedAt, places }) => !(enrichedAt && places) && !tried.has(id))
+    .slice(0, FILL_AT_ONCE);
   if (thin.length === 0) return;
   for (const { id } of thin) tried.add(id);
   try {
@@ -69,10 +70,10 @@ async function fillGaps(journal: LibraryMediaPair[]): Promise<void> {
 
 const PICKS_KEY = 'subsume_picks';
 /** Goes up when the way picks are made changes, so that old ones are not kept. */
-const PICKS_VERSION = 2;
+const PICKS_VERSION = 3;
 const DISMISSED_KEY = 'subsume_dismissed';
 const PICKS_LAST = 24 * 60 * 60 * 1000;
-const MAX_PICKS = 24;
+const MAX_PICKS = 36;
 
 interface StoredPicks extends Picks {
   at: number;
@@ -92,17 +93,22 @@ export async function dismissPick(mediaId: string): Promise<void> {
 
 /** Other work by the people behind the owner's favourites, then what is on everywhere. */
 async function fromTaste(journal: LibraryMediaPair[]): Promise<MediaItem[]> {
-  const favourites = journal
+  const loved = journal
     .filter(({ library }) => (library.userRating ?? 0) >= 8)
     .sort((a, b) => b.library.userRating! - a.library.userRating!)
-    .slice(0, 8)
     .map(({ media }) => media);
+  const isBook = ({ type }: MediaItem) => type === 'book';
   const trending = async () => {
     const lists = await Promise.all([getTraktTrending('movie', 12), getTraktTrending('tv', 8)]);
     return worksByImdb(lists.flat().flatMap(({ imdb }) => imdb ?? []));
   };
-  const [known, current] = await Promise.all([moreFromMakersOf(favourites), trending()]);
-  return addWikidataFacts(await originalsOf([...known.slice(0, 28), ...current.slice(0, 12)]));
+  const [known, books, current] = await Promise.all([
+    moreFromMakersOf(loved.filter((item) => !isBook(item)).slice(0, 8)),
+    moreFromMakersOf(loved.filter(isBook).slice(0, 8)),
+    trending(),
+  ]);
+  const screen = await originalsOf([...known.slice(0, 28), ...current.slice(0, 12)]);
+  return addWikidataFacts([...screen, ...books.filter(isBook).slice(0, 14)]);
 }
 
 export async function getPicks(fresh = false): Promise<Picks> {

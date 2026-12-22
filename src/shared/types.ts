@@ -37,6 +37,13 @@ export interface StreamingInfo {
   url?: string;
 }
 
+/** Somewhere to watch, read, hear, borrow, buy, or ask about a title. */
+export interface Place {
+  name: string;
+  url: string;
+  how: 'watch' | 'read' | 'listen' | 'borrow' | 'buy' | 'ask';
+}
+
 /** Who made it. Names only. */
 export interface Credits {
   directors?: string[];
@@ -61,6 +68,8 @@ export interface MediaItem {
   overview?: string;
   runtimeMinutes?: number;
   streamingAvailability?: StreamingInfo[];
+  /** Pages for this title on services and in libraries. Undefined until it has been looked up. */
+  places?: Place[];
   credits?: Credits;
   /** When its credits and public scores were last looked up. */
   enrichedAt?: number;

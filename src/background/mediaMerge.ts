@@ -31,6 +31,7 @@ export function mergeMediaItems(incoming: MediaItem, existing: MediaItem): Media
     network: incoming.network || existing.network,
     preferredEditionId: incoming.preferredEditionId || existing.preferredEditionId,
     fieldSources: both(existing.fieldSources, incoming.fieldSources),
+    places: incoming.places?.length ? incoming.places : existing.places,
     streamingAvailability:
       incoming.streamingAvailability && incoming.streamingAvailability.length > 0
         ? incoming.streamingAvailability

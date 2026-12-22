@@ -8,7 +8,7 @@ import { journalHandlers } from './handlers/journal';
 import { pageHandlers } from './handlers/pages';
 import { settingHandlers, applyKeys } from './handlers/settings';
 import { shelfHandlers } from './handlers/shelf';
-import { getPreferences, offerSamplesOnce, retireSamples } from './storage';
+import { getPreferences, offerBooksOnce, offerSamplesOnce, retireSamples } from './storage';
 import { keepInSync } from './sync';
 
 export const handlers: MessageHandlers = {
@@ -23,7 +23,7 @@ let ready: Promise<unknown> | null = null;
 
 /** The browser stops this worker whenever it likes, so keys are read back before any answer. */
 export function getReady(): Promise<unknown> {
-  ready ??= Promise.all([getPreferences().then(applyKeys), retireSamples().then(offerSamplesOnce)]).catch((err) => {
+  ready ??= Promise.all([getPreferences().then(applyKeys), retireSamples().then(offerSamplesOnce).then(offerBooksOnce)]).catch((err) => {
     ready = null; // The next message tries again.
     logger.error('[Subsume] Could not get ready:', err);
   });

@@ -88,6 +88,14 @@
   color: var(--ink-2);
 }
 
+.place {
+  text-decoration: none;
+}
+
+.place > :last-child {
+  color: var(--ink-3);
+}
+
 .btn--small {
   min-height: 32px;
   padding-inline: var(--spacing-md);

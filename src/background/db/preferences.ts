@@ -1,4 +1,5 @@
 import { decryptUserPreferences, encryptUserPreferences } from '@/shared/keyCrypto';
+import { guessRegion } from '@/shared/region';
 import type { UserPreferences } from '@/shared/types';
 import { getDb } from './connection';
 
@@ -14,7 +15,7 @@ export const DEFAULT_PREFS: UserPreferences = {
 export async function getPreferences(): Promise<UserPreferences> {
   const db = await getDb();
   const rawPrefs = await db.get('preferences', 'user-prefs');
-  const merged = { ...DEFAULT_PREFS, ...rawPrefs };
+  const merged = { ...DEFAULT_PREFS, region: guessRegion(), ...rawPrefs };
 
   const { decrypted, needsMigration, undecryptable } = await decryptUserPreferences(merged);
 

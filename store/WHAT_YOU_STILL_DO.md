@@ -1,6 +1,6 @@
 # What only you can finish (human / Google account)
 
-Engineering packaging for Subsume **v0.4.0** is done in-repo. These steps cannot be automated from the codebase alone.
+Engineering packaging for Subsume **v0.5.0** is done in-repo. These steps cannot be automated from the codebase alone.
 
 ## Already done in the repo (no action needed)
 
@@ -65,7 +65,7 @@ Preferred size: **1280×800** PNG. Details: `store/screenshots/README.md`.
 npm ci && npm run ci && npm run package
 ```
 
-Upload **`subsume.zip`** (repo root). Version in manifest: **0.4.0**. Click **Submit for review** yourself.
+Upload **`subsume.zip`** (repo root). Version in manifest: **0.5.0**. Click **Submit for review** yourself.
 
 ## 7. Post-submit
 

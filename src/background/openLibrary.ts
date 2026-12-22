@@ -274,6 +274,7 @@ export function cleanDescription(raw: string): string | undefined {
   const text = raw
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<[^>]+>/g, '')
+    .replace(/(\*{1,3})(\S(?:[^*\n]*\S)?)\1/g, '$2')
     .replace(/\[([^\]]+)\]\((?:https?:\/\/)[^)]*\)/g, '$1')
     .replace(/&amp;/g, '&')
     .replace(/&quot;/g, '"')

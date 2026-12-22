@@ -16,6 +16,10 @@ export const verbs = (type: MediaType) =>
     ? { doing: 'Reading', done: 'Read it', again: 'Read it again?', dropped: 'Put it down', want: 'To read' }
     : { doing: 'Watching', done: 'Seen it', again: 'Watch it again?', dropped: 'Walked out', want: 'To watch' };
 
+/** Films and series on one shelf, books on the other. */
+export type Room = 'screen' | 'books';
+export const roomOf = ({ type }: Pick<MediaItem, 'type'>): Room => (type === 'book' ? 'books' : 'screen');
+
 export function lengthOf({ runtimeMinutes, pageCount }: MediaItem): string | null {
   if (pageCount) return `${pageCount} pages`;
   if (!runtimeMinutes) return null;

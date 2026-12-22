@@ -2,10 +2,12 @@ import type { RefObject } from 'preact';
 import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
 import { Spring } from '../motion/spring';
 import { Swap } from '../motion/Swap';
+import { Icon } from './icons';
+import type { Phosphor } from './phosphor';
 
 interface TabsProps<T extends string> {
   label: string;
-  tabs: { id: T; label: string; count?: number }[];
+  tabs: { id: T; label: string; count?: number; icon?: Phosphor }[];
   current: T;
   onPick: (id: T) => void;
   /** So that a poster can be thrown at a tab. */
@@ -47,9 +49,9 @@ export function Tabs<T extends string>({ label, tabs, current, onPick, elements,
   useLayoutEffect(() => {
     place(first.current);
     first.current = false;
-  }, [current, tabs.map(({ count }) => count).join()]);
+  }, [current, tabs.map(({ label: name, count }) => `${name}${count}`).join()]);
   useLayoutEffect(() => {
-    const observer = new ResizeObserver(() => place(true));
+    const observer = new ResizeObserver(() => place(false));
     observer.observe(box.current!);
     return () => observer.disconnect();
   }, []);
@@ -57,7 +59,7 @@ export function Tabs<T extends string>({ label, tabs, current, onPick, elements,
   return (
     <div ref={box} className={small ? 'tabs tabs--small' : 'tabs'} role="group" aria-label={label}>
       <span ref={marker} className="tabs-marker" aria-hidden="true" />
-      {tabs.map(({ id, label: name, count }) => (
+      {tabs.map(({ id, label: name, count, icon }) => (
         <button
           key={id}
           type="button"
@@ -68,7 +70,10 @@ export function Tabs<T extends string>({ label, tabs, current, onPick, elements,
           }}
           onClick={() => onPick(id)}
         >
-          {name}
+          {icon && <Icon of={icon} size={18} />}
+          <span className="tab-name">
+            <Swap on={name}>{name}</Swap>
+          </span>
           {count !== undefined && (
             <span className="tab-count">
               <Swap on={count}>{count}</Swap>

@@ -10,7 +10,7 @@ import {
   getRelationship,
   getWork,
   importLibraryData,
-  offerSamplesOnce,
+  offerBooksOnce, offerSamplesOnce,
   retireSamples,
   putBackEntry,
   putExperience,
@@ -188,6 +188,22 @@ describe('the samples', () => {
     await db.put('library', old);
     await retireSamples();
     expect(await db.count('library')).toBe(1);
+  });
+
+  it('bring books to an older shelf once, and only while its other samples are still up', async () => {
+    const db = await getDb();
+    const books = async () => (await db.getAll('media')).filter(({ type }) => type === 'book').length;
+    await chrome.storage.local.remove('subsume_book_samples_offered');
+    await offerBooksOnce();
+    expect(await books()).toBe(0);
+
+    await chrome.storage.local.remove('subsume_book_samples_offered');
+    await db.put('library', { mediaId: 'seed_mi_parasite', status: 'to-watch', addedAt: 1, updatedAt: 1, sample: true });
+    await offerBooksOnce();
+    expect(await books()).toBeGreaterThan(5);
+    await clearSamples();
+    await offerBooksOnce();
+    expect(await db.count('library')).toBe(0);
   });
 
   it('never take away one the owner has written about', async () => {

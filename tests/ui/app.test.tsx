@@ -12,6 +12,12 @@ const media = (id: string, title: string): MediaItem =>
 const heat = media('wiki_Q1', 'Heat');
 const thief = media('wiki_Q2', 'Thief');
 const ali = media('wiki_Q3', 'Ali');
+const emma: MediaItem = {
+  ...media('openlibrary_work_OL1W', 'Emma'),
+  type: 'book',
+  authors: ['Jane Austen'],
+  places: [{ name: 'Standard Ebooks', how: 'read', url: 'https://standardebooks.org/ebooks/jane-austen/emma' }],
+};
 
 let shelf: Shelf;
 let sent: { type: MessageType; payload: Record<string, unknown> }[];
@@ -49,7 +55,10 @@ describe('the shelf', () => {
     vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
     sent = [];
     shelf = {
-      next: [{ media: heat, library: entry(heat.id, { status: 'to-watch' }), taste }],
+      next: [
+        { media: heat, library: entry(heat.id, { status: 'to-watch' }), taste },
+        { media: emma, library: entry(emma.id, { status: 'to-watch' }), taste },
+      ],
       seen: [{ media: thief, library: entry(thief.id, { userRating: 9, notes: 'Neon and rain.' }), taste }],
       rated: 1,
       samples: 0,
@@ -98,6 +107,24 @@ describe('the shelf', () => {
         { notes: 'The coffee scene.' },
       ]),
     );
+  });
+
+  it('keeps books in a room of their own, and says where one can be read', async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Books' }));
+    expect(await screen.findByRole('heading', { name: 'Emma' })).toBeVisible();
+    expect(screen.getByRole('button', { name: /^Finished/ })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Read it free' })).toHaveAttribute('href', emma.places![0].url);
+    fireEvent.click(screen.getByRole('button', { name: 'Read it' }));
+    const book = within(await screen.findByRole('dialog', { name: 'Emma' }));
+    expect(book.getByRole('link', { name: 'Read free on Standard Ebooks' })).toBeVisible();
+    expect(book.getByRole('button', { name: 'Close the book' })).toBeVisible();
+  });
+
+  it('turns the tray for settings into the tray for search', async () => {
+    fireEvent.click(await screen.findByRole('button', { name: 'Settings' }));
+    const tray = await screen.findByRole('dialog', { name: 'Settings' });
+    fireEvent.click(screen.getByRole('button', { name: 'Search and add' }));
+    expect(await screen.findByRole('dialog', { name: 'Search and add' })).toBe(tray);
   });
 
   it('takes a title off with a way back, not a question', async () => {

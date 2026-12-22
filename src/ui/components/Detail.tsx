@@ -2,15 +2,20 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import type { Reflection } from '@/shared/catalogTypes';
 import { creditsOf, synopsisOf } from '@/shared/journal';
 import { sendMessage } from '@/shared/messages';
+import { placesFor } from '@/shared/places';
+import { inRegion } from '@/shared/region';
 import { publicScores } from '@/shared/scores';
 import { MessageType, type EntryChange, type LibraryItem, type MediaItem, type TasteRead } from '@/shared/types';
+import { carry, type Flight } from '../motion/morph';
 import { mix, Spring } from '../motion/spring';
 import { Swap } from '../motion/Swap';
 import { factsOf, lengthOf, scoreText, verbs, verdict, whenOf, wordsOf } from '../lib/voice';
 import { Entry, tickOf } from './Entry';
 import { Icon } from './icons';
+import { PlaceLink } from './PlaceLink';
 import { ArrowLeft, ArrowSquareOut, ArrowsClockwise, BookOpen, Check, PencilSimpleLine, Play, Plus } from './phosphor';
 import { Poster } from './Poster';
+import { Words } from './Words';
 import { World } from './World';
 
 interface DetailProps {
@@ -21,6 +26,9 @@ interface DetailProps {
   writing?: boolean;
   /** Where the poster comes from, and where it goes back to. */
   home: () => DOMRect;
+  /** The words under the shelf that turn into the words here, when they are about the same title. */
+  caption: () => Element | null;
+  region: string;
   /** 0 is the shelf, 1 is this. Called on every frame in between. */
   onProgress: (t: number) => void;
   onSave: (change?: EntryChange) => Promise<boolean>;
@@ -29,10 +37,13 @@ interface DetailProps {
 }
 
 const NO_SCORE = -8;
+/** How far a cover swings, in degrees. */
+const OPENS = 168;
+const HOW = { watch: 'Watch on', read: 'Read free on', listen: 'Listen on', borrow: 'Borrow from', buy: 'Buy on', ask: 'Ask' };
 const isSeen = (entry?: LibraryItem) => entry?.status === 'watched' || entry?.status === 'abandoned';
 
 export function Detail(props: DetailProps) {
-  const { entry, taste, writing = false, home, onProgress, onSave, onRemove, onClosed } = props;
+  const { entry, taste, writing = false, home, caption, region, onProgress, onSave, onRemove, onClosed } = props;
   const [media, setMedia] = useState(props.media);
   const [earlier, setEarlier] = useState<Reflection[]>([]);
   const [score, setScore] = useState<number | null>(entry?.userRating ?? null);
@@ -42,6 +53,9 @@ export function Detail(props: DetailProps) {
   const box = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
   const flip = useRef<HTMLDivElement>(null);
+  const air = useRef<HTMLDivElement>(null);
+  const flight = useRef<Flight | null>(null);
+  const isBook = media.type === 'book';
   const open = useMemo(() => new Spring(0), []);
   const turn = useMemo(() => new Spring(0), []);
   const you = useMemo(() => new Spring(entry?.userRating ?? taste?.score ?? 5.5), []);
@@ -49,10 +63,31 @@ export function Detail(props: DetailProps) {
   const start = useRef<DOMRect>();
   const closing = useRef(false);
 
+  const arrive = () => {
+    flight.current?.land();
+    flight.current = null;
+  };
+  const depart = () => {
+    flight.current?.land();
+    const origin = caption();
+    const here = box.current!;
+    flight.current =
+      origin &&
+      carry(origin, here, air.current!, (measure) => {
+        const now = here.style.getPropertyValue('--open');
+        here.style.setProperty('--open', '1');
+        measure();
+        here.style.setProperty('--open', now);
+      });
+  };
+  // More can be known about a title while its words are still in the air.
+  useLayoutEffect(() => flight.current?.aim(), [media, entry]);
+
   // The poster is laid out where it will rest, then drawn wherever it is on its way there.
   useLayoutEffect(() => {
     start.current = home();
     const element = card.current!;
+    depart();
     const stops = [
       open.watch((t) => {
         const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = element;
@@ -62,15 +97,20 @@ export function Detail(props: DetailProps) {
         element.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${mix(from.height / offsetHeight, 1, t)})`;
         box.current!.style.setProperty('--open', t.toFixed(4));
         onProgress(t);
+        flight.current?.paint(t);
       }),
       turn.watch((t) => {
-        flip.current!.style.transform = `rotateY(${t * 180}deg)`;
+        // A poster turns over. A book opens.
+        flip.current!.style.transform = isBook ? `rotateY(${t * -OPENS}deg)` : `rotateY(${t * 180}deg)`;
       }),
     ];
-    open.to(1, { response: 0.5, damping: 0.84 });
+    open.to(1, { response: 0.5, damping: 0.84 }, arrive);
     if (turned) turn.to(1, { response: 0.7, damping: 0.86 });
     box.current!.focus({ preventScroll: true });
-    return () => stops.forEach((stop) => stop());
+    return () => {
+      stops.forEach((stop) => stop());
+      flight.current?.land();
+    };
   }, []);
 
   useEffect(() => {
@@ -89,24 +129,26 @@ export function Detail(props: DetailProps) {
     };
   }, []);
 
-  const close = () => {
+  const close = (isTaken = false) => {
     if (closing.current) return;
     closing.current = true;
     // Blur first, so words still being typed are saved.
     if (box.current?.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
     start.current = home();
+    if (!flight.current && !isTaken) depart();
+    flight.current?.paint(open.value);
     turn.to(0, { response: 0.4 });
     open.to(0, { response: 0.42 }, onClosed);
   };
   const takeOff = () => {
     onRemove();
-    close();
+    close(true);
   };
   /** Caught on its way out, it comes back. */
   const reopen = () => {
     if (!closing.current) return;
     closing.current = false;
-    open.to(1, { response: 0.45, damping: 0.84 });
+    open.to(1, { response: 0.45, damping: 0.84 }, arrive);
     if (turned) turn.to(1);
   };
 
@@ -145,9 +187,18 @@ export function Detail(props: DetailProps) {
     ['Shot by', credits.camera],
     ['Music by', credits.composers],
   ];
-  const watchOn = [...new Set(media.streamingAvailability?.map(({ platform }) => platform))];
+  const places = placesFor(media, region);
   const link = media.providers.find(({ url }) => url);
   const history = entry?.ratingHistory ?? [];
+
+  const page = (
+    <div className="card-back" inert={!turned}>
+      <Entry media={media} entry={entry} score={score} tick={tick} onScore={onScore} onSave={onSave} />
+      <button type="button" className="btn btn--icon card-return" aria-label={isBook ? 'Close the book' : 'See the poster'} onClick={() => turnOver(false)}>
+        <Icon of={isBook ? BookOpen : ArrowsClockwise} size={18} />
+      </button>
+    </div>
+  );
 
   return (
     <div
@@ -161,32 +212,30 @@ export function Detail(props: DetailProps) {
         if (event.target === event.currentTarget) close();
       }}
     >
-      <button type="button" className="btn btn--icon detail-back" aria-label="Back to the shelf" onClick={close}>
+      <button type="button" className="btn btn--icon detail-back" aria-label="Back to the shelf" onClick={() => close()}>
         <Icon of={ArrowLeft} />
       </button>
 
-      <div ref={card} className="card" onPointerDown={reopen}>
-        <div ref={flip} className="card-flip">
+      <div ref={card} className={isBook ? 'card card--book' : 'card'} onPointerDown={reopen}>
+        {isBook && page}
+        <div ref={flip} className={isBook ? 'card-flip card-flip--lid' : 'card-flip'}>
           <div className="card-front" inert={turned}>
             <Poster media={media} eager />
             <button type="button" className="card-turn" onClick={() => turnOver(true)}>
               <Icon of={PencilSimpleLine} size={16} />
-              {seen ? 'What you wrote' : 'Write on the back'}
+              {seen ? 'What you wrote' : isBook ? 'Write inside' : 'Write on the back'}
             </button>
           </div>
-          <div className="card-back" inert={!turned}>
-            <Entry media={media} entry={entry} score={score} tick={tick} onScore={onScore} onSave={onSave} />
-            <button type="button" className="btn btn--icon card-return" aria-label="See the poster" onClick={() => turnOver(false)}>
-              <Icon of={ArrowsClockwise} size={18} />
-            </button>
-          </div>
+          {isBook ? <div className="card-back card-endpaper" aria-hidden="true" /> : page}
         </div>
       </div>
 
       <div className="about">
         <header className="about-part">
-          <h1>{media.canonicalTitle}</h1>
-          <p className="facts">{[factsOf(media), lengthOf(media)].filter(Boolean).join(', ')}</p>
+          <h1>
+            <Words of={media.canonicalTitle} name="title" />
+          </h1>
+          <p className="facts"><Words of={[factsOf(media), lengthOf(media)].filter(Boolean).join(', ')} name="facts" /></p>
         </header>
 
         <div className="about-part actions">
@@ -233,6 +282,25 @@ export function Detail(props: DetailProps) {
           </p>
         )}
 
+        <section className="about-part">
+          <h2>{isBook ? 'Where to read it' : 'Where to watch it'}</h2>
+          <div className="places">
+            {places.has.map((place) => (
+              <PlaceLink key={place.name + place.how} place={place}>
+                {place.how === 'watch' ? place.name : `${HOW[place.how]} ${place.name}`}
+              </PlaceLink>
+            ))}
+            {places.ask.map((place) => (
+              <PlaceLink key={place.name} place={place} quiet>
+                {place.how === 'ask' ? `Who has it ${inRegion(region)}` : `${HOW[place.how]} ${place.name}`}
+              </PlaceLink>
+            ))}
+          </div>
+          {!isBook && places.has.length > 0 && !places.isSure && (
+            <p className="facts">These have a page for it. What plays depends on the country.</p>
+          )}
+        </section>
+
         {publicScores(media).length > 0 && (
           <section className="about-part">
             <h2>{score === null ? 'What everyone else says' : 'You against everyone else'}</h2>
@@ -263,12 +331,6 @@ export function Detail(props: DetailProps) {
               <dd>{media.genres.join(', ')}</dd>
             </div>
           )}
-          {watchOn.length > 0 && (
-            <div>
-              <dt>{media.type === 'book' ? 'Read on' : 'Watch on'}</dt>
-              <dd>{watchOn.join(', ')}</dd>
-            </div>
-          )}
         </dl>
 
         {(earlier.length > 0 || history.length > 1) && (
@@ -296,6 +358,7 @@ export function Detail(props: DetailProps) {
           )}
         </footer>
       </div>
+      <div ref={air} className="air" aria-hidden="true" />
     </div>
   );
 }

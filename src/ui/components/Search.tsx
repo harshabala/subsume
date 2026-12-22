@@ -17,10 +17,10 @@ interface SearchProps {
 
 const PAUSE = 260;
 
-const stateOf = (entry: LibraryItem | undefined): string => {
+const stateOf = (entry: LibraryItem | undefined, { type }: MediaItem): string => {
   if (!entry) return 'Add';
   if (entry.userRating) return scoreText(entry.userRating);
-  return { 'to-watch': 'On the shelf', watching: 'Started', watched: 'Seen', abandoned: 'Gave up' }[entry.status];
+  return { 'to-watch': 'On the shelf', watching: 'Started', watched: type === 'book' ? 'Read' : 'Seen', abandoned: 'Gave up' }[entry.status];
 };
 
 export function Search({ entryOf, onOpen, onAdd, initial = '' }: SearchProps) {
@@ -100,11 +100,11 @@ export function Search({ entryOf, onOpen, onAdd, initial = '' }: SearchProps) {
                   type="button"
                   className="btn btn--small"
                   disabled={Boolean(entry)}
-                  aria-label={entry ? `${media.canonicalTitle}: ${stateOf(entry)}` : `Add ${media.canonicalTitle}`}
+                  aria-label={entry ? `${media.canonicalTitle}: ${stateOf(entry, media)}` : `Add ${media.canonicalTitle}`}
                   onClick={(event) => onAdd(media, posterRect(event.currentTarget.parentElement!))}
                 >
                   <Icon of={entry ? Check : Plus} size={16} />
-                  <Swap on={stateOf(entry)}>{stateOf(entry)}</Swap>
+                  <Swap on={stateOf(entry, media)}>{stateOf(entry, media)}</Swap>
                 </button>
               </li>
             );

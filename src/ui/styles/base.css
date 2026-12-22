@@ -120,6 +120,32 @@ textarea {
   font-weight: var(--w-regular);
 }
 
+.word {
+  display: inline-block;
+}
+
+/* Words on their way from one screen to the next. */
+.air {
+  position: fixed;
+  z-index: 1; /* Behind the poster they pass. */
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.travelling {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.travelling[hidden] {
+  display: none;
+}
+
 .wordmark {
   font-family: var(--font-display);
   font-size: var(--fs-xl);

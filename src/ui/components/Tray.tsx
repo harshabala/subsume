@@ -4,6 +4,8 @@ import { Spring } from '../motion/spring';
 
 interface TrayProps {
   open: boolean;
+  /** What it holds. When that changes, the same tray changes shape. */
+  name: string;
   label: string;
   /** The button it grows out of. */
   source: () => HTMLElement | null;
@@ -20,7 +22,7 @@ interface TrayProps {
  * A panel that grows out of the button that opened it and goes back into it. Its height follows
  * what is inside, so moving between steps stretches one tray instead of swapping two.
  */
-export function Tray({ open, label, source, onClose, onGone, children, wide, atOnce }: TrayProps) {
+export function Tray({ open, name, label, source, onClose, onGone, children, wide, atOnce }: TrayProps) {
   const tray = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const shown = useMemo(() => new Spring(0), []);
@@ -30,9 +32,6 @@ export function Tray({ open, label, source, onClose, onGone, children, wide, atO
 
   useLayoutEffect(() => {
     const element = tray.current!;
-    const button = source()?.getBoundingClientRect();
-    const box = element.getBoundingClientRect();
-    if (button) element.style.transformOrigin = `${button.left + button.width / 2 - box.left}px -12px`;
     const stops = [
       shown.watch((t) => {
         element.style.transform = `translateY(${(1 - t) * -10}px) scale(${0.86 + t * 0.14})`;
@@ -54,6 +53,16 @@ export function Tray({ open, label, source, onClose, onGone, children, wide, atO
     };
   }, []);
 
+  // offsetLeft, not the rectangle on screen, because the tray may be halfway through growing.
+  useLayoutEffect(() => {
+    const element = tray.current!;
+    const button = source();
+    if (!button) return;
+    const { left, width } = button.getBoundingClientRect();
+    const room = element.offsetParent?.getBoundingClientRect().left ?? 0;
+    element.style.transformOrigin = `${left + width / 2 - room - element.offsetLeft}px -12px`;
+  }, [name]);
+
   useEffect(() => {
     if (open) {
       if (atOnce) shown.jump(1);
@@ -64,13 +73,14 @@ export function Tray({ open, label, source, onClose, onGone, children, wide, atO
     }
     if (tray.current?.contains(document.activeElement)) source()?.focus({ preventScroll: true });
     shown.to(0, { response: 0.24 }, () => gone.current());
-  }, [open]);
+  }, [open, name]);
 
   useEffect(() => {
     if (!open) return;
     const away = (event: PointerEvent) => {
-      const target = event.target as Node;
-      if (!tray.current?.contains(target) && !source()?.contains(target)) onClose();
+      const target = event.target as Element;
+      // A button that opens a tray turns this one into that one.
+      if (!tray.current?.contains(target) && !target.closest('[aria-expanded]')) onClose();
     };
     const escape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
@@ -88,7 +98,9 @@ export function Tray({ open, label, source, onClose, onGone, children, wide, atO
   return (
     <div ref={tray} className={wide ? 'tray tray--wide' : 'tray'} role="dialog" aria-label={label} inert={!open}>
       <div ref={content} className="tray-content">
-        {children}
+        <div key={name} className="tray-inside">
+          {children}
+        </div>
       </div>
     </div>
   );

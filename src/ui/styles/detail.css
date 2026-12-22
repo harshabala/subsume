@@ -94,6 +94,27 @@
   right: var(--spacing-md);
 }
 
+/* ── A book ── */
+/* The page lies still and the cover swings off it, on its left edge. */
+.card--book .card-back {
+  border-radius: 0 var(--r-md) var(--r-md) 0;
+  transform: none;
+}
+
+.card-flip--lid {
+  transform-origin: 0 50%;
+}
+
+.card--book .card-front {
+  border-radius: 0 var(--r-md) var(--r-md) 0;
+}
+
+.card--book .card-endpaper {
+  border-radius: var(--r-md) 0 0 var(--r-md);
+  background: var(--paper-2);
+  transform: rotateY(180deg);
+}
+
 /* ── What is written on the back ── */
 .entry {
   display: flex;
@@ -240,6 +261,20 @@
 /* On its own it has no edge to show, so its words line up with the rest. */
 .about .actions > .btn--quiet:first-child {
   margin-inline-start: calc(-1 * var(--spacing-md));
+}
+
+.places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+.places > .btn--quiet:first-child {
+  margin-inline-start: calc(-1 * var(--spacing-md));
+}
+
+.places + .facts {
+  margin-top: var(--spacing-sm);
 }
 
 .story {

@@ -1,25 +1,31 @@
+import type { Ref } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { sendMessage } from '@/shared/messages';
+import { placesFor } from '@/shared/places';
 import { publicScores } from '@/shared/scores';
 import { MessageType, type EntryChange, type LibraryItem, type MediaItem, type TasteRead } from '@/shared/types';
 import { CoverFlow, type CoverFlowHandle, type FlowCover } from './components/CoverFlow';
 import { Detail } from './components/Detail';
 import { Icon } from './components/icons';
-import { MagnifyingGlass, Plus, SlidersHorizontal } from './components/phosphor';
+import { Books, MagnifyingGlass, Plus, SlidersHorizontal, TelevisionSimple } from './components/phosphor';
+import { PlaceLink } from './components/PlaceLink';
 import { Ruler } from './components/Ruler';
 import { Search } from './components/Search';
 import { Settings, syncText, type Step } from './components/Settings';
 import { Tabs } from './components/Tabs';
 import { Tray } from './components/Tray';
+import { Words } from './components/Words';
 import { usePreferences } from './hooks/usePreferences';
 import { useShelf, type ShelfState } from './hooks/useShelf';
 import { useSync } from './hooks/useSync';
-import { factsOf, kindOf, scoreText, verbs, verdict, whenOf, wordsOf } from './lib/voice';
+import { factsOf, kindOf, roomOf, scoreText, type Room, verbs, verdict, whenOf, wordsOf } from './lib/voice';
 import { fly } from './motion/fly';
 import { clamp, Spring } from './motion/spring';
 
 type View = 'seen' | 'next' | 'new';
-type Kind = 'all' | 'movie' | 'tv' | 'book';
+type Kind = 'all' | 'movie' | 'tv';
+
+const ROOMS: Room[] = ['screen', 'books'];
 
 interface Cover extends FlowCover {
   view: View;
@@ -43,7 +49,7 @@ const viewOf = (entry?: LibraryItem): View =>
   !entry ? 'new' : entry.status === 'watched' || entry.status === 'abandoned' ? 'seen' : 'next';
 
 /** One shelf. The last thing you saw stands beside the first thing to see next. */
-function shelfOf({ shelf, picks, picking, entryOf }: ShelfState, kind: Kind): Cover[] {
+function shelfOf({ shelf, picks, picking, entryOf }: ShelfState, room: Room, kind: Kind): Cover[] {
   if (!shelf) return [];
   const sections: Record<View, { media: MediaItem; library?: LibraryItem; taste?: TasteRead }[]> = {
     seen: [...shelf.seen].reverse(),
@@ -51,12 +57,12 @@ function shelfOf({ shelf, picks, picking, entryOf }: ShelfState, kind: Kind): Co
     new: picks?.items.filter(({ media }) => !entryOf(media.id)) ?? [],
   };
   const notes: Record<View, string> = {
-    seen: 'Nothing seen yet',
+    seen: room === 'books' ? 'Nothing finished yet' : 'Nothing seen yet',
     next: 'Room for one more',
     new: picking ? 'Asking around' : 'Nothing new tonight',
   };
   return VIEWS.flatMap((view, section): Cover[] => {
-    const covers = sections[view].filter(({ media }) => kind === 'all' || media.type === kind);
+    const covers = sections[view].filter(({ media }) => roomOf(media) === room && (room === 'books' || kind === 'all' || media.type === kind));
     if (covers.length === 0) return [{ id: `blank-${view}`, view, section, note: notes[view] }];
     return covers.map((cover) => ({ ...cover, id: cover.media.id, view, section }));
   });
@@ -71,12 +77,16 @@ export function App() {
   const sync = useSync();
   const [preferences, changePreferences] = usePreferences();
   const [kind, setKind] = useState<Kind>('all');
-  const [index, setIndex] = useState(0);
+  const [room, setRoom] = useState<Room>('screen');
+  const [places, setPlaces] = useState<Record<Room, number>>({ screen: 0, books: 0 });
   const [opened, setOpened] = useState<Opened | null>(null);
   const [tray, setTray] = useState<{ name: 'search' | 'settings'; open: boolean; byKey?: boolean } | null>(null);
   const [step, setStep] = useState<Step>('all');
 
-  const flow = useRef<CoverFlowHandle>(null);
+  const flows = { screen: useRef<CoverFlowHandle>(null), books: useRef<CoverFlowHandle>(null) };
+  const flow = flows[room];
+  const rooms = useRef(new Map<Room, HTMLElement>());
+  const caption = useRef<HTMLElement>(null);
   const app = useRef<HTMLDivElement>(null);
   const tabs = useRef(new Map<View, HTMLElement>());
   const searchButton = useRef<HTMLButtonElement>(null);
@@ -84,12 +94,19 @@ export function App() {
   const taken = useRef(false);
 
   const { shelf } = state;
-  const covers = useMemo(() => shelfOf(state, kind), [shelf, state.picks, state.picking, kind]);
+  const shelves = useMemo(
+    () => ({ screen: shelfOf(state, 'screen', kind), books: shelfOf(state, 'books', kind) }),
+    [shelf, state.picks, state.picking, kind],
+  );
+  const covers = shelves[room];
+  const index = places[room];
   const front = covers[clamp(index, 0, Math.max(0, covers.length - 1))];
   const indexOf = (id: string) => covers.findIndex((cover) => cover.id === id);
 
   // It arrives rolling past the last few things seen, and stops at what is next.
-  const at = useMemo(() => new Spring(0, 0.0005), []);
+  const ats = useMemo(() => ({ screen: new Spring(0, 0.0005), books: new Spring(0, 0.0005) }), []);
+  const at = ats[room];
+  const turning = useMemo(() => new Spring(0, 0.0005), []);
   const arrived = useRef(false);
   useLayoutEffect(() => {
     if (arrived.current || covers.length === 0) return;
@@ -97,7 +114,15 @@ export function App() {
     const next = covers.findIndex(({ view }) => view === 'next');
     at.jump(Math.max(0, next - ARRIVE_FROM));
     at.to(next, { response: 1.1 });
+    ats.books.jump(shelves.books.findIndex(({ view }) => view === 'next'));
   }, [covers]);
+
+  /** The posters turn edge on and come round as books, or the other way. */
+  const goToRoom = (next: Room) => {
+    if (next === room) return;
+    setRoom(next);
+    turning.to(ROOMS.indexOf(next), { response: 0.85 });
+  };
 
   // While a title is open the shelf turns to it, so it always has somewhere to go back to.
   useEffect(() => {
@@ -105,6 +130,8 @@ export function App() {
     const place = indexOf(opened.media.id);
     if (place >= 0 && Math.round(at.target) !== place) at.to(place, { response: 0.4 });
   }, [opened, covers]);
+
+  const tasteOf = ({ id }: MediaItem) => [...shelves.screen, ...shelves.books].find((cover) => cover.id === id)?.taste;
 
   const goToView = (view: View) => {
     const inView = covers.flatMap((cover, i) => (cover.view === view ? [i] : []));
@@ -115,19 +142,22 @@ export function App() {
   const open = (media: MediaItem, options: Partial<Opened> = {}) => {
     const from = options.from ?? flow.current?.rectOf(media.id);
     if (!from || opened) return;
+    goToRoom(roomOf(media));
     taken.current = false;
     setTray((current) => current && { ...current, open: false });
     setOpened({ media, ...options, from });
     if (options.writing && viewOf(state.entryOf(media.id)) !== 'seen') void state.save(media, { status: 'watched' });
   };
 
-  const bump = (view: View) =>
-    tabs.current.get(view)?.animate?.(
+  const bump = (tab: HTMLElement) =>
+    tab.animate?.(
       [{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }],
       { duration: 380, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' },
     );
   const add = (item: MediaItem, from: DOMRect) => {
-    fly(from, tabs.current.get('next')!.getBoundingClientRect(), item.posterUrl, () => bump('next'));
+    // Something for the other room is thrown at the door to it.
+    const tab = roomOf(item) === room ? tabs.current.get('next')! : rooms.current.get(roomOf(item))!;
+    fly(from, tab.getBoundingClientRect(), item.posterUrl, () => bump(tab));
     void state.save(item);
   };
 
@@ -161,6 +191,7 @@ export function App() {
         1: () => goToView('seen'),
         2: () => goToView('next'),
         3: () => goToView('new'),
+        b: () => goToRoom(room === 'books' ? 'screen' : 'books'),
       };
       if (!go[event.key]) return;
       event.preventDefault();
@@ -193,16 +224,31 @@ export function App() {
   const toggle = (name: 'search' | 'settings') =>
     setTray((current) => (current?.name === name && current.open ? { name, open: false } : { name, open: true }));
 
+  const countOf = (items?: { media: MediaItem }[]) => items?.filter(({ media }) => roomOf(media) === room).length;
+
   return (
     <div ref={app} className="app">
       <div className="room" inert={Boolean(opened)}>
         <header className="bar">
-          <p className="wordmark">Subsume</p>
+          <div className="bar-start">
+            <p className="wordmark">Subsume</p>
+            <Tabs<Room>
+              label="Room"
+              tabs={[
+                { id: 'screen', label: 'Screen', icon: TelevisionSimple },
+                { id: 'books', label: 'Books', icon: Books },
+              ]}
+              current={room}
+              onPick={goToRoom}
+              elements={rooms}
+              small
+            />
+          </div>
           <Tabs<View>
             label="Shelf"
             tabs={[
-              { id: 'seen', label: 'Seen', count: shelf?.seen.length },
-              { id: 'next', label: 'Next', count: shelf?.next.length },
+              { id: 'seen', label: room === 'books' ? 'Finished' : 'Seen', count: countOf(shelf?.seen) },
+              { id: 'next', label: 'Next', count: countOf(shelf?.next) },
               { id: 'new', label: 'New' },
             ]}
             current={front?.view ?? 'next'}
@@ -235,17 +281,26 @@ export function App() {
         <main className="stage">
           {front && (
             <>
-              <CoverFlow
-                covers={covers}
-                at={at}
-                away={opened?.media.id}
-                onCentre={setIndex}
-                onOpen={({ id, media }) => media && open(media, { taste: covers[indexOf(id)].taste })}
-                handle={flow}
-              />
+              <div className="flows">
+                {ROOMS.map((id) => (
+                  <CoverFlow
+                    key={id}
+                    covers={shelves[id]}
+                    at={ats[id]}
+                    room={turning}
+                    books={id === 'books'}
+                    away={opened?.media.id}
+                    onCentre={(place) => setPlaces((now) => ({ ...now, [id]: place }))}
+                    onOpen={({ id: title, media }) => media && open(media, { taste: covers[indexOf(title)]?.taste })}
+                    handle={flows[id]}
+                  />
+                ))}
+              </div>
               {front.media ? (
                 <Caption
                   key={front.id}
+                  box={caption}
+                  region={preferences?.region ?? 'US'}
                   cover={{ ...front, media: front.media }}
                   isTop={front.view === 'next' && covers[index - 1]?.view !== 'next'}
                   onAdd={() => {
@@ -256,7 +311,7 @@ export function App() {
                   onDismiss={() => state.dismiss(front.media!)}
                 />
               ) : (
-                <Blank view={front.view} kind={kind} state={state} onSearch={() => toggle('search')} />
+                <Blank view={front.view} room={room} kind={kind} state={state} onSearch={() => toggle('search')} />
               )}
             </>
           )}
@@ -264,7 +319,7 @@ export function App() {
 
         <footer className="floor">
           <div className="floor-side">
-            {kinds.size > 1 || kind !== 'all' ? (
+            {room === 'screen' && (kinds.has('tv') || kind !== 'all') ? (
               <Tabs<Kind>
                 label="Kind"
                 tabs={(
@@ -272,7 +327,6 @@ export function App() {
                     { id: 'all', label: 'All' },
                     { id: 'movie', label: 'Films' },
                     { id: 'tv', label: 'Series' },
-                    { id: 'book', label: 'Books' },
                   ] as const
                 ).filter(({ id }) => id === 'all' || id === kind || kinds.has(id))}
                 current={kind}
@@ -322,18 +376,26 @@ export function App() {
           </p>
         </footer>
 
-        {tray?.name === 'search' && (
-          <Tray wide open={tray.open} atOnce={tray.byKey} label="Search and add" source={() => searchButton.current} onClose={() => setTray({ name: 'search', open: false })} onGone={() => setTray(null)}>
-            <Search
-              entryOf={state.entryOf}
-              onAdd={add}
-              onOpen={(item, from) => open(item, { from, taste: covers[indexOf(item.id)]?.taste })}
-            />
-          </Tray>
-        )}
-        {tray?.name === 'settings' && preferences && (
-          <Tray open={tray.open} label="Settings" source={() => settingsButton.current} onClose={() => setTray({ name: 'settings', open: false })} onGone={() => setTray(null)}>
-            <Settings step={step} onStep={setStep} preferences={preferences} onChange={changePreferences} sync={sync} samples={shelf?.samples ?? 0} />
+        {tray && (tray.name === 'search' || preferences) && (
+          <Tray
+            name={tray.name}
+            wide={tray.name === 'search'}
+            open={tray.open}
+            atOnce={tray.byKey}
+            label={tray.name === 'search' ? 'Search and add' : 'Settings'}
+            source={() => (tray.name === 'search' ? searchButton : settingsButton).current}
+            onClose={() => setTray({ name: tray.name, open: false })}
+            onGone={() => setTray(null)}
+          >
+            {tray.name === 'search' ? (
+              <Search
+                entryOf={state.entryOf}
+                onAdd={add}
+                onOpen={(item, from) => open(item, { from, taste: tasteOf(item) })}
+              />
+            ) : (
+              <Settings step={step} onStep={setStep} preferences={preferences!} onChange={changePreferences} sync={sync} samples={shelf?.samples ?? 0} />
+            )}
           </Tray>
         )}
       </div>
@@ -343,6 +405,8 @@ export function App() {
           key={opened.media.id}
           media={opened.media}
           entry={state.entryOf(opened.media.id)}
+          region={preferences?.region ?? 'US'}
+          caption={() => (caption.current?.dataset.title === opened.media.id ? caption.current : null)}
           taste={opened.taste}
           writing={opened.writing}
           home={() =>
@@ -377,10 +441,12 @@ interface CaptionProps {
   onAdd: () => void;
   onSeen: () => void;
   onDismiss: () => void;
+  box: Ref<HTMLElement>;
+  region: string;
 }
 
 /** What is in front: its name, why it is there, and the one thing to do about it. */
-function Caption({ cover, isTop, onAdd, onSeen, onDismiss }: CaptionProps) {
+function Caption({ cover, isTop, onAdd, onSeen, onDismiss, box, region }: CaptionProps) {
   const { media, library, taste, view } = cover;
   const words = wordsOf(library);
   const lead =
@@ -388,26 +454,36 @@ function Caption({ cover, isTop, onAdd, onSeen, onDismiss }: CaptionProps) {
       ? library?.contemplatedAt && `${library.status === 'abandoned' ? 'Given up on' : 'Finished'} ${whenOf(library.contemplatedAt)}`
       : library?.status === 'watching'
         ? 'You started this one. Pick up from there.'
-        : isTop && 'Top of your shelf, and you have not seen it.';
+        : isTop && `Top of your shelf, and you have not ${media.type === 'book' ? 'read' : 'seen'} it.`;
+  const { has, isSure } = placesFor(media, region);
+  const [place] = has;
 
-  const numbers: [string, string][] = [
+  const numbers: [string, string, string?][] = [
     ...(library?.userRating
       ? [['You', scoreText(library.userRating)] as [string, string]]
       : taste?.personal
         ? [['You, probably', scoreText(taste.score)] as [string, string]]
         : []),
-    ...publicScores(media).slice(0, 3).map(({ name, shown }): [string, string] => [name, shown]),
+    ...publicScores(media).slice(0, 3).map(({ name, shown, provider }): [string, string, string] => [name, shown, provider]),
   ];
 
   return (
-    <section className="caption" aria-live="polite">
-      <h1>{media.canonicalTitle}</h1>
-      <p className="facts">{factsOf(media)}</p>
+    <section ref={box} className="caption" data-title={media.id} aria-live="polite">
+      <h1>
+        <Words of={media.canonicalTitle} name="title" />
+      </h1>
+      <p className="facts">
+        <Words of={factsOf(media)} name="facts" />
+      </p>
       <dl className="numbers">
-        {numbers.map(([name, value]) => (
+        {numbers.map(([name, value, provider]) => (
           <div key={name}>
-            <dd>{value}</dd>
-            <dt>{name}</dt>
+            <dd>
+              <span data-morph={provider && `score-${provider}`}>{value}</span>
+            </dd>
+            <dt>
+              <span data-morph={provider && `name-${provider}`}>{name}</span>
+            </dt>
           </div>
         ))}
       </dl>
@@ -433,11 +509,18 @@ function Caption({ cover, isTop, onAdd, onSeen, onDismiss }: CaptionProps) {
             {verbs(media.type).done}
           </button>
         )}
+        {view === 'next' && place && (
+          <PlaceLink place={place} quiet>
+            {place.how === 'watch' ? `${isSure ? 'Watch on' : 'Try'} ${place.name}` : FREE[place.how]}
+          </PlaceLink>
+        )}
         {lead && <span className="facts">{lead}</span>}
       </div>
     </section>
   );
 }
+
+const FREE = { read: 'Read it free', listen: 'Listen free', borrow: 'Borrow it', buy: 'Buy it', ask: 'Ask' };
 
 const BLANKS: Record<View, { title: string; text: string }> = {
   seen: { title: 'You have not seen anything yet.', text: 'Not that you have told me, anyway.' },
@@ -448,8 +531,10 @@ const BLANKS: Record<View, { title: string; text: string }> = {
   new: { title: 'Nothing new tonight.', text: 'Score a few things and look again.' },
 };
 
+const NO_BOOKS = { title: 'You have not finished a book yet.', text: 'Not that you have told me, anyway.' };
+
 /** What is said under a blank card. */
-function Blank({ view, kind, state, onSearch }: { view: View; kind: Kind; state: ShelfState; onSearch: () => void }) {
+function Blank({ view, room, kind, state, onSearch }: { view: View; room: Room; kind: Kind; state: ShelfState; onSearch: () => void }) {
   if (view === 'new' && state.picking) {
     return (
       <section className="caption" role="status">
@@ -459,10 +544,10 @@ function Blank({ view, kind, state, onSearch }: { view: View; kind: Kind; state:
       </section>
     );
   }
-  const { title, text } = BLANKS[view];
+  const { title, text } = room === 'books' && view === 'seen' ? NO_BOOKS : BLANKS[view];
   return (
     <section className="caption">
-      <h1>{kind === 'all' ? title : 'None of those here.'}</h1>
+      <h1>{kind === 'all' || room === 'books' ? title : 'None of those here.'}</h1>
       <p className="caption-why own-words">{(view === 'new' && state.picks?.problem) || text}</p>
       <div className="caption-do">
         <button type="button" className="btn btn--primary" onClick={view === 'new' ? state.refreshPicks : onSearch}>

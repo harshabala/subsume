@@ -1,5 +1,6 @@
 /** Films, series and books from Wikipedia and Wikidata. No key, no account. */
-import type { Credits, MediaItem, MediaRating, MediaType } from '@/shared/types';
+import { SERVICES } from '@/shared/places';
+import type { Credits, MediaItem, MediaRating, MediaType, Place } from '@/shared/types';
 import { fetchWithRetry } from './tmdb';
 
 const WIKIPEDIA = 'https://en.wikipedia.org/w/api.php';
@@ -196,6 +197,12 @@ export function applyFacts(item: MediaItem, facts: Fact[]): MediaItem {
     if (rating && !ratings.some((r) => r.provider === rating.provider)) ratings.push(rating);
   }
 
+  const places: Place[] = [];
+  for (const [property, { name, page }] of Object.entries(SERVICES)) {
+    const [id] = all(property);
+    if (id && !places.some((place) => place.name === name)) places.push({ name, how: 'watch', url: page + id });
+  }
+
   const genres = all('genres').map((genre) => titleCase(genre.replace(GENRE_SUFFIX, '')));
   const imdb = all('imdb')[0];
   const runtime = Number(all('runtime')[0]);
@@ -203,6 +210,7 @@ export function applyFacts(item: MediaItem, facts: Fact[]): MediaItem {
     ...item,
     credits,
     ratings,
+    ...(item.type !== 'book' && { places }),
     genres: item.genres.length > 0 ? item.genres : [...new Set(genres)].slice(0, 4),
     authors: item.authors?.length || item.type !== 'book' ? item.authors : all('authors'),
     runtimeMinutes: item.runtimeMinutes ?? (runtime > 0 && item.type === 'movie' ? Math.round(runtime) : undefined),
@@ -233,6 +241,8 @@ interface Identity {
 export function identityOf(item: MediaItem): Identity | null {
   const wiki = item.id.match(/^wiki_(Q\d+)$/)?.[1];
   if (wiki) return { property: null, value: wiki };
+  const openLibrary = item.id.match(/^openlibrary_work_(OL\d+W)$/)?.[1];
+  if (openLibrary) return { property: 'P648', value: openLibrary };
   const external = (provider: string) => item.providers.find((p) => p.provider === provider)?.externalId ?? '';
   if (/^tt\d+$/.test(external('imdb'))) return { property: 'P345', value: external('imdb') };
   if (/^\d+$/.test(external('tmdb')) && item.type !== 'book') {
@@ -268,10 +278,12 @@ export async function addWikidataFacts(items: MediaItem[]): Promise<MediaItem[]>
   for (let i = 0; i < known.length; i += WORKS_AT_ONCE) batches.push(known.slice(i, i + WORKS_AT_ONCE));
 
   const each = Object.entries(PROPERTY).map(([kind, p]) => `{ ?f wdt:${p} ?v BIND("${kind}" AS ?kind) }`);
+  const services = Object.keys(SERVICES).map((p) => `(wdt:${p} "${p}")`).join(' ');
   await Promise.all(
     batches.map(async (batch) => {
       const rows = await ask(`SELECT DISTINCT ?id ?kind ?vLabel ?site ?method WHERE { ${theseWorks(batch)}
         { ${each.join(' UNION ')}
+        UNION { VALUES (?p ?kind) { ${services} } ?f ?p ?v }
         UNION { ?f p:P444 ?s. ?s ps:P444 ?v; pq:P447 ?b. BIND(STRAFTER(STR(?b), "entity/") AS ?site)
           OPTIONAL { ?s pq:P459 ?m. BIND(STRAFTER(STR(?m), "entity/") AS ?method) } BIND("score" AS ?kind) } }
         SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul". } }`);

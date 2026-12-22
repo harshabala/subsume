@@ -4,7 +4,7 @@ Ready to paste. Say only what the build does.
 
 **Language:** English
 **Category:** Entertainment, or Productivity
-**Version:** 0.4.0
+**Version:** 0.5.0
 
 ## Short description
 

@@ -13,6 +13,11 @@
     inset 0 0 0 1px var(--hair),
     var(--shadow-2);
   opacity: 0;
+  transition: width var(--t-enter) var(--ease-out);
+}
+
+.tray-inside {
+  animation: appear var(--t-enter) var(--ease-out);
 }
 
 .tray--wide {
@@ -163,6 +168,13 @@
 
 .row:active {
   background: var(--bg-4);
+}
+
+.row-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  white-space: nowrap;
 }
 
 .row-now {

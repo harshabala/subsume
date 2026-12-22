@@ -13,6 +13,7 @@ import {
   searchMediaByQuery,
 } from './storage';
 import { completeBookRecord } from './bookRecord';
+import { addReadingPlaces } from './reading';
 import { enrichMediaWithOmdbRatings, enrichMediaWithStreaming, searchTitles } from './tmdb';
 import { searchTvMazeMulti } from './tvmaze';
 import { addWikidataFacts, findPoster, sameWork, searchWikipedia } from './wiki';
@@ -92,7 +93,7 @@ const FRESH_FOR = 30 * 24 * 60 * 60 * 1000;
 
 /** Credits, public scores, a poster and where to watch, looked up at most once a month. */
 export async function enrich(item: MediaItem): Promise<MediaItem> {
-  if (item.enrichedAt && Date.now() - item.enrichedAt < FRESH_FOR) return item;
+  if (item.enrichedAt && item.places && Date.now() - item.enrichedAt < FRESH_FOR) return item;
   let out = await completeBookRecord(item).catch(() => item);
   const attempt = async (step: (current: MediaItem) => Promise<MediaItem>) => {
     out = await step(out).catch(() => out);
@@ -101,8 +102,9 @@ export async function enrich(item: MediaItem): Promise<MediaItem> {
   await attempt(async (current) => (await addWikidataFacts([current]))[0]);
   if (omdbApiKey) await attempt(enrichMediaWithOmdbRatings);
   if (tmdbApiKey) await attempt((current) => enrichMediaWithStreaming(current));
+  if (out.type === 'book') await attempt(addReadingPlaces);
   if (!out.posterUrl) await attempt(async (current) => ({ ...current, posterUrl: await findPoster(current) }));
-  return { ...out, enrichedAt: Date.now() };
+  return { ...out, places: out.places ?? [], enrichedAt: Date.now() };
 }
 
 /** Looks a kept title up again without losing anything already known about it. */

@@ -1,7 +1,8 @@
 import type { Ref } from 'preact';
 import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { makerOf } from '@/shared/journal';
 import type { MediaItem } from '@/shared/types';
-import { clamp, project, rubberBand, Spring, Tracker } from '../motion/spring';
+import { clamp, mix, project, rubberBand, Spring, Tracker } from '../motion/spring';
 import { factsOf } from '../lib/voice';
 import { Poster } from './Poster';
 
@@ -30,10 +31,15 @@ interface CoverFlowProps {
   onCentre: (index: number) => void;
   onOpen: (cover: FlowCover) => void;
   handle: Ref<CoverFlowHandle>;
+  /** Stands them on a shelf with their spines out, instead of leaning them back. */
+  books?: boolean;
+  /** 0 shows the posters, 1 shows the books. In between, each cover turns edge on and comes round as the other. */
+  room?: Spring;
 }
 
 /** Covers kept in the page on each side of the middle. */
 const REACH = 9;
+const BOOKS_REACH = 24;
 const TURN = 62;
 const DRAG_THRESHOLD = 6;
 /** Wheel distance that moves the shelf by one. */
@@ -43,7 +49,20 @@ const TILT = 7;
 /** Air between what was seen, what is next and what is new, in covers. */
 const GAP = 0.9;
 
-export function CoverFlow({ covers, at, away, onCentre, onOpen, handle }: CoverFlowProps) {
+/** How much of the way there a shelf is, while the room changes. The two overlap in the middle. */
+const presenceOf = (room: number, books: boolean) => clamp(((books ? room : 1 - room) - 0.4) / 0.6, 0, 1);
+/** Covers in the middle turn first and the rest follow. */
+const inTurn = (presence: number, d: number) => clamp(presence * 1.4 - Math.min(9, Math.abs(d)) * 0.044, 0, 1);
+
+/** A book's own size, as parts of a cover. The same book is always the same height. */
+function sizeOf({ id, media }: FlowCover): { thick: number; tall: number } {
+  let sum = 0;
+  for (const letter of id) sum = (sum * 31 + letter.charCodeAt(0)) % 997;
+  return { thick: mix(0.12, 0.26, clamp(((media?.pageCount ?? 280) - 120) / 600, 0, 1)), tall: 0.88 + (sum % 12) / 100 };
+}
+const RADIANS = Math.PI / 180;
+
+export function CoverFlow({ covers, at, away, onCentre, onOpen, handle, books = false, room }: CoverFlowProps) {
   const stage = useRef<HTMLDivElement>(null);
   const elements = useRef(new Map<string, HTMLButtonElement>());
   const [middle, setMiddle] = useState(() => Math.round(at.value));
@@ -66,10 +85,55 @@ export function CoverFlow({ covers, at, away, onCentre, onOpen, handle }: CoverF
     return GAP * (low + (high - low) * (position - Math.floor(position)));
   };
 
+  const sizes = useMemo(() => covers.map(sizeOf), [covers]);
+  /** Books side by side: each takes up what it shows, and the one in front shows its cover. */
+  const layOutBooks = (presence: number, width: number) => {
+    const position = at.value;
+    const list = order.current;
+    const poses = list.map(({ id, section }, i) => {
+      const d = i - position + (offsets.current.get(id) ?? 0) * settle.value;
+      const open = (1 - clamp(Math.abs(i - position), 0, 1)) * inTurn(presence, 0);
+      const { thick, tall } = sizes[i];
+      const size = mix(tall, 1, open);
+      const angle = 90 * (1 - open) * RADIANS;
+      const air = mix(2, width * 0.12, open) + (section !== list[i + 1]?.section ? width * 0.3 : 0);
+      return { d, open, size, angle, wide: (width * Math.cos(angle) + width * thick * Math.sin(angle)) * size, air };
+    });
+    let edge = 0;
+    const middles = poses.map(({ wide, air }) => {
+      const middle = edge + wide / 2;
+      edge += wide + air;
+      return middle;
+    });
+    const low = clamp(Math.floor(position), 0, list.length - 1);
+    const high = clamp(low + 1, 0, list.length - 1);
+    const focus = mix(middles[low], middles[high], clamp(position - low, 0, 1)) + Math.min(0, position) * width * 0.4;
+    const past = Math.max(0, position - (list.length - 1)) * width * 0.4;
+    list.forEach(({ id }, i) => {
+      const element = elements.current.get(id);
+      if (!element) return;
+      const { d, open, size, angle } = poses[i];
+      const slide = (offsets.current.get(id) ?? 0) * settle.value * width * 0.2;
+      // Turned about its spine, so that the spines stand level with the cover in front.
+      element.style.transform = `translate3d(${middles[i] - focus - past + slide}px, 0, ${(-width / 2) * Math.sin(angle) * size}px) rotateY(${angle / RADIANS}deg) scale(${size})`;
+      element.style.zIndex = String(200 - Math.round(Math.abs(d) * 4));
+      element.style.setProperty('--shown', String(clamp(presence * 5, 0, 1) * clamp(BOOKS_REACH - 0.5 - Math.abs(d), 0, 1)));
+      element.style.setProperty('--shade', (1 - 0.18 * (1 - open)).toFixed(3));
+    });
+  };
+
   const layout = useRef(() => {});
   layout.current = () => {
     const position = at.value;
-    const width = stage.current?.firstElementChild?.clientWidth ?? 0;
+    const width = stage.current?.querySelector('.cover')?.clientWidth ?? 0;
+    const presence = room ? presenceOf(room.value, books) : 1;
+    stage.current!.style.visibility = presence > 0 ? '' : 'hidden';
+    stage.current!.style.setProperty('--here', presence.toFixed(3));
+    if (presence === 0) return;
+    if (books) {
+      layOutBooks(presence, width);
+      return;
+    }
     const passed = gapsBefore(position);
     order.current.forEach(({ id, section }, i) => {
       const element = elements.current.get(id);
@@ -77,9 +141,12 @@ export function CoverFlow({ covers, at, away, onCentre, onOpen, handle }: CoverF
       const d = i - position + GAP * section - passed + (offsets.current.get(id) ?? 0) * settle.value;
       const turn = clamp(d, -1, 1);
       const beyond = d - turn;
-      const x = turn * width * 0.74 + beyond * width * 0.3;
-      const z = -Math.abs(turn) * width * 0.42 - Math.abs(beyond) * 6;
-      element.style.transform = `translate3d(${x}px, 0, ${z}px) rotateY(${-turn * TURN}deg)`;
+      // On the way to being a book, it closes up to where the spines stand and turns edge on.
+      const here = inTurn(presence, d);
+      const x = mix(d * width * 0.2, turn * width * 0.74 + beyond * width * 0.3, here);
+      const z = (-Math.abs(turn) * width * 0.42 - Math.abs(beyond) * 6) * here;
+      const angle = mix(d > 0 ? -90 : 90, -turn * TURN, here);
+      element.style.transform = `translate3d(${x}px, 0, ${z}px) rotateY(${angle}deg)`;
       element.style.zIndex = String(200 - Math.round(Math.abs(d) * 10));
       element.style.opacity = String(clamp(REACH - 0.5 - Math.abs(d), 0, 1));
       // Covers further back sit further from the light. Only the pictures dim, so the floor stays the floor.
@@ -102,14 +169,16 @@ export function CoverFlow({ covers, at, away, onCentre, onOpen, handle }: CoverF
       centred.current(now);
     });
     const stopSettle = settle.watch(() => layout.current());
+    const stopRoom = room?.watch(() => layout.current());
     const observer = new ResizeObserver(() => layout.current());
     if (stage.current) observer.observe(stage.current);
     return () => {
       stopAt();
       stopSettle();
+      stopRoom?.();
       observer.disconnect();
     };
-  }, [at, settle]);
+  }, [at, settle, room]);
 
   useLayoutEffect(() => {
     const before = places.current;
@@ -149,7 +218,7 @@ export function CoverFlow({ covers, at, away, onCentre, onOpen, handle }: CoverF
   // ── Drag and throw ──
   const drag = useRef<{ x: number; start: number; tracker: Tracker; active: boolean } | null>(null);
   const justDragged = useRef(false);
-  const perCover = () => (stage.current?.firstElementChild?.clientWidth ?? 300) * 0.42;
+  const perCover = () => (stage.current?.querySelector('.cover')?.clientWidth ?? 300) * 0.42;
 
   const onPointerDown = (event: PointerEvent) => {
     if (event.button !== 0) return;
@@ -235,18 +304,19 @@ export function CoverFlow({ covers, at, away, onCentre, onOpen, handle }: CoverF
     leanY.to(0, { response: 0.6, damping: 0.7 });
   };
 
-  const from = Math.max(0, centre - REACH);
+  const reach = books ? BOOKS_REACH : REACH;
+  const from = Math.max(0, centre - reach);
   return (
     <div
       ref={stage}
-      className="flow"
+      className={books ? 'flow flow--books' : 'flow'}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
       onPointerLeave={straighten}
     >
-      {covers.slice(from, centre + REACH + 1).map((cover, i) => {
+      {covers.slice(from, centre + reach + 1).map((cover, i) => {
         const index = from + i;
         const { id, media, note } = cover;
         const isFront = index === centre;
@@ -270,16 +340,34 @@ export function CoverFlow({ covers, at, away, onCentre, onOpen, handle }: CoverF
             }}
           >
             <span className="cover-face">
-              {media && (
+              {media && !books && (
                 <span className="reflection" aria-hidden="true">
                   <Poster media={media} eager={Math.abs(index - centre) < 5} />
                 </span>
               )}
               {media ? <Poster media={media} eager={Math.abs(index - centre) < 5} /> : <span className="poster poster--blank own-words">{note}</span>}
+              {books && <Spine media={media} note={note} thick={sizes[index]?.thick ?? 0} />}
             </span>
           </button>
         );
       })}
+      {books && <span className="board" aria-hidden="true" />}
     </div>
+  );
+}
+
+/** The rest of a book: its spine, wrapped round from the edge of the cover, and its back. */
+function Spine({ media, note, thick }: { media?: MediaItem; note?: string; thick: number }) {
+  return (
+    <>
+      <span className="book-back" style={{ '--thick': thick }} aria-hidden="true" />
+      <span className="spine" data-plain={!media?.posterUrl} style={{ '--thick': thick }} aria-hidden="true">
+        {media?.posterUrl && <img src={media.posterUrl} alt="" draggable={false} />}
+        <span className="spine-words">
+          <span className="spine-title">{media?.canonicalTitle ?? note}</span>
+          {media && <span>{makerOf(media)?.split(' ').pop()}</span>}
+        </span>
+      </span>
+    </>
   );
 }

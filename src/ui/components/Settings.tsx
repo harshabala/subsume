@@ -2,11 +2,13 @@ import type { ComponentChildren, JSX } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { getDiagnosticLogs, formatDiagnosticLogs } from '@/shared/diagnosticLog';
 import { sendMessage } from '@/shared/messages';
+import { regionName } from '@/shared/region';
 import { MessageType, type LLMProvider, type SyncStatus, type ThemePreference, type UserPreferences } from '@/shared/types';
 import type { SetPreferences } from '../hooks/usePreferences';
 import type { Sync } from '../hooks/useSync';
 import { bringIn, saveArchiveFile } from '../lib/files';
 import { agoOf } from '../lib/voice';
+import { glide } from '../motion/morph';
 import { prefersStillness } from '../motion/spring';
 import { Swap } from '../motion/Swap';
 import { Icon } from './icons';
@@ -57,14 +59,28 @@ export function Settings(props: SettingsProps) {
   // Going in, the next step comes from the right. Coming back, from the left.
   useLayoutEffect(() => {
     if (shown.current === step) return;
-    const from = step === 'all' ? -28 : 28;
+    const left = shown.current;
     shown.current = step;
     if (prefersStillness()) return;
-    box.current?.animate?.(
-      [{ transform: `translateX(${from}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }],
-      { duration: 300, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
-    );
+    // The name of the row becomes the heading, and goes back to being a row.
+    const name = box.current!.querySelector<HTMLElement>(`[data-name="${step === 'all' ? left : step}"]`);
+    if (name && pressed.current) glide(name, pressed.current.rect, pressed.current.size);
+    const from = step === 'all' ? -20 : 20;
+    for (const part of box.current!.querySelectorAll('.settings > h2, .settings > .tabs, .row > :not([data-name]), .row > [data-name], .step-head > .btn, .step')) {
+      if (part === name) continue;
+      part.animate?.(
+        [{ transform: `translateX(${from}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }],
+        { duration: 300, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
+      );
+    }
   }, [step]);
+  /** Where the name is now, before it moves. */
+  const pressed = useRef<{ rect: DOMRect; size: number }>();
+  const go = (to: Step) => {
+    const name = box.current!.querySelector(`[data-name="${to === 'all' ? step : to}"]`);
+    pressed.current = name ? { rect: name.getBoundingClientRect(), size: Number.parseFloat(getComputedStyle(name).fontSize) } : undefined;
+    onStep(to);
+  };
 
   const rows: { id: Step; icon: Phosphor; label: string; now: string }[] = [
     { id: 'sync', icon: GoogleDriveLogo, label: 'Google Drive', now: syncText(sync.status) },
@@ -74,6 +90,8 @@ export function Settings(props: SettingsProps) {
     { id: 'data', icon: ArrowsDownUp, label: 'Bring in, take out', now: '' },
   ];
 
+  const current = rows.find(({ id }) => id === step) ?? rows[0];
+
   return (
     <div ref={box} className="settings">
       {step === 'all' ? (
@@ -82,9 +100,11 @@ export function Settings(props: SettingsProps) {
           <ul className="rows">
             {rows.map(({ id, icon, label, now }) => (
               <li key={id}>
-                <button type="button" className="row" onClick={() => onStep(id)}>
-                  <Icon of={icon} size={18} />
-                  {label}
+                <button type="button" className="row" onClick={() => go(id)}>
+                  <span className="row-name" data-name={id}>
+                    <Icon of={icon} size={18} />
+                    {label}
+                  </span>
                   <span className="row-now">{now}</span>
                   <Icon of={CaretRight} size={16} />
                 </button>
@@ -106,10 +126,13 @@ export function Settings(props: SettingsProps) {
       ) : (
         <>
           <header className="step-head">
-            <button type="button" className="btn btn--icon" aria-label="All settings" onClick={() => onStep('all')}>
+            <button type="button" className="btn btn--icon" aria-label="All settings" onClick={() => go('all')}>
               <Icon of={ArrowLeft} size={18} />
             </button>
-            <h2>{rows.find(({ id }) => id === step)!.label}</h2>
+            <h2 className="row-name" data-name={step}>
+              <Icon of={current.icon} />
+              {current.label}
+            </h2>
           </header>
           <StepBody {...props} />
         </>
@@ -315,7 +338,6 @@ function PagesStep({ preferences, onChange }: SettingsProps) {
 }
 
 const REGIONS = ['US', 'GB', 'IN', 'CA', 'AU', 'IE', 'NZ', 'SG', 'AE', 'DE', 'FR', 'ES', 'IT', 'NL', 'SE', 'BR', 'MX', 'JP', 'KR', 'ZA'];
-const regionName = new Intl.DisplayNames(undefined, { type: 'region' });
 
 function SourcesStep({ preferences, onChange }: SettingsProps) {
   const region = preferences.region;
@@ -323,7 +345,7 @@ function SourcesStep({ preferences, onChange }: SettingsProps) {
     <div className="step">
       <p>Posters, credits and scores come from Wikipedia, Wikidata, TVmaze and Open Library. These two add more, and both are free.</p>
       <KeyField label="TMDb" value={preferences.tmdbApiKey ?? ''} onSave={(tmdbApiKey) => onChange({ tmdbApiKey })}>
-        Sharper posters, and where to watch.{' '}
+        Sharper posters, and exactly which services have it where you live.{' '}
         <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noreferrer">
           Get a token
         </a>
@@ -339,7 +361,7 @@ function SourcesStep({ preferences, onChange }: SettingsProps) {
         <select value={region} onChange={(event) => void onChange({ region: event.currentTarget.value })}>
           {[...new Set([region, ...REGIONS])].map((code) => (
             <option key={code} value={code}>
-              {regionName.of(code)}
+              {regionName(code)}
             </option>
           ))}
         </select>

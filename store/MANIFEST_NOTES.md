@@ -25,4 +25,4 @@ Each permission and host, with what is sent, is in [`PERMISSIONS.md`](./PERMISSI
 
 `minimum_chrome_version` is 123, for `light-dark()` in the stylesheets.
 
-The version is **0.4.0**, kept the same as `package.json` by `tests/releaseDocs.test.ts`.
+The version is **0.5.0**, kept the same as `package.json` by `tests/releaseDocs.test.ts`.

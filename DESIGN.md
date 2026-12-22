@@ -19,13 +19,21 @@ There are no pages to learn. There is the shelf, and things that open out of it.
 | Place | What it is | How it opens |
 |---|---|---|
 | **The shelf** | One line of covers: **Seen**, then **Next**, then **New** | It is always there |
+| **The two rooms** | **Screen** has films and series as posters. **Books** has books standing on a shelf, spines out | The posters turn edge on and come round as books. `B` does it too |
 | **A title** | The poster, and everything worth knowing beside it | The cover on the shelf flies to its place |
-| **The back** | Your score, what worked, what did not, and your words | The poster turns over |
-| **The tray** | Search and add, or settings | It grows out of the button that opened it |
+| **The back** | Your score, what worked, what did not, and your words | The poster turns over. A book opens at its left edge |
+| **The tray** | Search and add, or settings | It grows out of the button that opened it. Opening the other one changes the same tray |
 | **The button on a web page** | Add this title | It appears beside a title you rest on |
 
 Seen is behind you, Next is where you start, New is ahead. The left and right arrow keys, the wheel, a
 drag and the ruler all walk the same line.
+
+**A spine** is the strip along the left edge of the book's own cover, carried on round the corner under a scrim. Its
+thickness is the page count. There is no second set of artwork to find or fail to load.
+
+**Where to watch or read** sits high on every title. It says only what is known: a service is "Watch on" when a source
+has checked the owner's country, and "Try" when all that is known is that it has a page for the title. There is always
+one link that answers for the owner's country. Nothing is sent anywhere until a link is pressed.
 
 ## Principles
 
@@ -49,6 +57,9 @@ movement and never restarts it.
 - **Bounce** is earned. Only something thrown or let go of overshoots.
 - **In and out are the same path.** A title returns to the place on the shelf it came from. The tray goes back into
   its button.
+- **The same thing is the same thing.** A title, its facts and its scores travel from under the shelf to their places
+  beside the poster, and back. Mark both ends with one `data-morph` name and [`morph.ts`](./src/ui/motion/morph.ts)
+  carries it, on the same spring as the poster. A row in settings becomes the heading of its page the same way.
 - **Words that change, change in place.** A button that becomes "One moment" does not jump.
 - **Keys are quick.** A tray opened from the keyboard is simply there, and arrow keys move the shelf faster than a click.
 - **Reduced motion** goes straight to the end, with a short fade in place of the journey.

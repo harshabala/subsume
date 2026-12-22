@@ -31,8 +31,12 @@ export function World({ media, you, hasScore, hasGuess }: WorldProps) {
     <dl ref={box} className="world" data-line={hasScore ? 'yours' : hasGuess ? 'guess' : 'none'}>
       {scores.map(({ provider, name, score, shown }) => (
         <div key={provider} className="world-row" style={{ '--they': `${percent(score)}%` }}>
-          <dt>{name}</dt>
-          <dd>{shown}</dd>
+          <dt>
+            <span data-morph={`name-${provider}`}>{name}</span>
+          </dt>
+          <dd>
+            <span data-morph={`score-${provider}`}>{shown}</span>
+          </dd>
           <span className="world-track" aria-hidden="true" />
         </div>
       ))}
