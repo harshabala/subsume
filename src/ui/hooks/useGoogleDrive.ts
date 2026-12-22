@@ -5,11 +5,6 @@ import { MessageType } from '@/shared/types';
 import { useNotice } from '../components/NoticeProvider';
 import { formatUserError } from '../utils/formatUserError';
 
-interface DriveConnection {
-  connected: boolean;
-  email?: string;
-}
-
 const connectedText = (email: string | undefined) =>
   email ? `Connected as ${email}.` : 'Connected.';
 
@@ -27,7 +22,7 @@ export function useGoogleDrive() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    sendMessage<Record<string, never>, DriveConnection>(MessageType.GET_DRIVE_STATUS, {})
+    sendMessage(MessageType.GET_DRIVE_STATUS, {})
       .then(({ data }) => {
         if (!data?.connected) return;
         setConnected(true);
@@ -40,7 +35,7 @@ export function useGoogleDrive() {
     setBusy(true);
     setStatus('A Google sign-in window will open. The first time can take a minute.');
     try {
-      const { data } = await sendMessage<Record<string, never>, DriveConnection>(
+      const { data } = await sendMessage(
         MessageType.CONNECT_GOOGLE_DRIVE,
         {},
         CONNECT_GOOGLE_DRIVE_TIMEOUT_MS,

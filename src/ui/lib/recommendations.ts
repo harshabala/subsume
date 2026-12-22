@@ -17,7 +17,7 @@ export interface RecommendationShelf {
 
 /** Local picks as shelves of full titles. Picks whose record has gone are dropped. */
 export async function loadRecommendationShelves(): Promise<RecommendationShelf[]> {
-  const res = await sendMessage<unknown, (Recommendation | MediaItem)[] | GroupedRecommendation[]>(
+  const res = await sendMessage(
     MessageType.GET_RECOMMENDATIONS,
     {},
   );
@@ -90,6 +90,6 @@ function hydrate(
 
 async function loadMedia(mediaIds: string[]): Promise<ReadonlyMap<string, MediaItem>> {
   if (mediaIds.length === 0) return new Map();
-  const res = await sendMessage<unknown, MediaItem[]>(MessageType.GET_MEDIA_ITEMS, { mediaIds });
+  const res = await sendMessage(MessageType.GET_MEDIA_ITEMS, { mediaIds });
   return new Map((res.data ?? []).map((m) => [m.id, m]));
 }

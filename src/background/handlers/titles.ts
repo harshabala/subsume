@@ -1,43 +1,37 @@
-import { MessageHandlerMap } from '@/shared/messages';
+import type { MessageHandlers } from '@/shared/contract';
 import { logger } from '@/shared/logger';
 import {
-  MessageType,
-  MediaItem,
-  GetTitleDetailsRequest,
-  GetMediaItemsRequest,
-  SearchTitlesRequest,
-  DiscoverySearchRequest,
-  GetLatestReleasesRequest,
-  PosterMatch,
+MessageType,
+MediaItem,PosterMatch
 } from '@/shared/types';
 import {
-  originHostFromSender,
-  tryConsumeOriginRateLimit,
+originHostFromSender,
+tryConsumeOriginRateLimit,
 } from '../originRateLimit';
 import { discoverySearch } from '../discoverySearch';
 import { isSafeNavMediaId } from '@/shared/mediaIds';
 import { openCaptureCanvasTab } from '../openCaptureTab';
 import {
-  searchTitle,
-  searchTitles,
-  getLatestReleases,
-  enrichMediaWithOmdbRatings,
-  enrichMediaWithStreaming,
-  makeBearerHeaders,
-  fetchWithRetry,
-  POSTER_BASE_URL,
+searchTitle,
+searchTitles,
+getLatestReleases,
+enrichMediaWithOmdbRatings,
+enrichMediaWithStreaming,
+makeBearerHeaders,
+fetchWithRetry,
+POSTER_BASE_URL,
 } from '../tmdb';
 import {
-  findMediaByTitle,
-  putMediaItem,
-  getMediaItem,
-  getLibraryItem,
-  getAllMediaMap,
-  getPreferences,
+findMediaByTitle,
+putMediaItem,
+getMediaItem,
+getLibraryItem,
+getAllMediaMap,
+getPreferences,
 } from '../storage';
 import { searchTvMaze } from '../tvmaze';
 import { fetchTraktRating } from '../trakt';
-import { fetchWikipediaSummary, fetchWikidataDirectorInfo } from '../wikidata';
+import { fetchWikipediaSummary,fetchWikidataDirectorInfo } from '../wikidata';
 
 // In-memory poster-resolve result cache. Entries older than QUERY_CACHE_TTL
 // are evicted on access. Total size is capped at QUERY_CACHE_MAX to prevent
@@ -187,7 +181,7 @@ async function fetchMediaDetails(tmdbId: string, mediaType: 'movie' | 'tv', apiK
   return enrichMediaWithStreaming(withRatings, prefs.region || 'US', releaseDate || undefined);
 }
 
-export const titleHandlers: MessageHandlerMap = {
+export const titleHandlers = {
   [MessageType.GET_TITLE_DETAILS]: async (payload, sender) => {
     const originHost = originHostFromSender(sender);
     const quota = tryConsumeOriginRateLimit(originHost, 'resolve');
@@ -201,7 +195,7 @@ export const titleHandlers: MessageHandlerMap = {
       return null;
     }
 
-    const req = payload as GetTitleDetailsRequest;
+    const req = payload;
     logger.log('[Subsume] GET_TITLE_DETAILS:', req.title);
     
     // 1. Check local DB first
@@ -247,14 +241,12 @@ export const titleHandlers: MessageHandlerMap = {
     throw new Error('Title not found in local catalogue or free sources (TVmaze, Trakt).');
   },
 
-  [MessageType.GET_MEDIA_ITEMS]: async (payload) => {
-    const req = payload as GetMediaItemsRequest;
+  [MessageType.GET_MEDIA_ITEMS]: async (req) => {
     const mediaMap = await getAllMediaMap(req.mediaIds);
     return Object.values(mediaMap);
   },
 
-  [MessageType.SEARCH_TITLES]: async (payload) => {
-    const req = payload as SearchTitlesRequest;
+  [MessageType.SEARCH_TITLES]: async (req) => {
     const prefs = await getPreferences();
     if (prefs.tmdbApiKey?.trim()) {
       try {
@@ -266,14 +258,12 @@ export const titleHandlers: MessageHandlerMap = {
     return discoverySearch(req.query, req.type);
   },
 
-  [MessageType.DISCOVERY_SEARCH]: async (payload) => {
-    const req = payload as DiscoverySearchRequest;
+  [MessageType.DISCOVERY_SEARCH]: async (req) => {
     logger.log('[Subsume] DISCOVERY_SEARCH:', req.query, req.type);
     return discoverySearch(req.query, req.type);
   },
 
-  [MessageType.GET_LATEST_RELEASES]: async (payload) => {
-    const req = payload as GetLatestReleasesRequest;
+  [MessageType.GET_LATEST_RELEASES]: async (req) => {
     const type = req?.type || 'movie';
     logger.log(`[Subsume] GET_LATEST_RELEASES for ${type}`);
 
@@ -293,12 +283,7 @@ export const titleHandlers: MessageHandlerMap = {
       return { match: null, reason: 'rate_limited' as const };
     }
 
-    const req = payload as {
-      strategy: 'tmdb-cdn' | 'alt-text' | 'ancestor-text';
-      tmdbId?: string;
-      mediaType?: 'movie' | 'tv';
-      query?: string;
-    };
+    const req = payload;
 
     logger.log('[Subsume] RESOLVE_POSTER:', req.strategy, req.tmdbId || req.query);
 
@@ -396,8 +381,7 @@ export const titleHandlers: MessageHandlerMap = {
     return { match };
   },
 
-  [MessageType.OPEN_DETAIL]: async (payload) => {
-    const req = payload as { mediaId: string };
+  [MessageType.OPEN_DETAIL]: async (req) => {
     // Validate mediaId format to prevent query-string injection into the extension URL.
     if (!isSafeNavMediaId(req.mediaId)) {
       logger.warn('[Subsume] OPEN_DETAIL rejected invalid mediaId:', req.mediaId);
@@ -409,8 +393,7 @@ export const titleHandlers: MessageHandlerMap = {
     return { success: true };
   },
 
-  [MessageType.OPEN_CAPTURE_CANVAS]: async (payload) => {
-    const req = payload as { mediaId: string };
+  [MessageType.OPEN_CAPTURE_CANVAS]: async (req) => {
     if (!isSafeNavMediaId(req.mediaId)) {
       logger.warn('[Subsume] OPEN_CAPTURE_CANVAS rejected invalid mediaId:', req.mediaId);
       return { success: false, error: 'Invalid mediaId format' };
@@ -418,4 +401,4 @@ export const titleHandlers: MessageHandlerMap = {
     // Prefer reusing an open extension UI tab; else create one (see openCaptureTab.ts).
     return openCaptureCanvasTab(req.mediaId);
   },
-};
+} satisfies Partial<MessageHandlers>;

@@ -1,45 +1,37 @@
 import { completeBookRecord } from '../bookRecord';
-import { MessageHandlerMap } from '@/shared/messages';
+import type { MessageHandlers } from '@/shared/contract';
 import { logger } from '@/shared/logger';
 import {
-  MessageType,
-  AddToListRequest,
-  SetUserRatingRequest,
-  SetUserTagsRequest,
-  RemoveFromLibraryRequest,
-  GetLibraryRequest,
-  GetLibraryPageRequest,
-  CheckLibraryStatusRequest,
-  CheckLibraryStatusResponse,
-  LibraryItem,
-  BroadcastMessage,
-  RatingHistoryEntry,
+MessageType,CheckLibraryStatusResponse,
+LibraryItem,
+BroadcastMessage,
+RatingHistoryEntry
 } from '@/shared/types';
 import { v4 as uuidv4 } from 'uuid';
 import type { Reflection } from '@/shared/catalogTypes';
 import { onNewLibraryItemCreated } from '../activationHooks';
 import {
-  getMediaItem,
-  putMediaItem,
-  getLibraryItem,
-  putLibraryItem,
-  removeLibraryItem,
-  getAllLibraryItems,
-  getLibraryPage,
-  getAllMediaMap,
-  getReflectionsForWork,
-  putReflection,
-  getRelationship,
-  putRelationship,
-  intentForStatus,
-  isValidMediaItem,
-  seedDemoLibraryIfEmpty,
-  mergeSeedCatalog,
+getMediaItem,
+putMediaItem,
+getLibraryItem,
+putLibraryItem,
+removeLibraryItem,
+getAllLibraryItems,
+getLibraryPage,
+getAllMediaMap,
+getReflectionsForWork,
+putReflection,
+getRelationship,
+putRelationship,
+intentForStatus,
+isValidMediaItem,
+seedDemoLibraryIfEmpty,
+mergeSeedCatalog,
 } from '../storage';
 import { isSafeNavMediaId } from '@/shared/mediaIds';
 import { invalidateProfileCache } from '../context';
 import { mergeMediaItems } from '../mediaMerge';
-import { broadcastMessage, parseSetUserNotesRequest, parseUpdateStatusRequest } from './utils';
+import { broadcastMessage,parseSetUserNotesRequest,parseUpdateStatusRequest } from './utils';
 
 async function notifyLibraryUpdated(
   action: Extract<BroadcastMessage, { type: 'LIBRARY_UPDATED' }>['action'],
@@ -116,9 +108,9 @@ async function appendReflectionFromNotes(
   }
 }
 
-export const libraryHandlers: MessageHandlerMap = {
+export const libraryHandlers = {
   [MessageType.ADD_TO_LIST]: async (payload) => {
-    const req = payload as AddToListRequest;
+    const req = payload;
     if (!isValidMediaItem(req.mediaItem)) {
       throw new Error('Invalid media item payload');
     }
@@ -170,8 +162,7 @@ export const libraryHandlers: MessageHandlerMap = {
     return { updated: true };
   },
 
-  [MessageType.SET_USER_RATING]: async (payload) => {
-    const req = payload as SetUserRatingRequest;
+  [MessageType.SET_USER_RATING]: async (req) => {
     if (req.rating < 1 || req.rating > 10) {
       return { updated: false };
     }
@@ -189,8 +180,7 @@ export const libraryHandlers: MessageHandlerMap = {
     return { updated: true };
   },
 
-  [MessageType.SET_USER_TAGS]: async (payload) => {
-    const req = payload as SetUserTagsRequest;
+  [MessageType.SET_USER_TAGS]: async (req) => {
     logger.log('[Subsume] SET_USER_TAGS:', req.mediaId, '→', req.tags);
     const existing = await getLibraryItem(req.mediaId);
     if (!existing) {
@@ -242,8 +232,7 @@ export const libraryHandlers: MessageHandlerMap = {
     return { updated: true };
   },
 
-  [MessageType.REMOVE_FROM_LIBRARY]: async (payload) => {
-    const req = payload as RemoveFromLibraryRequest;
+  [MessageType.REMOVE_FROM_LIBRARY]: async (req) => {
     // Content scripts can call this — reject injection / non-canonical IDs.
     if (typeof req?.mediaId !== 'string' || !isSafeNavMediaId(req.mediaId)) {
       throw new Error('Invalid mediaId');
@@ -253,8 +242,7 @@ export const libraryHandlers: MessageHandlerMap = {
     return { removed: true };
   },
 
-  [MessageType.CHECK_LIBRARY_STATUS]: async (payload) => {
-    const req = payload as CheckLibraryStatusRequest;
+  [MessageType.CHECK_LIBRARY_STATUS]: async (req) => {
     if (!req?.mediaId || !isSafeNavMediaId(req.mediaId)) {
       return { inLibrary: false } satisfies CheckLibraryStatusResponse;
     }
@@ -269,8 +257,7 @@ export const libraryHandlers: MessageHandlerMap = {
     } satisfies CheckLibraryStatusResponse;
   },
 
-  [MessageType.GET_LIBRARY]: async (payload) => {
-    const req = payload as GetLibraryRequest;
+  [MessageType.GET_LIBRARY]: async (req) => {
     logger.log('[Subsume] GET_LIBRARY with filters:', req);
     
     const items = await getAllLibraryItems();
@@ -329,8 +316,7 @@ export const libraryHandlers: MessageHandlerMap = {
     return joined;
   },
 
-  [MessageType.GET_LIBRARY_PAGE]: async (payload) => {
-    const req = payload as GetLibraryPageRequest;
+  [MessageType.GET_LIBRARY_PAGE]: async (req) => {
     const limit = Math.min(100, Math.max(1, req.limit));
     const offset = Math.max(0, req.offset);
     logger.log('[Subsume] GET_LIBRARY_PAGE limit:', limit, 'offset:', offset);
@@ -353,4 +339,4 @@ export const libraryHandlers: MessageHandlerMap = {
       ...merged,
     };
   },
-};
+} satisfies Partial<MessageHandlers>;

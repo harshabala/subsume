@@ -58,7 +58,7 @@ function MuseumPlaqueOverlay({ match, onReflect }: PlaqueProps) {
           e.stopPropagation();
           onReflect();
         },
-        title: 'Inscribe what stayed with you after this screening',
+        title: 'Write what stayed with you',
         'aria-label': `Reflect on ${match.title}`,
       },
       [
@@ -177,7 +177,6 @@ export class MuseumPlaqueManager {
     // Dispatch background message
     sendMessage(MessageType.OPEN_CAPTURE_CANVAS, {
       mediaId: state.mediaId,
-      match: state.match,
     }).catch((err) => {
       logger.warn('[Subsume] OPEN_CAPTURE_CANVAS message dispatch:', err);
     });

@@ -1,3 +1,4 @@
+import { useBroadcast } from '../hooks/useBroadcast';
 import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
 import { sendMessage } from '@/shared/messages';
 import {
@@ -84,26 +85,13 @@ export function FilmographyView({ person: initialPerson, onBack, onUnfollow }: F
   const loadFilmography = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await sendMessage<{ personId: string }, { items: MediaItem[]; person: PersonItem }>(
-        MessageType.GET_FILMOGRAPHY,
-        { personId: initialPerson.id }
-      );
-      const libRes = await sendMessage<Record<string, unknown>, { library: LibraryItem; media: MediaItem }[]>(
-        MessageType.GET_LIBRARY,
-        {}
-      );
-
-      if (res.success && res.data) {
-        setFilmography(res.data.items);
-        setPerson(res.data.person || initialPerson);
-      }
-      if (libRes.success && libRes.data) {
-        const map: Record<string, LibraryItem> = {};
-        for (const item of libRes.data) {
-          map[item.library.mediaId] = item.library;
-        }
-        setLibraryMap(map);
-      }
+      const [{ data: films }, { data: library }] = await Promise.all([
+        sendMessage(MessageType.GET_FILMOGRAPHY, { personId: initialPerson.id }),
+        sendMessage(MessageType.GET_LIBRARY, {}),
+      ]);
+      setFilmography(films.items);
+      setPerson(films.person ?? initialPerson);
+      setLibraryMap(Object.fromEntries(library.map((item) => [item.media.id, item.library])));
     } catch (err) {
       console.error('[Subsume] Failed to load filmography details:', err);
     } finally {
@@ -115,40 +103,28 @@ export function FilmographyView({ person: initialPerson, onBack, onUnfollow }: F
     window.scrollTo({ top: 0 });
   }, []);
 
-  useEffect(() => {
-    const handleMessage = (message: unknown) => {
-      if (message && typeof message === 'object' && 'type' in message && (message as Record<string, unknown>).type === 'FILMMAKERS_UPDATED' && (message as Record<string, unknown>).personId === person.id) {
-        loadFilmography();
-      }
-    };
-    chrome.runtime.onMessage.addListener(handleMessage);
-    return () => chrome.runtime.onMessage.removeListener(handleMessage);
-  }, [person.id, loadFilmography]);
+  useBroadcast('FILMMAKERS_UPDATED', ({ personId }) => {
+    if (personId === person.id) void loadFilmography();
+  });
 
   useEffect(() => {
     loadFilmography();
 
     if (Date.now() - initialPerson.lastSyncedAt > RESYNC_AFTER_MS) {
-      sendMessage<{ personId: string }, { synced: number }>(MessageType.SYNC_FILMOGRAPHY, {
+      sendMessage(MessageType.SYNC_FILMOGRAPHY, {
         personId: initialPerson.id,
-      }).then((res) => {
-        if (res.success) {
-          loadFilmography();
-        }
-      }).catch(() => {});
+      }).then(loadFilmography).catch(() => {});
     }
   }, [initialPerson, loadFilmography]);
 
   const handleRefresh = async () => {
     setLoading(true);
     try {
-      const syncRes = await sendMessage<{ personId: string }, { synced: number }>(
+      await sendMessage(
         MessageType.SYNC_FILMOGRAPHY,
         { personId: person.id }
       );
-      if (syncRes.success) {
-        await loadFilmography();
-      }
+      await loadFilmography();
     } catch (err) {
       console.error('[Subsume] Sync failed:', err);
     } finally {
@@ -191,34 +167,25 @@ export function FilmographyView({ person: initialPerson, onBack, onUnfollow }: F
     return filmography.filter(keep).sort(ORDER[sortBy]);
   }, [filmography, filter, libraryMap, sortBy]);
 
+  const applyChange = (mediaId: string, change: Partial<LibraryItem>) =>
+    setLibraryMap((prev) => {
+      const item = prev[mediaId];
+      return item ? { ...prev, [mediaId]: { ...item, ...change } } : prev;
+    });
+
   const handleUpdateStatus = async (mediaId: string, status: LibraryStatus) => {
-    const res = await sendMessage(MessageType.UPDATE_STATUS, { mediaId, status });
-    if (res.success) {
-      setLibraryMap((prev) => ({
-        ...prev,
-        [mediaId]: { ...prev[mediaId], mediaId, status, updatedAt: Date.now(), addedAt: prev[mediaId]?.addedAt || Date.now() },
-      }));
-    }
+    await sendMessage(MessageType.UPDATE_STATUS, { mediaId, status });
+    applyChange(mediaId, { status });
   };
 
-  const handleUpdateRating = async (mediaId: string, rating: number) => {
-    const res = await sendMessage(MessageType.SET_USER_RATING, { mediaId, rating });
-    if (res.success) {
-      setLibraryMap((prev) => ({
-        ...prev,
-        [mediaId]: { ...prev[mediaId], userRating: rating },
-      }));
-    }
+  const handleUpdateRating = async (mediaId: string, userRating: number) => {
+    await sendMessage(MessageType.SET_USER_RATING, { mediaId, rating: userRating });
+    applyChange(mediaId, { userRating });
   };
 
-  const handleUpdateTags = async (mediaId: string, tags: string[]) => {
-    const res = await sendMessage(MessageType.SET_USER_TAGS, { mediaId, tags });
-    if (res.success) {
-      setLibraryMap((prev) => ({
-        ...prev,
-        [mediaId]: { ...prev[mediaId], userTags: tags },
-      }));
-    }
+  const handleUpdateTags = async (mediaId: string, userTags: string[]) => {
+    await sendMessage(MessageType.SET_USER_TAGS, { mediaId, tags: userTags });
+    applyChange(mediaId, { userTags });
   };
 
   return (

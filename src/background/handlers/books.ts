@@ -4,52 +4,50 @@
  */
 import { completeBookRecord } from '../bookRecord';
 import { MessageType } from '@/shared/types';
-import type { MessageHandlerMap } from '@/shared/messages';
+import type { MessageHandlers } from '@/shared/contract';
 import type {
-  BookEdition,
-  CatalogWork,
-  DetectionCandidate,
+BookEdition,
+CatalogWork
 } from '@/shared/catalogTypes';
-import { catalogWorkToMediaItem, mediaItemToCatalogWork } from '@/shared/compatibility';
-import { isValidIsbn, toIsbn13 } from '@/shared/isbn';
+import { catalogWorkToMediaItem,mediaItemToCatalogWork } from '@/shared/compatibility';
+import { isValidIsbn,toIsbn13 } from '@/shared/isbn';
 import { sortEditionsPreferredFirst } from '@/shared/bookEditions';
 import {
-  putMediaItem,
-  getMediaItem,
-  putLibraryItem,
-  getLibraryItem,
-  getPreferences,
-  getEditionsForWork,
-  putEdition,
-  getRelationship,
-  putRelationship,
-  isValidMediaItem,
-  intentForStatus,
-  searchMediaByQuery,
+putMediaItem,
+getMediaItem,
+putLibraryItem,
+getLibraryItem,
+getPreferences,
+getEditionsForWork,
+putEdition,
+getRelationship,
+putRelationship,
+isValidMediaItem,
+intentForStatus,
+searchMediaByQuery,
 } from '../storage';
 import { isValidMediaId } from '@/shared/mediaIds';
 import { mergeMediaItems } from '../mediaMerge';
 import type {
-  ImportGoodreadsCsvRequest,
-  ImportGoodreadsCsvResponse,
-  ImportGoodreadsCsvRowResult,
-  LibraryStatus,
-  MediaItem,
+ImportGoodreadsCsvResponse,
+ImportGoodreadsCsvRowResult,
+LibraryStatus,
+MediaItem
 } from '@/shared/types';
 import { logger } from '@/shared/logger';
 import {
-  originHostFromSender,
-  tryConsumeOriginRateLimit,
-  ORIGIN_RATE_LIMIT_REASON,
+originHostFromSender,
+tryConsumeOriginRateLimit,
+ORIGIN_RATE_LIMIT_REASON,
 } from '../originRateLimit';
 import {
-  GOODREADS_IMPORT_BATCH_CAP,
-  goodreadsRowSearchQuery,
-  mapGoodreadsRatingToSubsume,
-  mapGoodreadsShelfToStatus,
-  parseGoodreadsCsv,
-  parseGoodreadsDate,
-  type GoodreadsImportRow,
+GOODREADS_IMPORT_BATCH_CAP,
+goodreadsRowSearchQuery,
+mapGoodreadsRatingToSubsume,
+mapGoodreadsShelfToStatus,
+parseGoodreadsCsv,
+parseGoodreadsDate,
+type GoodreadsImportRow,
 } from '@/shared/goodreadsImport';
 import { titleMatchScore } from '../crossMediumRecommendations';
 import { invalidateProfileCache } from '../context';
@@ -57,7 +55,7 @@ import * as openLibrary from '../openLibrary';
 import * as googleBooks from '../googleBooks';
 import { onNewLibraryItemCreated } from '../activationHooks';
 import { broadcastMessage } from './utils';
-import { getAllLibraryItems, getAllMediaMap } from '../storage';
+import { getAllLibraryItems,getAllMediaMap } from '../storage';
 
 /** Same title-closeness bar as web-grounded / cross-medium OL resolve. */
 const MIN_GOODREADS_TITLE_SCORE = 0.5;
@@ -88,11 +86,10 @@ function bookDedupeKey(work: CatalogWork): string {
   return `${title}::${authors}`;
 }
 
-export const bookHandlers: MessageHandlerMap = {
-  [MessageType.SEARCH_WORKS]: async (payload) => {
-    const req = payload as { query: string; medium?: 'movie' | 'tv' | 'book' | 'all'; limit?: number };
+export const bookHandlers = {
+  [MessageType.SEARCH_WORKS]: async (req) => {
     const query = (req.query || '').trim();
-    if (!query) return { works: [] as unknown[] };
+    if (!query) return { works: [] };
 
     const medium = req.medium ?? 'all';
     const limit = req.limit ?? 12;
@@ -177,7 +174,7 @@ export const bookHandlers: MessageHandlerMap = {
       };
     }
 
-    const candidate = payload as DetectionCandidate;
+    const candidate = payload;
     if (!candidate || candidate.medium !== 'book') {
       return { resolved: false as const, reason: 'not_a_book_candidate' };
     }
@@ -232,8 +229,7 @@ export const bookHandlers: MessageHandlerMap = {
     return { resolved: false as const, reason: 'no_catalog_match' };
   },
 
-  [MessageType.GET_WORK_DETAILS]: async (payload) => {
-    const req = payload as { workId?: string; title?: string; medium?: string };
+  [MessageType.GET_WORK_DETAILS]: async (req) => {
     if (req.workId) {
       const media = await getMediaItem(req.workId);
       if (media) return media;
@@ -257,11 +253,7 @@ export const bookHandlers: MessageHandlerMap = {
 
   [MessageType.ADD_TO_ARCHIVE]: async (payload) => {
     // Book-friendly alias of ADD_TO_LIST: always persist validated media when provided.
-    const req = (payload || {}) as {
-      mediaItem?: unknown;
-      workId?: string;
-      status?: string;
-    };
+    const req = payload ?? {};
 
     if (req.status !== undefined && req.status !== null) {
       if (
@@ -339,8 +331,7 @@ export const bookHandlers: MessageHandlerMap = {
     return { added: true, mediaId };
   },
 
-  [MessageType.CHECK_ARCHIVE_STATUS]: async (payload) => {
-    const req = payload as { workId?: string; mediaId?: string };
+  [MessageType.CHECK_ARCHIVE_STATUS]: async (req) => {
     const id =
       typeof req?.workId === 'string'
         ? req.workId
@@ -361,7 +352,7 @@ export const bookHandlers: MessageHandlerMap = {
 
   [MessageType.GET_ARCHIVE]: async (payload) => {
     // Same payload/response contract as GET_LIBRARY (archive = library for now).
-    const req = (payload || {}) as { status?: string; type?: string };
+    const req = payload ?? {};
     const libraryItems = await getAllLibraryItems();
     const mediaMap = await getAllMediaMap(libraryItems.map((i) => i.mediaId));
     let joined = libraryItems
@@ -381,7 +372,7 @@ export const bookHandlers: MessageHandlerMap = {
    * with no cached editions, fetches from OL and persists.
    */
   [MessageType.GET_BOOK_EDITIONS]: async (payload) => {
-    const req = payload as { workId?: string };
+    const req = payload;
     const workId = typeof req?.workId === 'string' ? req.workId.trim() : '';
     if (!workId) {
       throw new Error('Invalid GET_BOOK_EDITIONS payload: workId is required');
@@ -416,7 +407,7 @@ export const bookHandlers: MessageHandlerMap = {
   },
 
   [MessageType.SET_PREFERRED_EDITION]: async (payload) => {
-    const req = payload as { workId?: string; editionId?: string };
+    const req = payload;
     const workId = typeof req?.workId === 'string' ? req.workId.trim() : '';
     const editionId =
       typeof req?.editionId === 'string' ? req.editionId.trim() : '';
@@ -471,7 +462,7 @@ export const bookHandlers: MessageHandlerMap = {
    * Never sends CSV to LLM. Not a continuous Goodreads sync.
    */
   [MessageType.IMPORT_GOODREADS_CSV]: async (payload) => {
-    const req = (payload || {}) as ImportGoodreadsCsvRequest;
+    const req = payload ?? {};
     const cap =
       typeof req.cap === 'number' && req.cap > 0
         ? Math.min(Math.floor(req.cap), GOODREADS_IMPORT_BATCH_CAP)
@@ -633,4 +624,4 @@ export const bookHandlers: MessageHandlerMap = {
     );
     return response;
   },
-};
+} satisfies Partial<MessageHandlers>;

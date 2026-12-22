@@ -45,8 +45,6 @@ export async function ensureGoogleBooksApiKey(): Promise<string | null> {
   return null;
 }
 
-export const getGoogleBooksApiKey = ensureGoogleBooksApiKey;
-
 
 // ─── Google Books raw API shapes (subset) ────────────────────────────
 

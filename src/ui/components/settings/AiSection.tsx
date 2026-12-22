@@ -112,10 +112,7 @@ function PromptPreview() {
   const load = async () => {
     setLoading(true);
     try {
-      const { data } = await sendMessage<
-        Record<string, never>,
-        { systemPrompt: string; userPrompt: string }
-      >(MessageType.GET_CURATOR_PROMPT_PREVIEW, {});
+      const { data } = await sendMessage(MessageType.GET_CURATOR_PROMPT_PREVIEW, {});
       if (!data) throw new Error('No preview came back');
       setPreview(`${data.systemPrompt}\n\n${data.userPrompt}`);
     } catch (err) {

@@ -43,12 +43,6 @@ export function legacyIntentToV2(intent: SanctuaryIntent | undefined): Sanctuary
   return intent;
 }
 
-export function intentV2ToLegacy(intent: SanctuaryIntentV2 | undefined): SanctuaryIntent | undefined {
-  if (!intent) return undefined;
-  if (intent === 'return_soon') return 'revisit_this_month';
-  return intent;
-}
-
 export function defaultIntentForStatus(status: RelationshipStatus): SanctuaryIntentV2 {
   switch (status) {
     case 'completed':

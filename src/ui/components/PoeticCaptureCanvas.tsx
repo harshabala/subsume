@@ -1,17 +1,15 @@
-import { useState, useEffect, useRef, useId, useCallback } from 'preact/hooks';
+import { useState,useEffect,useRef,useId,useCallback } from 'preact/hooks';
 import {
-  MessageType,
-  type GetMediaItemsRequest,
-  type MediaItem,
-  type SanctuaryIntent,
+MessageType,type MediaItem,
+type SanctuaryIntent
 } from '@/shared/types';
 import { sendMessage } from '@/shared/messages';
-import { DEFAULT_EMOTIONS, type EmotionalSpectrum } from '@/shared/emotions';
+import { DEFAULT_EMOTIONS,type EmotionalSpectrum } from '@/shared/emotions';
 import { INTENT_LABELS } from '@/shared/statusLabels';
 import { EmotionalSliders } from './EmotionalSliders';
 import { AuraVisualizer } from './AuraVisualizer';
 import { Dialog } from './Dialog';
-import { ErrorNote, Loading } from './Page';
+import { ErrorNote,Loading } from './Page';
 import { PosterImage } from './PosterImage';
 import { creatorLine } from '@/shared/creator';
 import { saveReflection } from '../lib/saveReflection';
@@ -64,11 +62,11 @@ export function PoeticCaptureCanvas({ mediaId, onClose, onSave }: PoeticCaptureC
     setLoading(true);
     setLoadError(false);
     try {
-      const res = await sendMessage<GetMediaItemsRequest, MediaItem[]>(MessageType.GET_MEDIA_ITEMS, {
+      const res = await sendMessage(MessageType.GET_MEDIA_ITEMS, {
         mediaIds: [mediaId],
       });
       if (!isMounted()) return;
-      if (res.success && res.data && res.data.length > 0) {
+      if (res.data && res.data.length > 0) {
         setMedia(res.data[0]);
         setLoadError(false);
       } else {

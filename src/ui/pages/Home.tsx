@@ -24,7 +24,7 @@ import { PlatformChips } from '../components/PlatformChips';
 import { PosterImage } from '../components/PosterImage';
 import { MoodBar } from '../components/archive/ArchiveCard';
 import { getReflectionExcerpt } from '../components/archive/constants';
-import type { JoinedItem } from '../components/archive/types';
+import type { JoinedItem } from '@/shared/contract';
 import { useAddToArchive } from '../hooks/useAddToArchive';
 import { mediaFromFeedItem, useDiscovery } from '../hooks/useDiscovery';
 import { seedPracticeLibraryIfEmpty } from '../lib/ensureDemoLibrary';

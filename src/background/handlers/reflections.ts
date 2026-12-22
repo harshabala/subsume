@@ -2,7 +2,7 @@
  * Appendable reflections and experience progress handlers (books expansion).
  */
 import { v4 as uuidv4 } from 'uuid';
-import type { MessageHandlerMap } from '@/shared/messages';
+import type { MessageHandlers } from '@/shared/contract';
 import type {
   Experience,
   Reflection,
@@ -90,18 +90,13 @@ function sortExperiencesDesc(experiences: Experience[]): Experience[] {
   );
 }
 
-export const reflectionHandlers: MessageHandlerMap = {
+export const reflectionHandlers = {
   /**
    * Start a new read/watch session (reread / rewatch).
    * Payload: { workId, kind?: 'read'|'watch', status? }
    */
   [MessageType.CREATE_EXPERIENCE]: async (payload) => {
-    const req = payload as {
-      workId?: string;
-      kind?: Experience['kind'];
-      status?: RelationshipStatus | 'to-watch' | 'watching' | 'watched' | 'abandoned';
-      editionId?: string;
-    };
+    const req = payload;
 
     const workId = typeof req?.workId === 'string' ? req.workId.trim() : '';
     if (!workId) {
@@ -184,7 +179,7 @@ export const reflectionHandlers: MessageHandlerMap = {
   },
 
   [MessageType.GET_EXPERIENCES]: async (payload) => {
-    const req = payload as { workId?: string };
+    const req = payload;
     const workId = typeof req?.workId === 'string' ? req.workId.trim() : '';
     if (!workId) {
       throw new Error('Invalid GET_EXPERIENCES payload: workId is required');
@@ -194,15 +189,7 @@ export const reflectionHandlers: MessageHandlerMap = {
   },
 
   [MessageType.ADD_REFLECTION]: async (payload) => {
-    const req = payload as {
-      workId?: string;
-      kind?: string;
-      body?: string;
-      title?: string;
-      spoiler?: boolean;
-      experienceId?: string;
-      userEnteredQuote?: { text: string; locationLabel?: string };
-    };
+    const req = payload;
 
     const workId = typeof req?.workId === 'string' ? req.workId.trim() : '';
     const body = typeof req?.body === 'string' ? req.body.trim() : '';
@@ -252,7 +239,7 @@ export const reflectionHandlers: MessageHandlerMap = {
   },
 
   [MessageType.GET_REFLECTIONS]: async (payload) => {
-    const req = payload as { workId?: string };
+    const req = payload;
     const workId = typeof req?.workId === 'string' ? req.workId.trim() : '';
     if (!workId) {
       throw new Error('Invalid GET_REFLECTIONS payload: workId is required');
@@ -266,15 +253,7 @@ export const reflectionHandlers: MessageHandlerMap = {
    * Payload: { experienceId?, workId?, progress?, status?, rating?, editionId? }
    * With only workId (no mutation fields), returns the latest experience without writing.
    */
-  [MessageType.UPDATE_EXPERIENCE]: async (payload) => {
-    const req = payload as {
-      experienceId?: string;
-      workId?: string;
-      progress?: Experience['progress'];
-      status?: RelationshipStatus | 'to-watch' | 'watching' | 'watched' | 'abandoned';
-      rating?: number;
-      editionId?: string;
-    };
+  [MessageType.UPDATE_EXPERIENCE]: async (req) => {
 
     const experienceId =
       typeof req?.experienceId === 'string' ? req.experienceId.trim() : '';
@@ -415,4 +394,4 @@ export const reflectionHandlers: MessageHandlerMap = {
 
     return { updated: true as const, experience };
   },
-};
+} satisfies Partial<MessageHandlers>;

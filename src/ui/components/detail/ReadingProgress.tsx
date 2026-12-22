@@ -22,10 +22,7 @@ export function ReadingProgress({ workId, pageCount }: ReadingProgressProps) {
   useEffect(() => {
     let current = true;
     // With no changes in it, this message only reads.
-    sendMessage<
-      { workId: string },
-      { experience?: { progress?: { value?: number; total?: number } } | null }
-    >(MessageType.UPDATE_EXPERIENCE, { workId })
+    sendMessage(MessageType.UPDATE_EXPERIENCE, { workId })
       .then(({ data }) => {
         const saved = data?.experience?.progress;
         if (current && saved) setProgress({ page: saved.value, total: saved.total ?? pageCount });

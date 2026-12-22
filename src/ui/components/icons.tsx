@@ -99,20 +99,3 @@ export function Icon({ name, size = 20, label, className, ...rest }: IconProps) 
     </svg>
   );
 }
-
-/** Inline star for ratings (content hover cards, etc.) */
-export function RatingStar({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      width="12"
-      height="12"
-      viewBox="0 0 24 24"
-      {...STROKE}
-      aria-hidden="true"
-      focusable="false"
-    >
-      {PATHS.star}
-    </svg>
-  );
-}

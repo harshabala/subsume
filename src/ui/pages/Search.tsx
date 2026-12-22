@@ -19,7 +19,7 @@ const BOOK_LIMIT = 20;
 const BOOK_LIMIT_IN_ALL = 8;
 
 async function searchBooks(query: string, limit: number): Promise<MediaItem[]> {
-  const res = await sendMessage<unknown, { works: MediaItem[] }>(MessageType.SEARCH_WORKS, {
+  const res = await sendMessage(MessageType.SEARCH_WORKS, {
     query,
     medium: 'book',
     limit,
@@ -28,7 +28,7 @@ async function searchBooks(query: string, limit: number): Promise<MediaItem[]> {
 }
 
 async function searchScreen(query: string, type?: MediaType): Promise<MediaItem[]> {
-  const res = await sendMessage<unknown, MediaItem[]>(MessageType.DISCOVERY_SEARCH, {
+  const res = await sendMessage(MessageType.DISCOVERY_SEARCH, {
     query,
     type,
   });

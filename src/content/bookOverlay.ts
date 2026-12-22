@@ -7,16 +7,16 @@
  */
 
 import { sendMessage } from '@/shared/messages';
-import { MessageType, type MediaItem } from '@/shared/types';
+import { MessageType,type MediaItem } from '@/shared/types';
 import { logger } from '@/shared/logger';
 import { setupShadowStyles } from '@/shared/shadowTokens';
 import { truncateForExcerpt } from '@/shared/textTruncate';
 import {
-  ADD_TO_ARCHIVE_LABEL,
-  IN_ARCHIVE_LABEL,
-  ARCHIVE_UPDATE_ERROR,
+ADD_TO_ARCHIVE_LABEL,
+IN_ARCHIVE_LABEL,
+ARCHIVE_UPDATE_ERROR,
 } from '@/shared/productCopy';
-import { attachClosedShadow, isTrustedGesture } from '@/content/closedShadow';
+import { attachClosedShadow,isTrustedGesture } from '@/content/closedShadow';
 import PLAQUE_STYLES from './styles/book-plaque.css?inline';
 
 const HOST_ATTR = 'data-subsume-book-plaque';
@@ -58,7 +58,6 @@ function isHTMLElement(value: BookPlaqueAnchor): value is HTMLElement {
 export class BookPlaqueManager {
   private plaques: PlaqueState[] = [];
   private stackHost: HTMLElement | null = null;
-  private stackShadow: ShadowRoot | null = null;
   private stackMount: HTMLElement | null = null;
   private stackCount = 0;
 
@@ -96,7 +95,6 @@ export class BookPlaqueManager {
     this.plaques = [];
     this.stackHost?.remove();
     this.stackHost = null;
-    this.stackShadow = null;
     this.stackMount = null;
     this.stackCount = 0;
   }
@@ -190,7 +188,6 @@ export class BookPlaqueManager {
     shadowRoot.appendChild(mount);
 
     this.stackHost = host;
-    this.stackShadow = shadowRoot;
     this.stackMount = mount;
     return { host, mount };
   }
@@ -274,7 +271,7 @@ export class BookPlaqueManager {
       reflect.type = 'button';
       reflect.className = 'plaque-action';
       reflect.textContent = 'Reflect';
-      reflect.title = 'Inscribe what stayed with you';
+      reflect.title = 'Write what stayed with you';
       reflect.addEventListener('click', (e) => {
         if (!isTrustedGesture(e)) return;
         e.preventDefault();

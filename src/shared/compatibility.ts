@@ -7,7 +7,6 @@ import type {
   LibraryItem,
   PersonItem,
   MediaType,
-  SanctuaryIntent,
   CrewRole,
 } from './types';
 import type {
@@ -21,19 +20,13 @@ import type {
 } from './catalogTypes';
 import {
   legacyStatusToRelationship,
-  relationshipToLegacyStatus,
   legacyIntentToV2,
-  intentV2ToLegacy,
   defaultIntentForStatus,
 } from './statusLabels';
 
 export function mediaTypeToMedium(type: MediaType | 'book'): WorkMedium {
   if (type === 'book') return 'book';
   return type;
-}
-
-export function mediumToMediaType(medium: WorkMedium): MediaType | 'book' {
-  return medium;
 }
 
 export function mediaItemToCatalogWork(item: MediaItem): CatalogWork {
@@ -155,29 +148,6 @@ export function libraryItemToRelationship(item: LibraryItem): LibraryRelationshi
       emotionalRecall: item.emotionalRecall,
       qualitativeNotes: item.qualitativeNotes,
     },
-  };
-}
-
-export function relationshipToLibraryItem(rel: LibraryRelationship): LibraryItem {
-  return {
-    mediaId: rel.workId,
-    status: relationshipToLegacyStatus(rel.status),
-    addedAt: rel.addedAt,
-    updatedAt: rel.updatedAt,
-    userRating: rel.currentRating,
-    ratingHistory: rel.ratingHistory,
-    userTags: rel.userTags,
-    notes: rel.legacy?.notes,
-    sanctuaryIntent: intentV2ToLegacy(rel.sanctuaryIntent) as SanctuaryIntent | undefined,
-    emotionalRecall: rel.legacy?.emotionalRecall ?? rel.latestReflectionExcerpt,
-    qualitativeNotes: rel.legacy?.qualitativeNotes,
-    preferredEditionId: rel.preferredEditionId,
-    awe: rel.emotionalSnapshot?.awe,
-    melancholy: rel.emotionalSnapshot?.melancholy,
-    tension: rel.emotionalSnapshot?.tension,
-    warmth: rel.emotionalSnapshot?.warmth,
-    atmosphere: rel.emotionalSnapshot?.atmosphere,
-    lingeringThought: rel.emotionalSnapshot?.lingeringThought,
   };
 }
 

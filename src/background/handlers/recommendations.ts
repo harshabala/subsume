@@ -1,36 +1,32 @@
-import { MessageHandlerMap } from '@/shared/messages';
+import type { MessageHandlers } from '@/shared/contract';
 import { logger } from '@/shared/logger';
 import {
-  MessageType,
-  GetRecommendationsRequest,
-  MediaItem,
-  Recommendation,
-  GroupedRecommendation,
-  PersonalizedRecommendation,
-  RecommendationGroup,
-  SubmitRecommendationFeedbackRequest,
-  RecommendationFeedbackEntry,
-  isGroupedRecommendationList,
+MessageType,MediaItem,
+Recommendation,
+GroupedRecommendation,
+PersonalizedRecommendation,
+RecommendationGroup,RecommendationFeedbackEntry,
+isGroupedRecommendationList
 } from '@/shared/types';
 import {
-  getPreferences,
-  getWeeklyDigest,
-  saveWeeklyDigest,
-  getAllLibraryItems,
-  getAllMediaMap,
+getPreferences,
+getWeeklyDigest,
+saveWeeklyDigest,
+getAllLibraryItems,
+getAllMediaMap,
 } from '../storage';
 import { generateRuleBasedRecommendations } from '../recommendations';
 import {
-  generateLLMRecommendations,
-  getPersonalizedRecommendations,
-  buildCuratorPromptPreview,
+generateLLMRecommendations,
+getPersonalizedRecommendations,
+buildCuratorPromptPreview,
 } from '../llm';
 import { buildTasteProfileForMedium } from '../context';
-import { generateWeeklyDigest, isDigestStale } from '../digest';
+import { generateWeeklyDigest,isDigestStale } from '../digest';
 import { generateSubsumeDispatch } from '../dispatch';
-import { getDiscoveryFeed, discoveryFeedToWeeklyDigest } from '../discoveryFeed';
+import { getDiscoveryFeed,discoveryFeedToWeeklyDigest } from '../discoveryFeed';
 import { getTraktTrending } from '../trakt';
-import { GetDiscoveryFeedRequest, UserPreferences, WeeklyDigest } from '@/shared/types';
+import { UserPreferences,WeeklyDigest } from '@/shared/types';
 import { generateCatalogBookRecommendations } from '../bookRecommendations';
 import { generateCrossMediumRecommendations } from '../crossMediumRecommendations';
 import { resolveRecommendationCandidates } from '../catalogValidate';
@@ -138,9 +134,8 @@ async function libraryHasBooks(): Promise<boolean> {
   return library.some((l) => mediaMap[l.mediaId]?.type === 'book');
 }
 
-export const recommendationHandlers: MessageHandlerMap = {
-  [MessageType.GET_RECOMMENDATIONS]: async (payload) => {
-    const req = payload as GetRecommendationsRequest;
+export const recommendationHandlers = {
+  [MessageType.GET_RECOMMENDATIONS]: async (req) => {
     logger.log('[Subsume] GET_RECOMMENDATIONS', req);
 
     const prefs = await getPreferences();
@@ -429,8 +424,7 @@ export const recommendationHandlers: MessageHandlerMap = {
     return getLlmProviderCapabilities(provider);
   },
 
-  [MessageType.SUBMIT_RECOMMENDATION_FEEDBACK]: async (payload) => {
-    const req = payload as SubmitRecommendationFeedbackRequest;
+  [MessageType.SUBMIT_RECOMMENDATION_FEEDBACK]: async (req) => {
     if (!req?.workId || !req?.action) {
       return { ok: false, error: 'invalid_payload' };
     }
@@ -507,8 +501,8 @@ export const recommendationHandlers: MessageHandlerMap = {
   },
 
   [MessageType.GET_DISCOVERY_FEED]: async (payload) => {
-    const req = (payload || {}) as GetDiscoveryFeedRequest;
+    const req = payload ?? {};
     logger.log('[Subsume] GET_DISCOVERY_FEED', { force: !!req.force });
     return getDiscoveryFeed(!!req.force);
   },
-};
+} satisfies Partial<MessageHandlers>;

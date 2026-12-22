@@ -87,8 +87,8 @@ export function Alerts() {
   const loadAlerts = async () => {
     setLoading(true);
     try {
-      const res = await sendMessage<Record<string, never>, WatchAlert[]>(MessageType.GET_WATCH_ALERTS, {});
-      if (res.success && res.data) {
+      const res = await sendMessage(MessageType.GET_WATCH_ALERTS, {});
+      if (res.data) {
         setAlerts(res.data);
       }
     } catch (err) {
@@ -154,7 +154,7 @@ export function Alerts() {
     setSaving(true);
     setActionError(null);
     try {
-      const res = await sendMessage<CreateWatchAlertRequest, WatchAlert>(
+      const res = await sendMessage(
         MessageType.CREATE_WATCH_ALERT,
         {
           ...form,
@@ -172,7 +172,7 @@ export function Alerts() {
               : undefined,
         }
       );
-      if (res.success && res.data) {
+      if (res.data) {
         setAlerts((prev) => [res.data!, ...prev]);
         setForm(EMPTY_FORM);
         setShowForm(false);

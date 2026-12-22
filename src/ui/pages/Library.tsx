@@ -12,10 +12,10 @@ import { restoreDemoLibrary } from '../lib/ensureDemoLibrary';
 import '../styles/archive.css';
 
 const NOTHING_KEPT: Record<MediumFilter, string> = {
-  all: 'Nothing inscribed yet',
-  movie: 'No films inscribed yet',
-  tv: 'No series inscribed yet',
-  book: 'No books inscribed yet',
+  all: 'Nothing kept yet',
+  movie: 'No films kept yet',
+  tv: 'No series kept yet',
+  book: 'No books kept yet',
 };
 
 interface LibraryProps {

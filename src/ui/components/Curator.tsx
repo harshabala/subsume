@@ -61,7 +61,7 @@ export function Curator({ addedIds, onAdd, onOpen, onDismiss, onOpenSettings }: 
   const [state, setState] = useState<CuratorState>({ status: 'idle' });
 
   useEffect(() => {
-    sendMessage<unknown, { profile: WatchProfile }>(MessageType.BUILD_WATCH_PROFILE, {})
+    sendMessage(MessageType.BUILD_WATCH_PROFILE, {})
       .then((res) => setProfile(res.data?.profile ?? null))
       .catch(() => {});
   }, []);
@@ -69,7 +69,7 @@ export function Curator({ addedIds, onAdd, onOpen, onDismiss, onOpenSettings }: 
   const generate = async () => {
     setState({ status: 'loading' });
     try {
-      const { data } = await sendMessage<unknown, Picks & { error?: string }>(
+      const { data } = await sendMessage(
         MessageType.GET_PERSONALIZED_RECS,
         {},
       );

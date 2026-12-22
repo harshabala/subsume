@@ -68,7 +68,7 @@ function Sources() {
   const [statuses, setStatuses] = useState<FreeDataSourceStatus[] | null>(null);
 
   useEffect(() => {
-    sendMessage<Record<string, never>, FreeDataSourceStatus[]>(
+    sendMessage(
       MessageType.GET_FREE_DATA_SOURCE_STATUS,
       {},
     )

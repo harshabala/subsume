@@ -229,10 +229,6 @@ function authorSourceUrl(olAuthorId: string): string {
   return `${OL_BASE}/authors/${olAuthorId}`;
 }
 
-export function authorPhotoUrl(photoId: number, size: 'S' | 'M' | 'L' = 'M'): string {
-  return `${COVERS_BASE}/a/id/${photoId}-${size}.jpg`;
-}
-
 export function toOpenLibraryWorkId(olWorkId: string): string {
   const id = extractOlId(olWorkId);
   if (!id || !id.endsWith('W')) {

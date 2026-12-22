@@ -1,25 +1,19 @@
-import { useCallback, useEffect, useState } from 'preact/hooks';
+import { useBroadcast } from '../hooks/useBroadcast';
+import type { PersonSearchResult } from '@/shared/contract';
+import { useCallback,useEffect,useState } from 'preact/hooks';
 import { sendMessage } from '@/shared/messages';
 import { CREATORS_LABEL } from '@/shared/productCopy';
-import { MessageType, type CrewRole, type PersonItem, type UserPreferences } from '@/shared/types';
+import { MessageType,type CrewRole,type PersonItem } from '@/shared/types';
 import { ConfirmButton } from '../components/ConfirmButton';
 import { EmptyState } from '../components/EmptyState';
 import { FilmographyView } from '../components/FilmographyView';
 import { FilterTabs } from '../components/FilterTabs';
-import { Loading, PageHeader } from '../components/Page';
+import { Loading,PageHeader } from '../components/Page';
 import { Portrait } from '../components/Portrait';
-import { ROLES, isAuthor, roleFromDepartment, roleLabel } from '../lib/people';
+import { ROLES,isAuthor,roleFromDepartment,roleLabel } from '../lib/people';
 import '../styles/people.css';
 
 type PeopleView = 'following' | 'search';
-
-interface PersonSearchItem {
-  id: string;
-  name: string;
-  knownForDepartment: string;
-  profilePath?: string | null;
-  knownFor?: Array<{ title?: string; name?: string; mediaType?: string }>;
-}
 
 export function People() {
   const [activeView, setActiveView] = useState<PeopleView>('following');
@@ -29,7 +23,7 @@ export function People() {
 
   // Search view states
   const [query, setQuery] = useState('');
-  const [searchResults, setSearchResults] = useState<PersonSearchItem[]>([]);
+  const [searchResults, setSearchResults] = useState<PersonSearchResult[]>([]);
   const [searchLoading, setSearchLoading] = useState(false);
   const [hasApiKey, setHasApiKey] = useState(true);
   const [openLibraryEnabled, setOpenLibraryEnabled] = useState(true);
@@ -41,8 +35,8 @@ export function People() {
   const loadFollowing = useCallback(async () => {
     setLoadingFollowing(true);
     try {
-      const res = await sendMessage<Record<string, unknown>, { people: PersonItem[] }>(MessageType.GET_ALL_PEOPLE, {});
-      if (res.success && res.data?.people) {
+      const res = await sendMessage(MessageType.GET_ALL_PEOPLE, {});
+      if (res.data?.people) {
         setFollowing(res.data.people);
         const map: Record<string, boolean> = {};
         res.data.people.forEach((p) => {
@@ -58,8 +52,8 @@ export function People() {
   }, []);
 
   useEffect(() => {
-    sendMessage<Record<string, unknown>, UserPreferences>(MessageType.GET_PREFERENCES, {}).then((res) => {
-      if (res.success && res.data) {
+    sendMessage(MessageType.GET_FULL_PREFERENCES, {}).then((res) => {
+      if (res.data) {
         setHasApiKey(!!res.data.tmdbApiKey);
         setOpenLibraryEnabled(res.data.openLibraryEnabled !== false);
       }
@@ -67,15 +61,7 @@ export function People() {
     loadFollowing();
   }, [loadFollowing]);
 
-  useEffect(() => {
-    const handleMessage = (message: unknown) => {
-      if (message && typeof message === 'object' && 'type' in message && (message as Record<string, unknown>).type === 'FILMMAKERS_UPDATED') {
-        loadFollowing();
-      }
-    };
-    chrome.runtime.onMessage.addListener(handleMessage);
-    return () => chrome.runtime.onMessage.removeListener(handleMessage);
-  }, [loadFollowing]);
+  useBroadcast('FILMMAKERS_UPDATED', loadFollowing);
 
   useEffect(() => {
     if (activeView === 'following') {
@@ -92,10 +78,10 @@ export function People() {
     setSearchLoading(true);
     const delayDebounceFn = setTimeout(async () => {
       try {
-        const res = await sendMessage<{ query: string }, { results: PersonSearchItem[] }>(MessageType.SEARCH_PERSON, {
+        const res = await sendMessage(MessageType.SEARCH_PERSON, {
           query: query.trim(),
         });
-        if (res.success && res.data?.results) {
+        if (res.data?.results) {
           setSearchResults(res.data.results);
         } else {
           setSearchResults([]);
@@ -110,24 +96,22 @@ export function People() {
     return () => clearTimeout(delayDebounceFn);
   }, [query]);
 
-  const handleFollow = async (person: PersonSearchItem) => {
+  const handleFollow = async (person: PersonSearchResult) => {
     const role = selectedRoles[person.id] || roleFromDepartment(person.knownForDepartment);
     try {
-      const res = await sendMessage<Record<string, unknown>, { success: boolean; alreadyFollowing?: boolean }>(
+      await sendMessage(
         MessageType.FOLLOW_PERSON,
         {
           personId: person.id,
           name: person.name,
           knownForDepartment: person.knownForDepartment,
-          profilePath: person.profilePath || null,
-          knownFor: person.knownFor, // Search returns p.knownFor as array of { title, mediaType } objects
+          profilePath: person.profilePath,
+          knownFor: person.knownFor,
           role,
         }
       );
-      if (res.success || res.data?.alreadyFollowing) {
-        setFollowingMap((prev) => ({ ...prev, [person.id]: true }));
-        loadFollowing();
-      }
+      setFollowingMap((prev) => ({ ...prev, [person.id]: true }));
+      loadFollowing();
     } catch (err) {
       console.error('[Subsume] Follow failed:', err);
     }
@@ -135,20 +119,18 @@ export function People() {
 
   const handleUnfollow = async (id: string) => {
     try {
-      const res = await sendMessage<{ personId: string }, { success: boolean }>(
+      await sendMessage(
         MessageType.UNFOLLOW_PERSON,
         { personId: id }
       );
-      if (res.success) {
-        setFollowing((prev) => prev.filter((p) => p.id !== id));
-        setFollowingMap((prev) => {
-          const next = { ...prev };
-          delete next[id];
-          return next;
-        });
-        if (selectedPerson && selectedPerson.id === id) {
-          setSelectedPerson(null);
-        }
+      setFollowing((prev) => prev.filter((p) => p.id !== id));
+      setFollowingMap((prev) => {
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
+      if (selectedPerson && selectedPerson.id === id) {
+        setSelectedPerson(null);
       }
     } catch (err) {
       console.error('[Subsume] Unfollow failed:', err);
@@ -264,7 +246,7 @@ export function People() {
             <ul className="people-list">
               {searchResults.map((person) => {
                 const followed = Boolean(followingMap[person.id]);
-                const knownFor = person.knownFor?.map((k) => k.title || k.name).join(', ');
+                const knownFor = person.knownFor.map((k) => k.title).join(', ');
                 return (
                   <li key={person.id} className="person">
                     <Portrait name={person.name} path={person.profilePath} />

@@ -4,7 +4,7 @@
  * never from silent LLM inference.
  */
 import { v4 as uuidv4 } from 'uuid';
-import type { MessageHandlerMap } from '@/shared/messages';
+import type { MessageHandlers, RelatedWork } from '@/shared/contract';
 import type { WorkRelation, WorkRelationType } from '@/shared/catalogTypes';
 import { catalogWorkToMediaItem, mediaItemToCatalogWork } from '@/shared/compatibility';
 import { MessageType, type MediaItem } from '@/shared/types';
@@ -36,14 +36,6 @@ const ASSERTABLE_RELATIONS = new Set<WorkRelationType>([
   'companion_to',
   'same_universe',
 ]);
-
-export type RelatedWorkEntry = {
-  relation: WorkRelation;
-  /** Perspective-aware label for the linked work relative to the query work. */
-  label: string;
-  linkedWorkId: string;
-  linkedWork?: MediaItem;
-};
 
 /** Human-readable label for a relation edge from the perspective of `workId`. */
 export function relationLabelForWork(
@@ -121,11 +113,10 @@ async function maybeEnrichFromWikidata(workId: string, media: MediaItem): Promis
   }
 }
 
-export const relationHandlers: MessageHandlerMap = {
-  [MessageType.GET_RELATED_WORKS]: async (payload) => {
-    const req = payload as { workId?: string; enrich?: boolean };
+export const relationHandlers = {
+  [MessageType.GET_RELATED_WORKS]: async (req) => {
     const workId = (req.workId || '').trim();
-    if (!workId) return { related: [] as RelatedWorkEntry[] };
+    if (!workId) return { related: [] };
 
     const media = await resolveMedia(workId);
     // Optional light enrichment from Wikidata (structured only, medium confidence).
@@ -140,7 +131,7 @@ export const relationHandlers: MessageHandlerMap = {
       (r) => DISPLAY_RELATIONS.has(r.relation) || r.confidence === 'user_asserted',
     );
 
-    const related: RelatedWorkEntry[] = [];
+    const related: RelatedWork[] = [];
     for (const relation of focused) {
       const { label, linkedWorkId } = relationLabelForWork(relation, workId);
       const linkedWork = await resolveMedia(linkedWorkId);
@@ -151,20 +142,7 @@ export const relationHandlers: MessageHandlerMap = {
     return { related };
   },
 
-  [MessageType.ASSERT_WORK_RELATION]: async (payload) => {
-    const req = payload as {
-      fromWorkId?: string;
-      toWorkId?: string;
-      relation?: WorkRelationType;
-      /** Must be user_asserted for this message (structured providers use storage helpers). */
-      confidence?: 'user_asserted';
-      sourceUrl?: string;
-      /** Optional media snapshots so linked works resolve after a candidate pick. */
-      fromMedia?: MediaItem;
-      toMedia?: MediaItem;
-      /** When true (default), also store the inverse adaptation edge. */
-      alsoInverse?: boolean;
-    };
+  [MessageType.ASSERT_WORK_RELATION]: async (req) => {
 
     const fromWorkId = (req.fromWorkId || '').trim();
     const toWorkId = (req.toWorkId || '').trim();
@@ -238,8 +216,7 @@ export const relationHandlers: MessageHandlerMap = {
     return { relation: rel, inverse, created: true };
   },
 
-  [MessageType.SEARCH_ADAPTATION_CANDIDATES]: async (payload) => {
-    const req = payload as { workId?: string; limit?: number };
+  [MessageType.SEARCH_ADAPTATION_CANDIDATES]: async (req) => {
     const workId = (req.workId || '').trim();
     if (!workId) return { candidates: [] as MediaItem[], direction: null };
 
@@ -288,7 +265,7 @@ export const relationHandlers: MessageHandlerMap = {
       sourceTitle: title,
     };
   },
-};
+} satisfies Partial<MessageHandlers>;
 
 /** Test helper re-export for inverse cleanup. */
 export { deleteWorkRelation, ensureWorkCataloged };

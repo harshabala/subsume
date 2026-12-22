@@ -1,4 +1,5 @@
-import { createMessageRouter, MessageHandlerMap } from '@/shared/messages';
+import type { MessageHandlers } from '@/shared/contract';
+import { createMessageRouter } from '@/shared/messages';
 import { logDiagnostic } from '@/shared/diagnosticLog';
 import { logger } from '@/shared/logger';
 import { setTmdbApiKey } from './tmdb';
@@ -18,7 +19,7 @@ import { bookHandlers } from './handlers/books';
 import { reflectionHandlers } from './handlers/reflections';
 import { relationHandlers } from './handlers/relations';
 
-const handlers: MessageHandlerMap = {
+const handlers: MessageHandlers = {
   ...libraryHandlers,
   ...titleHandlers,
   ...peopleHandlers,

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'preact/hooks';
-import type { WorkRelationType } from '@/shared/catalogTypes';
+import type { RelatedWork } from '@/shared/contract';
 import { creatorName } from '@/shared/creator';
 import { sendMessage } from '@/shared/messages';
 import { mediumLabel } from '@/shared/productCopy';
@@ -8,13 +8,6 @@ import { formatUserError } from '../../utils/formatUserError';
 import { ErrorNote } from '../Page';
 
 type AdaptationDirection = 'adaptation_of' | 'adapted_as';
-
-interface RelatedWork {
-  relation: { id: string; relation: WorkRelationType; fromWorkId: string; toWorkId: string };
-  label: string;
-  linkedWorkId: string;
-  linkedWork?: MediaItem;
-}
 
 const describe = (work: MediaItem) =>
   [mediumLabel(work.type), work.year, creatorName(work)].filter(Boolean).join(', ');
@@ -31,7 +24,7 @@ export function RelatedWorks({ media }: { media: MediaItem }) {
   const isBook = media.type === 'book';
 
   const load = useCallback(() => {
-    sendMessage<{ workId: string }, { related: RelatedWork[] }>(MessageType.GET_RELATED_WORKS, {
+    sendMessage(MessageType.GET_RELATED_WORKS, {
       workId: media.id,
     })
       .then((res) => setRelated(res.data?.related ?? []))
@@ -45,10 +38,7 @@ export function RelatedWorks({ media }: { media: MediaItem }) {
     setSearching(true);
     setError(null);
     try {
-      const res = await sendMessage<
-        { workId: string },
-        { candidates: MediaItem[]; direction: AdaptationDirection | null }
-      >(MessageType.SEARCH_ADAPTATION_CANDIDATES, { workId: media.id });
+      const res = await sendMessage(MessageType.SEARCH_ADAPTATION_CANDIDATES, { workId: media.id });
       setCandidates(res.data?.candidates ?? []);
       setDirection(res.data?.direction ?? null);
     } catch (err) {

@@ -8,10 +8,6 @@ const TOKEN_STORAGE_KEY = 'subsume_google_drive_token';
 const EMAIL_STORAGE_KEY = 'subsume_google_drive_account_email';
 const EXPIRY_BUFFER_MS = 60_000;
 
-export function getGoogleOAuthClientId(): string {
-  return GOOGLE_CLIENT_ID;
-}
-
 export function getOAuthRedirectUri(): string {
   return chrome.identity.getRedirectURL();
 }

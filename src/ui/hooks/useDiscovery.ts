@@ -1,17 +1,13 @@
-import { useCallback, useEffect, useState } from 'preact/hooks';
+import { useCallback,useEffect,useState } from 'preact/hooks';
 import { sendMessage } from '@/shared/messages';
 import {
-  MessageType,
-  type DiscoveryFeed,
-  type DiscoveryFeedItem,
-  type MediaItem,
-  type UserPreferences,
-  type WeeklyDigest,
-  type WeeklyDigestItem,
+MessageType,type DiscoveryFeedItem,
+type MediaItem,
+type UserPreferences,type WeeklyDigestItem
 } from '@/shared/types';
-import type { JoinedItem } from '../components/archive/types';
+import type { JoinedItem } from '@/shared/contract';
 import { ensureDemoLibraryIfEmpty } from '../lib/ensureDemoLibrary';
-import { loadRecommendationShelves, type HydratedRecommendation } from '../lib/recommendations';
+import { loadRecommendationShelves,type HydratedRecommendation } from '../lib/recommendations';
 
 const PICK_COUNT = 6;
 const WEEKLY_COUNT = 12;
@@ -58,12 +54,14 @@ export function mediaFromFeedItem(item: DiscoveryFeedItem): MediaItem {
   };
 }
 
-async function loadWeekly(type: MessageType): Promise<Weekly | null> {
-  const { data: digest } = await sendMessage<unknown, WeeklyDigest>(type, {});
+async function loadWeekly(
+  type: MessageType.GET_WEEKLY_DIGEST | MessageType.REGENERATE_WEEKLY_DIGEST,
+): Promise<Weekly | null> {
+  const { data: digest } = await sendMessage(type, {});
   const items = digest?.items.slice(0, WEEKLY_COUNT) ?? [];
   if (!digest || items.length === 0) return null;
 
-  const res = await sendMessage<unknown, MediaItem[]>(MessageType.GET_MEDIA_ITEMS, {
+  const res = await sendMessage(MessageType.GET_MEDIA_ITEMS, {
     mediaIds: items.map((item) => item.mediaId),
   });
   const media = new Map((res.data ?? []).map((m) => [m.id, m]));
@@ -81,7 +79,7 @@ async function loadWeekly(type: MessageType): Promise<Weekly | null> {
 }
 
 async function loadFeed(force: boolean): Promise<DiscoveryFeedItem[]> {
-  const res = await sendMessage<unknown, DiscoveryFeed>(MessageType.GET_DISCOVERY_FEED, { force });
+  const res = await sendMessage(MessageType.GET_DISCOVERY_FEED, { force });
   const items = res.data?.items ?? [];
   if (items.length === 0) throw new Error('The live feed came back empty.');
   return items;
@@ -104,7 +102,7 @@ export function useDiscovery() {
   const [feedFailed, setFeedFailed] = useState(false);
 
   const loadPrefs = useCallback(async () => {
-    const res = await sendMessage<unknown, UserPreferences>(MessageType.GET_PREFERENCES, {});
+    const res = await sendMessage(MessageType.GET_PREFERENCES, {});
     if (res.data) setPrefs(res.data);
   }, []);
 

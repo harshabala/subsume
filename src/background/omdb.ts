@@ -42,8 +42,6 @@ export async function ensureOmdbApiKey(): Promise<string | null> {
   return null;
 }
 
-export const getOmdbApiKey = ensureOmdbApiKey;
-
 interface OmdbRating {
   Source: string;
   Value: string;

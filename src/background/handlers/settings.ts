@@ -1,4 +1,4 @@
-import { MessageHandlerMap } from '@/shared/messages';
+import type { MessageHandlers } from '@/shared/contract';
 import { MessageType, UserPreferences } from '@/shared/types';
 import { getPreferences, savePreferences } from '../storage';
 import { setTmdbApiKey } from '../tmdb';
@@ -101,7 +101,7 @@ function isValidUserPreferences(value: unknown): value is UserPreferences {
   return true;
 }
 
-export const settingHandlers: MessageHandlerMap = {
+export const settingHandlers = {
   [MessageType.GET_PREFERENCES]: async () => {
     // Content-script path: no heal side effects (heal on SW startup + GET_FULL_PREFERENCES)
     const prefs = await getPreferences();
@@ -109,7 +109,7 @@ export const settingHandlers: MessageHandlerMap = {
   },
 
   [MessageType.GET_FULL_PREFERENCES]: async (payload) => {
-    const { revealKeys } = (payload as { revealKeys?: boolean } | undefined) ?? {};
+    const { revealKeys } = payload ?? {};
     // Heal upgrade installs: library non-empty ⇒ firstInscriptionComplete
     try {
       await healFirstInscriptionIfLibraryNonEmpty();
@@ -121,9 +121,8 @@ export const settingHandlers: MessageHandlerMap = {
   },
 
   [MessageType.SET_PREFERENCES]: async (payload) => {
-    const incoming = payload as Partial<UserPreferences>;
     const existing = await getPreferences();
-    const merged = mergePreferences(existing, incoming);
+    const merged = mergePreferences(existing, payload);
     if (!isValidUserPreferences(merged)) {
       throw new Error('Invalid preferences payload');
     }
@@ -139,8 +138,7 @@ export const settingHandlers: MessageHandlerMap = {
     return { updated: true };
   },
 
-  [MessageType.GET_POSTER_PREFS]: async (payload) => {
-    const req = payload as { hostname: string };
+  [MessageType.GET_POSTER_PREFS]: async (req) => {
     const prefs = await getPreferences();
     const contentPrefs = buildContentPrefs(prefs, req.hostname);
     return {
@@ -149,8 +147,7 @@ export const settingHandlers: MessageHandlerMap = {
     };
   },
 
-  [MessageType.GET_CONTENT_PREFS]: async (payload) => {
-    const req = payload as { hostname: string };
+  [MessageType.GET_CONTENT_PREFS]: async (req) => {
     const prefs = await getPreferences();
     return buildContentPrefs(prefs, req.hostname);
   },
@@ -158,4 +155,4 @@ export const settingHandlers: MessageHandlerMap = {
   [MessageType.GET_FREE_DATA_SOURCE_STATUS]: async () => {
     return getFreeDataSourceStatuses();
   },
-};
+} satisfies Partial<MessageHandlers>;

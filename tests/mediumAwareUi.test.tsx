@@ -193,11 +193,9 @@ describe('medium-aware UI behavior', () => {
       vi.mocked(messaging.sendMessage).mockResolvedValue({ success: true, data: mockItems });
 
       render(<Stats />, container);
-      // Wait for state resolution
-      await new Promise(r => setTimeout(r, 10));
+      await vi.waitFor(() => expect(container.textContent).toContain('hrs on screen'));
 
       const statsText = container.textContent || '';
-      expect(statsText).toContain('hrs on screen');
       expect(statsText).toContain('(unknown for 1 title)');
       expect(statsText).not.toMatch(/0 hrs on screen/);
     });
@@ -212,11 +210,9 @@ describe('medium-aware UI behavior', () => {
       vi.mocked(messaging.sendMessage).mockResolvedValue({ success: true, data: mockItems });
 
       render(<Stats />, container);
-      // Wait for state resolution
-      await new Promise(r => setTimeout(r, 50));
+      await vi.waitFor(() => expect(container.textContent).toContain('pages among them'));
 
       const statsText = container.textContent || '';
-      expect(statsText).toContain('pages among them');
       expect(statsText).toContain('(unknown for 1 title)');
       expect(statsText).not.toMatch(/0 pages among them/);
     });

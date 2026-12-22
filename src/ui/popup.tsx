@@ -1,22 +1,22 @@
 import { render } from 'preact';
-import { useCallback, useEffect, useState } from 'preact/hooks';
+import { useCallback,useEffect,useState } from 'preact/hooks';
 import { sendMessage } from '../shared/messages';
 import {
-  POPUP_EMPTY_PITCH,
-  POPUP_LOAD_SAMPLE_CTA,
-  POPUP_OPEN_JOURNAL_CTA,
-  POPUP_PRIMARY_CTA,
-  POPUP_RECENT_ENTRIES_LABEL,
-  POPUP_SEARCH_HEADER,
-  POPUP_TAGLINE,
+POPUP_EMPTY_PITCH,
+POPUP_LOAD_SAMPLE_CTA,
+POPUP_OPEN_JOURNAL_CTA,
+POPUP_PRIMARY_CTA,
+POPUP_RECENT_ENTRIES_LABEL,
+POPUP_SEARCH_HEADER,
+POPUP_TAGLINE,
 } from '../shared/productCopy';
-import { applyCinemaAtmosphere, applyThemePreference, watchSystemTheme } from '../shared/theme';
-import { MessageType, type MediaItem, type UserPreferences } from '../shared/types';
+import { applyCinemaAtmosphere,applyThemePreference,watchSystemTheme } from '../shared/theme';
+import { MessageType,type MediaItem } from '../shared/types';
 import { Icon } from './components/icons';
-import { ErrorNote, Loading } from './components/Page';
+import { ErrorNote,Loading } from './components/Page';
 import { PosterImage } from './components/PosterImage';
 import { statusChipLabel } from './components/archive/constants';
-import type { JoinedItem } from './components/archive/types';
+import type { JoinedItem } from '@/shared/contract';
 import { ReflectionForm } from './components/popup/ReflectionForm';
 import { TitleSearch } from './components/popup/TitleSearch';
 import { titleFromTab } from './lib/titleFromTab';
@@ -47,7 +47,7 @@ function Popup() {
 
   const loadArchive = useCallback(async () => {
     try {
-      const res = await sendMessage<unknown, JoinedItem[]>(MessageType.GET_LIBRARY, {
+      const res = await sendMessage(MessageType.GET_LIBRARY, {
         sortBy: 'addedAt',
       });
       setItems(res.data ?? []);
@@ -58,7 +58,7 @@ function Popup() {
 
   useEffect(() => {
     void loadArchive();
-    sendMessage<{ revealKeys: boolean }, UserPreferences>(MessageType.GET_FULL_PREFERENCES, {
+    sendMessage(MessageType.GET_FULL_PREFERENCES, {
       revealKeys: false,
     })
       .then(({ data }) => {

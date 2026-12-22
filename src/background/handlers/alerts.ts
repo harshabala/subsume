@@ -1,21 +1,17 @@
-import { MessageHandlerMap } from '@/shared/messages';
+import type { MessageHandlers } from '@/shared/contract';
 import {
-  MessageType,
-  WatchAlert,
-  CreateWatchAlertRequest,
-  DeleteWatchAlertRequest,
-  UpdateWatchAlertRequest,
+MessageType,
+WatchAlert
 } from '@/shared/types';
 import {
-  putWatchAlert,
-  getAllWatchAlerts,
-  deleteWatchAlert,
-  isValidWatchAlert,
+putWatchAlert,
+getAllWatchAlerts,
+deleteWatchAlert,
+isValidWatchAlert,
 } from '../storage';
 
-export const alertHandlers: MessageHandlerMap = {
-  [MessageType.CREATE_WATCH_ALERT]: async (payload) => {
-    const req = payload as CreateWatchAlertRequest;
+export const alertHandlers = {
+  [MessageType.CREATE_WATCH_ALERT]: async (req) => {
     const name = typeof req?.name === 'string' ? req.name.trim() : '';
     if (!name) {
       throw new Error('Alert name is required');
@@ -49,18 +45,17 @@ export const alertHandlers: MessageHandlerMap = {
     return getAllWatchAlerts();
   },
 
-  [MessageType.DELETE_WATCH_ALERT]: async (payload) => {
-    const req = payload as DeleteWatchAlertRequest;
+  [MessageType.DELETE_WATCH_ALERT]: async (req) => {
     await deleteWatchAlert(req.id);
     return { deleted: true };
   },
 
   [MessageType.UPDATE_WATCH_ALERT]: async (payload) => {
-    const req = payload as UpdateWatchAlertRequest;
+    const req = payload;
     if (!isValidWatchAlert(req.alert)) {
       throw new Error('Invalid watch alert payload');
     }
     await putWatchAlert(req.alert);
     return req.alert;
   },
-};
+} satisfies Partial<MessageHandlers>;

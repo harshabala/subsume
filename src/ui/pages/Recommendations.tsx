@@ -1,19 +1,19 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect,useMemo,useState } from 'preact/hooks';
 import { sendMessage } from '@/shared/messages';
 import { TRY_AGAIN_LABEL } from '@/shared/productCopy';
-import { MessageType, type MediaItem, type UserPreferences } from '@/shared/types';
+import { MessageType,type MediaItem } from '@/shared/types';
 import { Curator } from '../components/Curator';
 import { DetailModal } from '../components/DetailModal';
 import { EmptyState } from '../components/EmptyState';
-import { ErrorNote, Loading, PageHeader } from '../components/Page';
+import { ErrorNote,Loading,PageHeader } from '../components/Page';
 import { RecommendationMediaCard } from '../components/RecommendationMediaCard';
 import { useAddToArchive } from '../hooks/useAddToArchive';
 import {
-  filterShelves,
-  loadRecommendationShelves,
-  withoutTitle,
-  type HydratedRecommendation,
-  type RecommendationShelf,
+filterShelves,
+loadRecommendationShelves,
+withoutTitle,
+type HydratedRecommendation,
+type RecommendationShelf,
 } from '../lib/recommendations';
 import '../styles/recommendations.css';
 
@@ -59,7 +59,7 @@ export function Recommendations({ onOpenCuratorSettings, onNavigate }: Recommend
 
   useEffect(() => {
     void load();
-    sendMessage<unknown, UserPreferences>(MessageType.GET_PREFERENCES, {})
+    sendMessage(MessageType.GET_PREFERENCES, {})
       .then((res) => setCrossMedium(res.data?.crossMediumRecommendationsEnabled === true))
       .catch(() => {});
   }, []);

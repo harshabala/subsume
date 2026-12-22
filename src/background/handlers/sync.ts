@@ -1,4 +1,4 @@
-import { MessageHandlerMap } from '@/shared/messages';
+import type { MessageHandlers } from '@/shared/contract';
 import { MessageType } from '@/shared/types';
 import { validateImportData } from '@/shared/validation';
 import { exportLibraryData, importLibraryData } from '../storage';
@@ -12,7 +12,7 @@ import {
 } from '../drive-sync';
 import { clearNotificationBadge } from '../notifications';
 
-export const syncHandlers: MessageHandlerMap = {
+export const syncHandlers = {
   [MessageType.EXPORT_LIBRARY]: async () => {
     return exportLibraryData();
   },
@@ -57,4 +57,4 @@ export const syncHandlers: MessageHandlerMap = {
     clearNotificationBadge();
     return { cleared: true };
   },
-};
+} satisfies Partial<MessageHandlers>;

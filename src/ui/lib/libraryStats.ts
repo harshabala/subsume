@@ -3,7 +3,7 @@ import {
   hasBookReadingActivity,
   type BookReadingStats,
 } from '@/shared/bookStats';
-import type { JoinedItem } from '../components/archive/types';
+import type { JoinedItem } from '@/shared/contract';
 
 const TOP_GENRES = 5;
 

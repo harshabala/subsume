@@ -5,16 +5,16 @@
  * detections, and injects rating badges on poster images.
  */
 
-import { scanPage, startObserving, stopObserving, scanImages, setImageScanConfig, DetectedTitle } from './scanner';
+import { scanPage,startObserving,stopObserving,scanImages,setImageScanConfig,DetectedTitle } from './scanner';
 import { detectCatalogRegions } from './catalogDetector';
-import { detectBookCandidates, HIGH_CONFIDENCE } from './bookDetection';
+import { detectBookCandidates,HIGH_CONFIDENCE } from './bookDetection';
 import { detectScreenPageCandidates } from './screenDetection';
 import { HoverCardManager } from './hoverCard';
 import { MuseumPlaqueManager as PosterBadgeManager } from './overlay';
-import { BookPlaqueManager, findBookPlaqueAnchor } from './bookOverlay';
+import { BookPlaqueManager,findBookPlaqueAnchor } from './bookOverlay';
 import { AuteurScreenplayDock } from './dock';
 import { sendMessage } from '@/shared/messages';
-import { MessageType, PosterMatch, ContentPrefs, type MediaItem } from '@/shared/types';
+import { MessageType,PosterMatch } from '@/shared/types';
 import type { DetectionCandidate } from '@/shared/catalogTypes';
 import { logger } from '@/shared/logger';
 import './content.css';
@@ -41,15 +41,6 @@ function teardownContentScript(): void {
   dockManagerRef = null;
 }
 
-type ResolvePageCandidateResult =
-  | {
-      resolved: true;
-      media: MediaItem;
-      inLibrary?: boolean;
-      libraryStatus?: string;
-    }
-  | { resolved: false; reason?: string };
-
 /**
  * Resolve high-confidence book candidates and attach sanctuary plaques.
  * Mid-band confidence (0.65–0.84) is intentionally skipped (no auto-plaque).
@@ -65,11 +56,11 @@ async function resolveAndAttachBookPlaques(
 
   for (const candidate of high) {
     try {
-      const res = await sendMessage<DetectionCandidate, ResolvePageCandidateResult>(
+      const res = await sendMessage(
         MessageType.RESOLVE_PAGE_CANDIDATE,
         candidate
       );
-      if (!res.success || !res.data || !res.data.resolved || !res.data.media) {
+      if (!res.data?.resolved) {
         continue;
       }
       const { media, inLibrary, libraryStatus } = res.data;
@@ -96,7 +87,7 @@ async function init(): Promise<void> {
 
   const hostname = window.location.hostname;
 
-  const prefsRes = await sendMessage<{ hostname: string }, ContentPrefs>(
+  const prefsRes = await sendMessage(
     MessageType.GET_CONTENT_PREFS,
     { hostname }
   );

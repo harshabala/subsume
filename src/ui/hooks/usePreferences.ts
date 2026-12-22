@@ -23,7 +23,7 @@ export function usePreferences() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    sendMessage<{ revealKeys: boolean }, UserPreferences>(MessageType.GET_FULL_PREFERENCES, {
+    sendMessage(MessageType.GET_FULL_PREFERENCES, {
       revealKeys: true,
     })
       .then((res) => {

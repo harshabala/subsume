@@ -6,10 +6,6 @@ export type ScreenMediaType = 'movie' | 'tv';
 /** Screen + books. Prefer WorkMedium from catalogTypes for new code. */
 export type MediaType = ScreenMediaType | 'book';
 
-export function isScreenMediaType(type: MediaType): type is ScreenMediaType {
-  return type === 'movie' || type === 'tv';
-}
-
 export type MediaProvider =
   | 'imdb'
   | 'tmdb'
@@ -153,13 +149,6 @@ export type ThemePreference = 'dark' | 'light' | 'system';
 export type CinemaAtmosphere = 'default' | 'sunset' | 'emerald' | 'french';
 
 export type { EmotionalSpectrum } from './emotions';
-
-export interface LLMConfig {
-  provider: LLMProvider;
-  model: string;
-  apiKey: string;
-  baseUrl?: string;  // for local providers
-}
 
 export interface UserPreferences {
   favoriteGenres: string[];

@@ -1,44 +1,34 @@
-import { MessageHandlerMap } from '@/shared/messages';
+import type { MessageHandlers,PersonSearchResult } from '@/shared/contract';
 import {
-  MessageType,
-  CrewRole,
-  PersonItem,
-  MediaItem,
+MessageType,PersonItem,
+MediaItem
 } from '@/shared/types';
 import {
-  searchPerson,
-  fetchPersonDetails,
-  fetchPersonFilmography,
+searchPerson,
+fetchPersonDetails,
+fetchPersonFilmography,
 } from '../tmdb';
 import {
-  getPreferences,
-  getPersonById,
-  savePerson,
-  deletePerson,
-  updatePersonSync,
-  getMediaItem,
-  getAllPeople,
-  putCreator,
-  putMediaItem,
+getPreferences,
+getPersonById,
+savePerson,
+deletePerson,
+updatePersonSync,
+getMediaItem,
+getAllPeople,
+putCreator,
+putMediaItem,
 } from '../storage';
 import {
-  creatorToPersonItem,
-  isOpenLibraryAuthorId,
-  catalogWorkToMediaItem,
-  personItemToCreator,
+creatorToPersonItem,
+isOpenLibraryAuthorId,
+catalogWorkToMediaItem,
+personItemToCreator,
 } from '@/shared/compatibility';
-import { searchOpenLibraryAuthors, getOpenLibraryAuthorWorks } from '../openLibrary';
+import { searchOpenLibraryAuthors,getOpenLibraryAuthorWorks } from '../openLibrary';
 import type { Creator } from '@/shared/catalogTypes';
 import { logger } from '@/shared/logger';
 import { broadcastMessage } from './utils';
-
-type PersonSearchResult = {
-  id: string;
-  name: string;
-  knownForDepartment: string;
-  profilePath: string | null;
-  knownFor: Array<{ title: string; mediaType?: 'movie' | 'tv' | 'book' }>;
-};
 
 function creatorToSearchResult(creator: Creator): PersonSearchResult {
   const bioHint = creator.biography?.match(/Known for (.+?)(?:\s·|$)/);
@@ -64,11 +54,10 @@ async function searchOpenLibraryAuthorsAsPeople(query: string): Promise<PersonSe
   }
 }
 
-export const peopleHandlers: MessageHandlerMap = {
-  [MessageType.SEARCH_PERSON]: async (payload) => {
-    const req = payload as { query: string };
+export const peopleHandlers = {
+  [MessageType.SEARCH_PERSON]: async (req) => {
     const query = (req.query || '').trim();
-    if (!query) return { results: [] as PersonSearchResult[] };
+    if (!query) return { results: [] };
 
     const prefs = await getPreferences();
     const results: PersonSearchResult[] = [];
@@ -105,15 +94,7 @@ export const peopleHandlers: MessageHandlerMap = {
     return { results };
   },
 
-  [MessageType.FOLLOW_PERSON]: async (payload) => {
-    const req = payload as {
-      personId: string;
-      name: string;
-      knownForDepartment: string;
-      profilePath: string | null;
-      knownFor: Array<{ title: string; mediaType?: 'movie' | 'tv' | 'book' }>;
-      role: CrewRole;
-    };
+  [MessageType.FOLLOW_PERSON]: async (req) => {
 
     // ── Open Library authors ──────────────────────────────────────────
     if (isOpenLibraryAuthorId(req.personId)) {
@@ -230,8 +211,7 @@ export const peopleHandlers: MessageHandlerMap = {
     return { success: true };
   },
 
-  [MessageType.UNFOLLOW_PERSON]: async (payload) => {
-    const req = payload as { personId: string };
+  [MessageType.UNFOLLOW_PERSON]: async (req) => {
     // Guard: only delete and broadcast if the person is actually followed.
     // Without this check a spurious FILMMAKERS_UPDATED event fires for unknown IDs.
     const existing = await getPersonById(req.personId);
@@ -247,8 +227,7 @@ export const peopleHandlers: MessageHandlerMap = {
     return { success: true };
   },
 
-  [MessageType.GET_FILMOGRAPHY]: async (payload) => {
-    const req = payload as { personId: string };
+  [MessageType.GET_FILMOGRAPHY]: async (req) => {
     const person = await getPersonById(req.personId);
     if (!person) {
       return { items: [], person: null };
@@ -279,8 +258,7 @@ export const peopleHandlers: MessageHandlerMap = {
     return { items: validItems, person };
   },
 
-  [MessageType.SYNC_FILMOGRAPHY]: async (payload) => {
-    const req = payload as { personId: string };
+  [MessageType.SYNC_FILMOGRAPHY]: async (req) => {
 
     if (isOpenLibraryAuthorId(req.personId)) {
       const person = await getPersonById(req.personId);
@@ -328,4 +306,4 @@ export const peopleHandlers: MessageHandlerMap = {
     const people = await getAllPeople();
     return { people };
   },
-};
+} satisfies Partial<MessageHandlers>;

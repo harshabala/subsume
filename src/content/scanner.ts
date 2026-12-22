@@ -11,15 +11,8 @@
  * re-processed on subsequent scans or by the MutationObserver.
  */
 
-import { PosterMatch, MessageType, ExtensionResponse } from '@/shared/types';
+import { PosterMatch,MessageType } from '@/shared/types';
 
-interface ResolvePosterPayload {
-  strategy: 'tmdb-cdn' | 'alt-text' | 'ancestor-text';
-  tmdbId?: string;
-  mediaType?: 'movie' | 'tv';
-  query?: string;
-}
-type ResolvePosterResponse = ExtensionResponse<{ match: PosterMatch | null }>;
 import { sendMessage } from '@/shared/messages';
 import { isPosterAspectRatioImage } from './catalogDetector';
 
@@ -442,7 +435,7 @@ export async function scanImages(
         }
 
         try {
-          let res: ResolvePosterResponse | null = null;
+          let match: PosterMatch | null = null;
 
           if (strategy === 'tmdb-cdn') {
             const parsed = extractTmdbIdFromSrc(img.src, img);
@@ -451,17 +444,17 @@ export async function scanImages(
               return;
             }
             recordPosterResolve();
-            res = await sendMessage<ResolvePosterPayload, { match: PosterMatch | null }>(MessageType.RESOLVE_POSTER, {
+            ({ data: { match } } = await sendMessage(MessageType.RESOLVE_POSTER, {
               strategy: 'tmdb-cdn',
               tmdbId: parsed.tmdbId,
               mediaType: parsed.mediaType,
-            });
+            }));
           } else if (strategy === 'alt-text') {
             recordPosterResolve();
-            res = await sendMessage<ResolvePosterPayload, { match: PosterMatch | null }>(MessageType.RESOLVE_POSTER, {
+            ({ data: { match } } = await sendMessage(MessageType.RESOLVE_POSTER, {
               strategy: 'alt-text',
               query: altText,
-            });
+            }));
           } else if (strategy === 'ancestor-text') {
             let parent = img.parentElement;
             let depth = 0;
@@ -488,17 +481,17 @@ export async function scanImages(
             }
 
             recordPosterResolve();
-            res = await sendMessage<ResolvePosterPayload, { match: PosterMatch | null }>(MessageType.RESOLVE_POSTER, {
+            ({ data: { match } } = await sendMessage(MessageType.RESOLVE_POSTER, {
               strategy: 'ancestor-text',
               query: clampedText,
-            });
+            }));
           }
 
 
-          if (res && res.success && res.data && res.data.match) {
+          if (match) {
             img.setAttribute('data-subsume-poster-scanned', 'matched');
-            img.setAttribute('data-subsume-poster-id', res.data.match.tmdbId);
-            onMatch(img, res.data.match);
+            img.setAttribute('data-subsume-poster-id', match.tmdbId);
+            onMatch(img, match);
           } else {
             img.setAttribute('data-subsume-poster-scanned', 'skip');
           }

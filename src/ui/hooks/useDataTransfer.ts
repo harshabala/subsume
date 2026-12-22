@@ -59,7 +59,7 @@ export function useDataTransfer() {
 
   const addHighlights = () =>
     attempt('The films could not be added', async () => {
-      const { data } = await sendMessage<Record<string, never>, { libraryAdded?: number }>(
+      const { data } = await sendMessage(
         MessageType.RESTORE_DEMO_LIBRARY,
         {},
       );
@@ -70,7 +70,7 @@ export function useDataTransfer() {
     setImportingGoodreads(true);
     setGoodreadsSummary(null);
     try {
-      const { data } = await sendMessage<{ csvText: string }, ImportGoodreadsCsvResponse>(
+      const { data } = await sendMessage(
         MessageType.IMPORT_GOODREADS_CSV,
         { csvText: await file.text() },
         GOODREADS_TIMEOUT_MS,

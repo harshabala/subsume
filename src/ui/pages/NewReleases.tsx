@@ -46,7 +46,7 @@ export function NewReleases({ onOpenSettings }: NewReleasesProps) {
   useEffect(() => {
     let current = true;
     setReleases({ status: 'loading' });
-    sendMessage<unknown, MediaItem[]>(MessageType.GET_LATEST_RELEASES, { type })
+    sendMessage(MessageType.GET_LATEST_RELEASES, { type })
       .then((res): Releases => ({ status: 'ready', items: res.data ?? [] }))
       .catch((err): Releases => {
         if (isTmdbKeyMissingError(err)) return { status: 'needs-key' };

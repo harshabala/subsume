@@ -14,7 +14,7 @@ import { MessageType } from '@/shared/types';
 import { EmotionalWeatherChart } from '../components/EmotionalWeatherChart';
 import { EmptyState } from '../components/EmptyState';
 import { Loading, PageHeader } from '../components/Page';
-import type { JoinedItem } from '../components/archive/types';
+import type { JoinedItem } from '@/shared/contract';
 import { computeLibraryStats } from '../lib/libraryStats';
 import '../styles/stats.css';
 
@@ -31,7 +31,7 @@ export function Stats({ onNavigate }: StatsProps) {
   const stats = useMemo(() => items && computeLibraryStats(items), [items]);
 
   useEffect(() => {
-    sendMessage<unknown, JoinedItem[]>(MessageType.GET_LIBRARY, {})
+    sendMessage(MessageType.GET_LIBRARY, {})
       .then((res) => setItems(res.data ?? []))
       .catch((err) => {
         console.error('[Subsume] Failed to load library stats', err);

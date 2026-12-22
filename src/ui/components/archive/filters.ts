@@ -1,5 +1,6 @@
 import { resolveSanctuaryIntent } from './constants';
-import type { IntentFilter, JoinedItem, SortOrder, StatusFilter } from './types';
+import type { JoinedItem } from '@/shared/contract';
+import type { IntentFilter, SortOrder, StatusFilter } from './types';
 
 /** What narrows the archive once its titles are loaded. Medium is asked of the store instead. */
 export interface ArchiveQuery {

@@ -44,7 +44,7 @@ export function ReflectionTimeline({
     if (!workId) return;
     setError(null);
     try {
-      const res = await sendMessage<{ workId: string }, Reflection[]>(
+      const res = await sendMessage(
         MessageType.GET_REFLECTIONS,
         { workId },
       );

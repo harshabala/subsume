@@ -35,7 +35,7 @@ export function TitleSearch({ initialQuery, onSelect }: TitleSearchProps) {
     const timer = window.setTimeout(async () => {
       setSearching(true);
       try {
-        const res = await sendMessage<unknown, MediaItem[]>(MessageType.DISCOVERY_SEARCH, {
+        const res = await sendMessage(MessageType.DISCOVERY_SEARCH, {
           query,
         });
         if (current) setResults((res.data ?? []).slice(0, MAX_RESULTS));

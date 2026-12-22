@@ -1,14 +1,9 @@
-import { DEFAULT_EMOTIONS, EMOTION_KEYS, type EmotionalSpectrum } from '@/shared/emotions';
+import { DEFAULT_EMOTIONS,EMOTION_KEYS,type EmotionalSpectrum } from '@/shared/emotions';
 import { sendMessage } from '@/shared/messages';
 import {
-  MessageType,
-  type AddToListRequest,
-  type LibraryStatus,
-  type MediaItem,
-  type SanctuaryIntent,
-  type SetUserNotesRequest,
-  type SetUserRatingRequest,
-  type UpdateStatusRequest,
+MessageType,type LibraryStatus,
+type MediaItem,
+type SanctuaryIntent
 } from '@/shared/types';
 
 const STATUS_FOR_INTENT: Record<SanctuaryIntent, LibraryStatus> = {
@@ -38,16 +33,16 @@ export async function saveReflection(media: MediaItem, reflection: NewReflection
   const lingeringThought = reflection.lingeringThought?.trim();
   const movedAMood = EMOTION_KEYS.some((key) => emotions[key] !== DEFAULT_EMOTIONS[key]);
 
-  await sendMessage<AddToListRequest, unknown>(MessageType.ADD_TO_LIST, {
+  await sendMessage(MessageType.ADD_TO_LIST, {
     mediaItem: media,
     type: media.type,
   });
-  await sendMessage<UpdateStatusRequest, unknown>(MessageType.UPDATE_STATUS, {
+  await sendMessage(MessageType.UPDATE_STATUS, {
     mediaId,
     status: STATUS_FOR_INTENT[reflection.intent],
   });
   if (recall || atmosphere || lingeringThought || movedAMood) {
-    await sendMessage<SetUserNotesRequest, unknown>(MessageType.SET_USER_NOTES, {
+    await sendMessage(MessageType.SET_USER_NOTES, {
       mediaId,
       notes: reflection.notes?.trim() ?? '',
       emotionalRecall: recall || undefined,
@@ -57,7 +52,7 @@ export async function saveReflection(media: MediaItem, reflection: NewReflection
     });
   }
   if (rating) {
-    await sendMessage<SetUserRatingRequest, unknown>(MessageType.SET_USER_RATING, {
+    await sendMessage(MessageType.SET_USER_RATING, {
       mediaId,
       rating,
     });

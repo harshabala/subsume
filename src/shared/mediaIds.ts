@@ -13,13 +13,3 @@ export function isValidMediaId(id: string): boolean {
 export function isSafeNavMediaId(id: string): boolean {
   return isValidMediaId(id);
 }
-
-export function isBookWorkId(id: string): boolean {
-  return (
-    id.startsWith('openlibrary_work_') ||
-    id.startsWith('book_fingerprint_') ||
-    id.startsWith('isbn13_') ||
-    id.startsWith('isbn10_') ||
-    id.startsWith('googlebooks_volume_')
-  );
-}

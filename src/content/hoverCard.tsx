@@ -1,22 +1,21 @@
 import { render } from 'preact';
 import { sendMessage } from '@/shared/messages';
 import {
-  MessageType,
-  MediaItem,
-  MediaType,
-  LibraryItem,
-  CheckLibraryStatusResponse,
+MessageType,
+MediaItem,
+MediaType,
+LibraryItem
 } from '@/shared/types';
 import { formatPlatformName } from '@/shared/platforms';
 import { setupShadowStyles } from '@/shared/shadowTokens';
 import { legacyStatusLabel } from '@/shared/statusLabels';
 import {
-  mediumLabel,
-  ADD_TO_ARCHIVE_LABEL,
-  REMOVE_FROM_ARCHIVE_LABEL,
-  ARCHIVE_UPDATE_ERROR,
+mediumLabel,
+ADD_TO_ARCHIVE_LABEL,
+REMOVE_FROM_ARCHIVE_LABEL,
+ARCHIVE_UPDATE_ERROR,
 } from '@/shared/productCopy';
-import { attachClosedShadow, isTrustedGesture } from '@/content/closedShadow';
+import { attachClosedShadow,isTrustedGesture } from '@/content/closedShadow';
 import HOVER_CARD_STYLES from './styles/hover-card.css?inline';
 
 // ─── Positioning ─────────────────────────────────────────────────────
@@ -259,7 +258,7 @@ function HoverCard({
 // ─── Hover Card Manager ──────────────────────────────────────────────
 
 type PrefetchEntry = {
-  promise: Promise<{ success: boolean; data?: MediaItem }>;
+  promise: Promise<{ success: boolean; data: MediaItem | null }>;
 };
 
 export class HoverCardManager {
@@ -333,7 +332,7 @@ export class HoverCardManager {
     if (cached) return cached;
 
     try {
-      const response = await sendMessage<{ mediaId: string }, CheckLibraryStatusResponse>(
+      const response = await sendMessage(
         MessageType.CHECK_LIBRARY_STATUS,
         { mediaId }
       );
@@ -414,13 +413,7 @@ export class HoverCardManager {
     const existing = this.prefetchCache.get(key);
     if (existing) return existing;
 
-    const promise = sendMessage<
-      { title: string; yearGuess?: number },
-      MediaItem
-    >(MessageType.GET_TITLE_DETAILS, { title, yearGuess }).then((response) => ({
-      success: response.success,
-      data: response.data,
-    }));
+    const promise = sendMessage(MessageType.GET_TITLE_DETAILS, { title, yearGuess });
 
     const entry = { promise };
     this.prefetchCache.set(key, entry);

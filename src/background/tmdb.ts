@@ -107,8 +107,6 @@ export async function ensureTmdbApiKey(): Promise<string> {
   throw new MissingTmdbKeyError();
 }
 
-export const getTmdbApiKey = ensureTmdbApiKey;
-
 
 interface TmdbSearchDetails {
   id: number;

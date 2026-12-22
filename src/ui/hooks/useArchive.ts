@@ -3,12 +3,13 @@ import type { EmotionalSpectrum } from '@/shared/emotions';
 import { logger } from '@/shared/logger';
 import { sendMessage } from '@/shared/messages';
 import { MessageType, type LibraryItem, type LibraryStatus } from '@/shared/types';
-import type { JoinedItem, MediumFilter } from '../components/archive/types';
+import type { JoinedItem } from '@/shared/contract';
+import type { MediumFilter } from '../components/archive/types';
 
 const PAGE_SIZE = 40;
 
 async function fetchPage(medium: MediumFilter, offset: number): Promise<JoinedItem[]> {
-  const res = await sendMessage<unknown, JoinedItem[]>(MessageType.GET_LIBRARY_PAGE, {
+  const res = await sendMessage(MessageType.GET_LIBRARY_PAGE, {
     limit: PAGE_SIZE,
     offset,
     type: medium === 'all' ? undefined : medium,

@@ -32,7 +32,7 @@ export function ExperienceHistory({ workId, medium, refreshKey = 0 }: Experience
 
   useEffect(() => {
     let current = true;
-    sendMessage<{ workId: string }, Experience[]>(MessageType.GET_EXPERIENCES, { workId })
+    sendMessage(MessageType.GET_EXPERIENCES, { workId })
       .then((res) => {
         if (current && Array.isArray(res.data)) setExperiences(res.data);
       })

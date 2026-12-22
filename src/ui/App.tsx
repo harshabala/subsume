@@ -18,6 +18,7 @@ import { GuidedTour } from './components/GuidedTour';
 import { sendMessage } from '../shared/messages';
 import { MessageType, UserPreferences } from '../shared/types';
 import { prefetchPage, prefetchPageOnMount, type Page } from './hooks/usePrefetch';
+import { useBroadcast } from './hooks/useBroadcast';
 import { pageFromSearch } from './nav';
 import { applyThemePreference, applyCinemaAtmosphere, watchSystemTheme } from '../shared/theme';
 import { seedPracticeLibraryIfEmpty } from './lib/ensureDemoLibrary';
@@ -80,8 +81,8 @@ export function App() {
 
   useEffect(() => {
     // Full prefs so heal runs (startup + options shell); keys are masked unless Settings reveals
-    sendMessage<Record<string, unknown>, UserPreferences>(MessageType.GET_FULL_PREFERENCES, {}).then((res) => {
-      if (res.success && res.data) {
+    sendMessage(MessageType.GET_FULL_PREFERENCES, {}).then((res) => {
+      if (res.data) {
         setPrefs(res.data);
         const theme = res.data.theme ?? 'dark';
         applyThemePreference(theme);
@@ -96,32 +97,13 @@ export function App() {
     }).catch(() => {});
   }, []);
 
-  // After first archive add, refresh prefs so the first-inscription gate can dismiss
-  useEffect(() => {
-    if (!prefs || prefs.firstInscriptionComplete) return;
-
-    const refreshPrefs = () => {
-      sendMessage<Record<string, unknown>, UserPreferences>(MessageType.GET_FULL_PREFERENCES, {})
-        .then((res) => {
-          if (res.success && res.data) setPrefs(res.data);
-        })
-        .catch(() => {});
-    };
-
-    const handleMessage = (message: unknown) => {
-      if (
-        message &&
-        typeof message === 'object' &&
-        'type' in message &&
-        (message as { type: string }).type === 'LIBRARY_UPDATED' &&
-        (message as { action?: string }).action === 'add'
-      ) {
-        refreshPrefs();
-      }
-    };
-    chrome.runtime.onMessage.addListener(handleMessage);
-    return () => chrome.runtime.onMessage.removeListener(handleMessage);
-  }, [prefs]);
+  // The first title kept completes the first-run gate, which only the background can tell.
+  useBroadcast('LIBRARY_UPDATED', ({ action }) => {
+    if (action !== 'add' || !prefs || prefs.firstInscriptionComplete) return;
+    sendMessage(MessageType.GET_FULL_PREFERENCES, {})
+      .then(({ data }) => setPrefs(data))
+      .catch(() => {});
+  });
 
   useEffect(() => {
     if (!initialPrefetchDone.current) {
@@ -204,11 +186,11 @@ export function App() {
       const library = await seedPracticeLibraryIfEmpty();
       const firstId = library[0]?.media?.id ?? library[0]?.library?.mediaId;
       // Refresh prefs so heal can mark firstInscriptionComplete when library non-empty
-      const prefsRes = await sendMessage<Record<string, unknown>, UserPreferences>(
+      const prefsRes = await sendMessage(
         MessageType.GET_FULL_PREFERENCES,
         {},
       );
-      if (prefsRes.success && prefsRes.data) {
+      if (prefsRes.data) {
         setPrefs(prefsRes.data);
       }
       if (firstId) {

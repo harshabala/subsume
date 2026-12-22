@@ -1,9 +1,4 @@
-import type { LibraryItem, LibraryStatus, MediaItem, SanctuaryIntent } from '@/shared/types';
-
-export interface JoinedItem {
-  library: LibraryItem;
-  media: MediaItem;
-}
+import type { LibraryStatus, SanctuaryIntent } from '@/shared/types';
 
 export type MediumFilter = 'all' | 'movie' | 'tv' | 'book';
 export type StatusFilter = 'all' | LibraryStatus;

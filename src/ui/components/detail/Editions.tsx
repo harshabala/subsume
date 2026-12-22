@@ -30,10 +30,7 @@ export function Editions({ workId, preferredId, onPrefer }: EditionsProps) {
 
   useEffect(() => {
     let current = true;
-    sendMessage<
-      { workId: string },
-      { editions: BookEdition[]; preferredEditionId?: string | null }
-    >(MessageType.GET_BOOK_EDITIONS, { workId })
+    sendMessage(MessageType.GET_BOOK_EDITIONS, { workId })
       .then(({ data }) => {
         if (!current || !data) return;
         setEditions(data.editions ?? []);
