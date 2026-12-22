@@ -35,7 +35,7 @@ describe('Atomic Multi-Store Dual Writes', () => {
     expect(workRow?.canonicalTitle).toBe('Atomic Movie');
   });
 
-  it('putLibraryItem executes inside an atomic multi-store transaction with [library, relationships]', async () => {
+  it('putLibraryItem executes inside an atomic multi-store transaction with its history', async () => {
     const db = await getDb();
     const txSpy = vi.spyOn(db, 'transaction');
 
@@ -52,7 +52,10 @@ describe('Atomic Multi-Store Dual Writes', () => {
 
     await putLibraryItem(sampleLibrary);
 
-    expect(txSpy).toHaveBeenCalledWith(['library', 'relationships'], 'readwrite');
+    expect(txSpy).toHaveBeenCalledTimes(1);
+    expect(txSpy.mock.calls[0]![0]).toEqual(
+      expect.arrayContaining(['library', 'relationships', 'reflections', 'experiences']),
+    );
 
     // Verify written to both stores
     const libRow = await db.get('library', sampleLibrary.mediaId);

@@ -349,7 +349,7 @@ export const libraryHandlers: MessageHandlerMap = {
     const empty = await seedDemoLibraryIfEmpty();
     const merged = await mergeSeedCatalog();
     return {
-      seeded: empty || merged.mediaAdded > 0 || merged.libraryAdded > 0,
+      seeded: empty || merged.mediaUpserted > 0 || merged.libraryAdded > 0,
       ...merged,
     };
   },
