@@ -58,7 +58,7 @@ describe('drive-sync (launchWebAuthFlow)', () => {
     };
     (global.chrome as any).storage = {
       local: {
-        get: (keys: string | string[] | Record<string, unknown>, cb: (r: Record<string, unknown>) => void) => {
+        get: (keys: string | string[] | Record<string, unknown>, cb?: (r: Record<string, unknown>) => void) => {
           const key = typeof keys === 'string' ? keys : TOKEN_KEY_FROM_GET(keys);
           const out: Record<string, unknown> = {};
           if (typeof keys === 'string') {
@@ -72,16 +72,19 @@ describe('drive-sync (launchWebAuthFlow)', () => {
               out[k] = storage[k];
             });
           }
-          cb(out);
+          cb?.(out);
+          return Promise.resolve(out);
         },
         set: (obj: Record<string, unknown>, cb?: () => void) => {
           Object.assign(storage, obj);
           cb?.();
+          return Promise.resolve();
         },
         remove: (keys: string | string[], cb?: () => void) => {
           const list = Array.isArray(keys) ? keys : [keys];
           list.forEach((k) => delete storage[k]);
           cb?.();
+          return Promise.resolve();
         },
       },
     };

@@ -229,10 +229,6 @@ function authorSourceUrl(olAuthorId: string): string {
   return `${OL_BASE}/authors/${olAuthorId}`;
 }
 
-export function authorPhotoUrl(photoId: number, size: 'S' | 'M' | 'L' = 'M'): string {
-  return `${COVERS_BASE}/a/id/${photoId}-${size}.jpg`;
-}
-
 export function toOpenLibraryWorkId(olWorkId: string): string {
   const id = extractOlId(olWorkId);
   if (!id || !id.endsWith('W')) {
@@ -278,6 +274,7 @@ export function cleanDescription(raw: string): string | undefined {
   const text = raw
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<[^>]+>/g, '')
+    .replace(/(\*{1,3})(\S(?:[^*\n]*\S)?)\1/g, '$2')
     .replace(/\[([^\]]+)\]\((?:https?:\/\/)[^)]*\)/g, '$1')
     .replace(/&amp;/g, '&')
     .replace(/&quot;/g, '"')

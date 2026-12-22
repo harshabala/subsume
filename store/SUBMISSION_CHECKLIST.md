@@ -1,6 +1,6 @@
 # Chrome Web Store — Submission Checklist (Subsume)
 
-Step-by-step path from a clean build to a reviewable upload for **v0.3.0**. Keep practices honest: client-side only, no Subsume backend, no remote code.
+Step-by-step path from a clean build to a reviewable upload for **v0.8.0**. Keep practices honest: client-side only, no Subsume backend, no remote code.
 
 Legend: items marked **(repo)** are already done in the repository and guarded by tests; items marked **(owner)** can only be done by you.
 
@@ -12,8 +12,8 @@ Legend: items marked **(repo)** are already done in the repository and guarded b
 - [ ] **(owner)** **One-time developer registration fee** paid (Google’s published fee; required for publishing).
 - [ ] **(owner)** Privacy policy **publicly reachable over HTTPS** (see hosting below).
 - [x] **(repo)** Support email ready: `harshabalakrishnan@proton.me`.
-- [x] **(repo)** `manifest.json`, `package.json`, and store docs all say 0.3.0 (`tests/releaseDocs.test.ts`).
-- [ ] **(owner)** Confirm the Google OAuth consent screen and client for Drive (see `docs/GOOGLE_DRIVE_SETUP.md`). Do not claim Drive works for everyone if the app is still in Testing or the production OAuth client is not configured. Drive is a manual snapshot backup, not live sync.
+- [x] **(repo)** `manifest.json`, `package.json`, and store docs all say 0.8.0 (`tests/releaseDocs.test.ts`).
+- [ ] **(owner)** Confirm the Google OAuth consent screen and client for Drive (see `docs/GOOGLE_DRIVE_SETUP.md`). Do not claim Drive works for everyone if the app is still in Testing or the production OAuth client is not configured.
 
 ---
 
@@ -32,7 +32,7 @@ Source file: `docs/privacy.html` (Markdown twin: `docs/PRIVACY.md`).
 1. Ensure `.github/workflows/pages.yml` is on `main`.
 2. In the GitHub repo: **Settings → Pages → Build and deployment → GitHub Actions**.
 3. Push `docs/privacy.html` (or merge to `main`) so the workflow deploys.
-4. Verify the URL loads the full policy (last updated September 27, 2026, contact email present).
+4. Verify the URL loads the full policy (last updated December 22, 2026, contact email present).
 
 ### Option B — Manual Pages or static host
 
@@ -57,12 +57,12 @@ Equivalents: `npm run release-check` runs `ci`, `package`, and `verify-package` 
 
 - [x] **(repo)** `npm run package` + `npm run verify-package` configured; `subsume.zip` is gitignored so no build binary or secret is committed.
 - [x] **(repo)** Icons verified in `src/assets/icons/`: `icon16.png` (16×16), `icon48.png` (48×48), `icon128.png` (128×128); `icon-master.png` (512×512) is excluded from `subsume.zip`.
-- [x] **(repo)** Screenshots verified in `store/screenshots/` (all 1280×800 PNG): `01-popup.png`, `02-library.png`, `03-capture.png`, `04-plaques.png`, `05-settings.png`. Promo tiles in `store/assets/`: `promo-small-440x280.png` (440×280), `promo-marquee-1400x560.png` (1400×560).
+- [x] **(repo)** Screenshots verified in `store/screenshots/` (1280×800 PNG, taken before the rebuild and due to be retaken): `01-popup.png`, `02-library.png`, `03-capture.png`, `04-plaques.png`, `05-settings.png`. Promo tiles in `store/assets/`: `promo-small-440x280.png` (440×280), `promo-marquee-1400x560.png` (1400×560).
 - [ ] **(owner)** `subsume.zip` created at repo root (or replace prior zip).
 - [ ] Unzip and spot-check: `manifest.json`, `background.js`, `content.js`, icons (`16`/`48`/`128`), `ui/`.
 - [ ] **Do not** zip `src/`, `node_modules/`, tests, or the PEM key.
 - [ ] **Do not** include secrets you do not intend to ship (shared LLM keys, private tokens).
-- [ ] Load `dist/` unpacked once more and smoke-test: onboarding → TMDb key → open popup/options, save a title, Settings, optional Drive only if configured.
+- [ ] Load `dist/` unpacked once more and smoke-test: open the shelf, score a title, add one from a web page, open Settings.
 
 ---
 
@@ -85,7 +85,7 @@ Use `store/LISTING.md` for paste-ready copy.
 - [ ] **Language:** English  
 - [ ] **Icon:** 128×128 (from package)  
 - [ ] **(owner)** **Screenshots:** at least one; review each for personal data; preferred **1280×800** or **640×400**  
-  - Suggested shots: Hardcover library archive, Poetic Capture / detail, on-page museum plaque on a public page, Settings (keys redacted)  
+  - Suggested shots are listed in `store/WHAT_YOU_STILL_DO.md`  
 - [ ] **Small promo tile / marquee** if required by current dashboard (sizes per Google’s asset guide)  
 - [ ] **Official URL** (optional): `https://github.com/harshabala/Subsume`  
 - [ ] **Support URL / email:** privacy page and/or `harshabalakrishnan@proton.me`
@@ -104,7 +104,7 @@ Use `store/LISTING.md` for paste-ready copy.
 
 | Topic | Answer direction |
 | :--- | :--- |
-| Data collected | Local library, notes, preferences, optional API keys (AES-GCM encrypted, per-install key in the same profile); optional Google identity for Drive (manual snapshot backup); local redacted diagnostics that are never transmitted |
+| Data collected | Local library, notes, preferences, optional API keys (AES-GCM encrypted, per-install key in the same profile); optional Google identity for Drive (automatic sync); local redacted diagnostics that are never transmitted |
 | Subsume server | None |
 | Sold data | No |
 | Remote code | **No** |
@@ -118,7 +118,8 @@ Use `store/LISTING.md` for paste-ready copy.
 Confirm each is explained in the dashboard (all drafted in `store/PERMISSIONS.md` and `store/LISTING.md`):
 
 - [ ] `storage`  
-- [ ] `notifications`  
+- [ ] `contextMenus`  
+- [ ] `activeTab`  
 - [ ] `alarms`  
 - [ ] `identity`  
 - [ ] Host: `https://api.themoviedb.org/*`  

@@ -10,23 +10,23 @@ export const FIRST_SESSION_HEADLINE = 'Private movie & book journal for Chrome.'
 export const FIRST_SESSION_PITCH =
   'Save what stayed with you while you browse. Films, shows, and books, captured on this device, not a spreadsheet or someone else’s cloud.';
 export const FIRST_SESSION_POETRY_SUBTEXT =
-  'Your private picture palace: afterglow and memory matter more than any algorithm’s tally.';
+  'What a film left with you matters more here than its score.';
 
 export const FIRST_SESSION_PILLARS = [
   {
     label: 'Discover',
     description:
-      'Quiet overlays on the pages you browse, screen and page, without breaking your flow.',
+      'Subsume notices films, series, and books on the pages you already read.',
   },
   {
     label: 'Capture',
     description:
-      'A quiet canvas asks what stayed with you. Resonance before metadata, always.',
+      'It asks what stayed with you, and keeps your answer.',
   },
   {
     label: 'Archive',
     description:
-      'An editorial archive of screen and books, arranged by intent, not date filed.',
+      'Find it again by why you kept it, not by when.',
   },
 ] as const;
 
@@ -67,11 +67,6 @@ export const POPUP_EMPTY_PITCH =
 export const POPUP_EMPTY_FLAVOR = 'Your first entry is ready to be saved.';
 export const POPUP_LOAD_SAMPLE_CTA = 'Load sample entries';
 
-export const EMPTY_HOME_HERO_TITLE = 'Your journal awaits';
-export const EMPTY_HOME_HERO_PROMPT = 'Add a film or book to your journal';
-export const EMPTY_HOME_HERO_QUOTE =
-  'Browse the live feed below or search to save your first reflection.';
-
 export const DISCOVERY_FIRST_BANNER_TITLE = 'Save your first reflection';
 export const DISCOVERY_FIRST_BANNER_BODY =
   'Private movie & book journal: search a title you care about and write what stayed with you. That first reflection is the whole loop. Everything stays on this device.';
@@ -103,9 +98,6 @@ export const FIRST_SESSION_COPY = {
   popupEmptyPitch: POPUP_EMPTY_PITCH,
   popupEmptyFlavor: POPUP_EMPTY_FLAVOR,
   popupLoadSampleCta: POPUP_LOAD_SAMPLE_CTA,
-  emptyHomeHeroTitle: EMPTY_HOME_HERO_TITLE,
-  emptyHomeHeroPrompt: EMPTY_HOME_HERO_PROMPT,
-  emptyHomeHeroQuote: EMPTY_HOME_HERO_QUOTE,
   discoveryFirstBannerTitle: DISCOVERY_FIRST_BANNER_TITLE,
   discoveryFirstBannerBody: DISCOVERY_FIRST_BANNER_BODY,
 };
@@ -167,7 +159,7 @@ export const PREFERRED_EDITION_BADGE = 'Preferred';
  * preferred edition is not a multi-work merge.
  */
 export const EDITIONS_SHARE_ARCHIVE_NOTE =
-  'Editions of this work share one archive relationship (status, notes, and verdict). “Use as preferred” marks the printing you mean: it does not merge separate catalog works.';
+  'All editions share one status, rating, and reflection. This only marks which one you mean.';
 
 /** Stats page — book reading section title (literary tone). */
 export const STATS_BOOK_SECTION_TITLE = 'On the page';
@@ -178,9 +170,6 @@ export const STATS_BOOK_READING_LABEL = 'currently reading';
 export const STATS_BOOK_ABANDONED_LABEL = 'did not finish';
 export const STATS_BOOK_PAGES_LABEL = 'pages among them';
 
-/** Stats footnote when page totals are partial */
-export const STATS_BOOK_PAGES_PARTIAL_NOTE =
-  'Page totals appear when an edition or progress records them: not every volume carries a count.';
 
 export function mediumLabel(type: WorkMedium | MediaType | 'movie' | 'tv' | 'book' | string): string {
   if (type === 'book') return MEDIUM_LABEL.book;

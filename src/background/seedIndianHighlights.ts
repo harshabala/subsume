@@ -196,6 +196,7 @@ export function libraryEntryForSeed(media: MediaItem, index: number): LibraryIte
   const t = now - (isHighlight ? index * 3_600_000 : (index + 80) * 86_400_000);
   return {
     mediaId: media.id,
+    sample: true,
     status: h?.status ?? 'to-watch',
     addedAt: t,
     updatedAt: t,

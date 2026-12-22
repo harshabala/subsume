@@ -3,10 +3,8 @@ import { ensureTmdbApiKey, setTmdbApiKey } from '@/background/tmdb';
 import { ensureOmdbApiKey, setOmdbApiKey, fetchOmdbRatings } from '@/background/omdb';
 import { ensureGoogleBooksApiKey, setGoogleBooksApiKey } from '@/background/googleBooks';
 import { DEFAULT_PREFS, savePreferences } from '@/background/storage';
-import * as storage from '@/background/storage';
 import { createMessageRouter } from '@/shared/messages';
 import { MessageType } from '@/shared/types';
-import { ensurePreferencesLoaded, _resetInitPreferencesPromiseForTesting } from '@/background/index';
 
 describe('Cold-start key hydration', () => {
   beforeEach(async () => {
@@ -105,7 +103,7 @@ describe('Cold-start key hydration', () => {
 
       createMessageRouter(
         {
-          [MessageType.CHECK_LIBRARY_STATUS]: async () => {
+          [MessageType.CHECK_TITLE]: async () => {
             handlerRanAfterPrefs = prefsLoaded;
             return { inLibrary: true };
           },
@@ -117,7 +115,7 @@ describe('Cold-start key hydration', () => {
 
       const response = await new Promise((resolve) => {
         routerListener(
-          { type: MessageType.CHECK_LIBRARY_STATUS, payload: {} },
+          { type: MessageType.CHECK_TITLE, payload: {} },
           { url: 'chrome-extension://test/popup.html' },
           resolve
         );
@@ -128,31 +126,17 @@ describe('Cold-start key hydration', () => {
     });
   });
 
-  describe('ensurePreferencesLoaded retry on failure', () => {
-    it('resets initPreferencesPromise on failure so subsequent attempts retry', async () => {
-      _resetInitPreferencesPromiseForTesting();
-      let callCount = 0;
-      const getPrefsSpy = vi.spyOn(storage, 'getPreferences').mockImplementation(async () => {
-        callCount++;
-        if (callCount === 1) {
-          throw new Error('Transient storage load failure');
-        }
-        return {
-          ...DEFAULT_PREFS,
-          tmdbApiKey: 'retried-tmdb-key',
-        };
-      });
-
-      // First attempt fails and catches
-      await ensurePreferencesLoaded();
-      expect(callCount).toBe(1);
-
-      // Second attempt retries instead of staying failed
-      await ensurePreferencesLoaded();
-      expect(callCount).toBe(2);
-      expect(await ensureTmdbApiKey()).toBe('retried-tmdb-key');
-
-      getPrefsSpy.mockRestore();
+  describe('getReady', () => {
+    it('tries again after a failure', async () => {
+      const { getReady } = await import('@/background/index');
+      await getReady();
+      vi.resetModules();
+      const fresh = await import('@/background/storage');
+      const read = vi.spyOn(fresh, 'getPreferences').mockRejectedValueOnce(new Error('storage is busy'));
+      const again = await import('@/background/index');
+      await again.getReady();
+      await again.getReady();
+      expect(read).toHaveBeenCalledTimes(2);
     });
   });
 });

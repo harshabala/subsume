@@ -1,0 +1,444 @@
+/* Everything a finger lands on. It gives the instant it is pressed and springs back when let go.
+   State lives in ARIA, so what is heard and what is seen cannot drift apart. */
+
+.icon {
+  flex-shrink: 0;
+  overflow: visible;
+  fill: currentcolor;
+}
+
+/* One icon becoming another. */
+.icon path {
+  transform-box: view-box;
+  transform-origin: center;
+}
+
+.icon-in {
+  animation: icon-in var(--t-spring) var(--spring) backwards;
+}
+
+.icon-out {
+  animation: icon-out var(--t-press) var(--ease-out) forwards;
+}
+
+@keyframes icon-in {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+@keyframes icon-out {
+  to {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+/* ── Button ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  min-height: var(--control-h);
+  padding: 0 var(--spacing-lg);
+  border-radius: var(--r-full);
+  background: var(--bg-3);
+  box-shadow: inset 0 0 0 1px var(--hair);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: var(--w-medium);
+  line-height: 1.2;
+  white-space: nowrap;
+  user-select: none;
+  touch-action: manipulation;
+  transition:
+    background-color var(--t-hover) var(--ease-out),
+    color var(--t-hover) var(--ease-out),
+    opacity var(--t-hover) var(--ease-out),
+    transform var(--t-spring) var(--spring);
+}
+
+.btn:not(.btn--icon):has(> .icon:first-child) {
+  padding-inline-start: var(--spacing-md);
+}
+
+.btn:active:not(:disabled),
+.tab:active,
+.part:active,
+.switch:active .switch-track,
+.sync:active {
+  transform: scale(0.95);
+  transition-duration: var(--t-press);
+  transition-timing-function: var(--ease-out);
+}
+
+/* The one thing to do next. At most one on screen. */
+.btn--primary {
+  background: var(--accent);
+  box-shadow: none;
+  color: var(--on-accent);
+}
+
+.btn--quiet {
+  padding-inline: var(--spacing-md);
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink-2);
+}
+
+.place {
+  text-decoration: none;
+}
+
+.place > :last-child {
+  color: var(--ink-3);
+}
+
+.btn--small {
+  min-height: 32px;
+  padding-inline: var(--spacing-md);
+}
+
+.btn.btn--icon {
+  width: var(--control-h);
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink-2);
+}
+
+.btn--icon[aria-expanded='true'] {
+  background: var(--bg-4);
+  color: var(--ink);
+}
+
+.btn:disabled {
+  cursor: default;
+  color: var(--ink-3);
+}
+
+/* ── Tabs: exactly one is on, and the marker travels to it ── */
+.tabs {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  padding: 3px;
+  border-radius: var(--r-full);
+  background: var(--bg-3);
+}
+
+.tabs-marker {
+  position: absolute;
+  inset: 3px 0;
+  background: var(--ink);
+}
+
+.tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  min-height: 36px;
+  padding: 0 var(--spacing-lg);
+  border-radius: var(--r-full);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  font-weight: var(--w-medium);
+  white-space: nowrap;
+  transition:
+    color var(--t-move) var(--ease-out),
+    transform var(--t-spring) var(--spring);
+}
+
+.tab[aria-pressed='true'] {
+  color: var(--bg);
+}
+
+.tab-count {
+  font-weight: var(--w-regular);
+  opacity: 0.7;
+}
+
+.tabs--small .tabs-marker {
+  background: var(--bg-4);
+}
+
+.tabs--small .tab {
+  min-height: 30px;
+  padding: 0 var(--spacing-md);
+}
+
+.tabs--small .tab[aria-pressed='true'] {
+  color: var(--ink);
+}
+
+/* ── Ruler: the scrubber and the score ── */
+.ruler {
+  display: flex;
+  justify-content: space-around;
+  height: 44px;
+  padding-block: var(--spacing-sm);
+  border-radius: var(--r-sm);
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.ruler i {
+  width: 2px;
+  height: 100%;
+  border-radius: var(--r-full);
+  background: color-mix(in oklab, var(--accent) calc(var(--near, 0) * 100%), var(--hair-2));
+  transform-origin: bottom;
+  transform: scaleY(0.3);
+  pointer-events: none;
+}
+
+/* The same ruler with letters or decades on it. The red mark is still the only red. */
+.ruler--names i {
+  position: relative;
+  flex: 1 1 auto;
+  width: auto;
+  height: auto;
+  align-self: flex-end;
+  background: none;
+  color: color-mix(in oklab, var(--ink) calc(var(--near, 0) * 100%), var(--ink-3));
+  font-size: var(--fs-xs);
+  font-style: normal;
+  text-align: center;
+  white-space: nowrap;
+  transform: none;
+}
+
+.ruler--names i::after {
+  content: '';
+  position: absolute;
+  inset: 100% auto auto calc(50% - 1px);
+  width: 2px;
+  height: 6px;
+  border-radius: var(--r-full);
+  background: var(--accent);
+  opacity: var(--near, 0);
+}
+
+.ruler--shelf {
+  animation: appear var(--t-enter) var(--ease-out);
+  width: min(460px, 100%);
+}
+
+.ruler--score {
+  height: 64px;
+}
+
+/* ── Switch ── */
+.switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-lg);
+  width: 100%;
+  text-align: start;
+}
+
+.switch .facts {
+  display: block;
+}
+
+.switch-track {
+  position: relative;
+  flex-shrink: 0;
+  width: 46px;
+  height: 28px;
+  border-radius: var(--r-full);
+  background: var(--bg-4);
+  transition:
+    background-color var(--t-move) var(--ease-out),
+    transform var(--t-spring) var(--spring);
+}
+
+.switch-track::after {
+  content: '';
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: 22px;
+  border-radius: var(--r-full);
+  background: var(--on-accent);
+  box-shadow: var(--shadow-1);
+  transition: transform var(--t-spring) var(--spring);
+}
+
+.switch[aria-checked='true'] .switch-track {
+  background: var(--accent);
+}
+
+.switch[aria-checked='true'] .switch-track::after {
+  transform: translateX(18px);
+}
+
+/* ── Words that change in place ── */
+.swap {
+  position: relative;
+  display: inline-flex;
+  white-space: nowrap;
+}
+
+.swap-now {
+  flex-shrink: 0;
+}
+
+.swap-leaving {
+  position: absolute;
+  inset: 0 auto auto 0;
+}
+
+/* ── Busy: the tally light ── */
+.working {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-full);
+  background: var(--accent);
+  animation: tally 900ms var(--ease-in-out) infinite alternate;
+}
+
+@keyframes tally {
+  to {
+    opacity: 0.25;
+    transform: scale(0.7);
+  }
+}
+
+/* ── Poster ── */
+.poster {
+  position: relative;
+  display: block;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: var(--r-sm);
+  background: var(--bg-3);
+}
+
+.poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--t-enter) var(--ease-out);
+}
+
+.poster[data-state='shown'] img {
+  opacity: 1;
+}
+
+.poster-card {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  padding: 10%;
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+  text-align: start;
+}
+
+.poster-card-title {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  line-height: 1.1;
+  letter-spacing: var(--tr-display);
+  overflow-wrap: anywhere;
+}
+
+/* Where a section of the shelf has nothing on it yet. */
+.poster--blank {
+  display: grid;
+  height: 100%;
+  padding: 14%;
+  place-items: center;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--hair-2);
+  color: var(--ink-3);
+  text-align: center;
+}
+
+/* ── Notice ── */
+.notice {
+  position: fixed;
+  z-index: 60;
+  inset: auto auto var(--spacing-4xl) 50%; /* Clear of the ruler. */
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  max-width: calc(100vw - var(--spacing-2xl));
+  min-height: 52px;
+  padding: var(--spacing-xs) var(--spacing-sm) var(--spacing-xs) var(--spacing-lg);
+  border-radius: var(--r-full);
+  background: var(--ink);
+  color: var(--bg);
+  box-shadow: var(--shadow-2);
+  transform: translate(-50%, calc(100% + var(--spacing-4xl))) scale(0.9);
+  visibility: hidden;
+  transition:
+    transform var(--t-move) var(--ease-out),
+    visibility var(--t-move) step-end;
+}
+
+.notice[data-open='true'] {
+  transform: translate(-50%, 0);
+  visibility: visible;
+  transition:
+    transform var(--t-spring) var(--spring),
+    visibility var(--t-press) step-start;
+}
+
+.notice p {
+  padding-inline-end: var(--spacing-md);
+}
+
+.notice .btn {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* A poster in the air. */
+.flying {
+  position: fixed;
+  z-index: 70;
+  pointer-events: none;
+}
+
+.flying img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-2);
+}
+
+@media (hover: hover) {
+  .btn:hover:not(:disabled) {
+    background: var(--bg-4);
+    color: var(--ink);
+  }
+
+  .btn--primary:hover:not(:disabled) {
+    background: var(--accent-2);
+    color: var(--on-accent);
+  }
+
+  .notice .btn:hover:not(:disabled) {
+    background: var(--bg-3);
+  }
+
+  .tab:hover:not([aria-pressed='true']) {
+    color: var(--ink);
+  }
+}

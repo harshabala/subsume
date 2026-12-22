@@ -1,3 +1,5 @@
+import type { Part } from './journal';
+
 // ─── Media & Library Types ───────────────────────────────────────────
 
 /** Screen media only (TMDb-shaped paths). */
@@ -6,14 +8,11 @@ export type ScreenMediaType = 'movie' | 'tv';
 /** Screen + books. Prefer WorkMedium from catalogTypes for new code. */
 export type MediaType = ScreenMediaType | 'book';
 
-export function isScreenMediaType(type: MediaType): type is ScreenMediaType {
-  return type === 'movie' || type === 'tv';
-}
-
 export type MediaProvider =
   | 'imdb'
   | 'tmdb'
   | 'rt'
+  | 'metacritic'
   | 'trakt'
   | 'tvmaze'
   | 'openlibrary'
@@ -38,6 +37,22 @@ export interface StreamingInfo {
   url?: string;
 }
 
+/** Somewhere to watch, read, hear, borrow, buy, or ask about a title. */
+export interface Place {
+  name: string;
+  url: string;
+  how: 'watch' | 'read' | 'listen' | 'borrow' | 'buy' | 'ask';
+}
+
+/** Who made it. Names only. */
+export interface Credits {
+  directors?: string[];
+  writers?: string[];
+  cast?: string[];
+  camera?: string[];
+  composers?: string[];
+}
+
 export interface MediaItem {
   id: string;
   canonicalTitle: string;
@@ -53,6 +68,11 @@ export interface MediaItem {
   overview?: string;
   runtimeMinutes?: number;
   streamingAvailability?: StreamingInfo[];
+  /** Pages for this title on services and in libraries. Undefined until it has been looked up. */
+  places?: Place[];
+  credits?: Credits;
+  /** When its credits and public scores were last looked up. */
+  enrichedAt?: number;
   wikidataSummary?: string;
   wikidataDirectorBio?: string;
   /** Book-only convenience fields (also stored on CatalogWork.bookDetails). */
@@ -94,7 +114,15 @@ export interface LibraryItem {
   /** Chronological rating changes (newest last); capped at 50 by SET_USER_RATING. */
   ratingHistory?: RatingHistoryEntry[];
   userTags?: string[];
+  /** The journal text. */
   notes?: string;
+  /** What worked and what did not; see shared/journal.ts. */
+  loved?: Part[];
+  missed?: Part[];
+  /** Whether they would watch or read it again. */
+  again?: boolean;
+  /** One of the titles Subsume starts with, untouched by the owner. */
+  sample?: boolean;
 
   // Compatibility properties
   id?: string;
@@ -148,313 +176,152 @@ export interface PersonItem {
 
 // ─── User Preferences ────────────────────────────────────────────────
 
-export type LLMProvider = 'openai' | 'anthropic' | 'gemini' | 'local';
+export type LLMProvider = 'openai' | 'anthropic' | 'gemini';
 export type ThemePreference = 'dark' | 'light' | 'system';
-export type CinemaAtmosphere = 'default' | 'sunset' | 'emerald' | 'french';
 
-export type { EmotionalSpectrum } from './emotions';
-
-export interface LLMConfig {
-  provider: LLMProvider;
-  model: string;
-  apiKey: string;
-  baseUrl?: string;  // for local providers
-}
-
+/** Older installs may hold more fields than these. They are kept, and ignored. */
 export interface UserPreferences {
-  favoriteGenres: string[];
-  platforms: string[];
+  theme?: ThemePreference;
+  /** Where to look for streaming, as a country code. */
   region: string;
-  llmEnabled: boolean;
+  hoverCardsEnabled: boolean;
+  disabledDomains: string[];
   llmProvider?: LLMProvider;
   llmApiKey?: string;
+  /** Chosen from what the key can use. Empty means the provider's newest. */
+  llmModel?: string;
+  /** Lets the AI read the journal text, not only the ratings. */
+  llmReadsNotes?: boolean;
   llmSecondaryApiKey?: string;
   tmdbApiKey?: string;
   omdbApiKey?: string;
-  hoverCardsEnabled: boolean;
-  posterOverlaysEnabled: boolean;
-  screenplayDockEnabled?: boolean;
-  disabledDomains: string[];
-  detectionSensitivity: 'low' | 'medium' | 'high';
-  theme?: ThemePreference;
-  cinemaAtmosphere?: CinemaAtmosphere;
-  onboardingComplete: boolean;
-  /**
-   * True after the user completes or skips the guided first-use tour.
-   * Replayable from Settings anytime.
-   */
-  guidedTourCompleted?: boolean;
-  /**
-   * True after the user creates their first archive inscription (ADD_TO_LIST).
-   * Default false for new installs; drives first-inscription gate + Discovery banner.
-   */
-  firstInscriptionComplete?: boolean;
-  /**
-   * Soft-skip timestamp when user chooses "I'll do this later" on the first-inscription gate.
-   * Full-screen gate can hide for the session; Discovery banner remains until firstInscriptionComplete.
-   */
-  firstInscriptionSkippedAt?: number;
-  /** Persona sent before taste profile on every LLM curator call. */
-  llmCuratorSystemPrompt?: string;
-  /** Task block after TASTE PROFILE on Recommendations. Empty = built-in default. */
-  llmPromptRecommendation?: string;
-  /** Task block for weekly digest LLM curation. Empty = built-in default. */
-  llmPromptDigest?: string;
-  /** Second-pass grouping instructions (Because you experienced…). */
-  llmPromptGrouping?: string;
-
-  // ─── Multi-medium / books expansion ─────────────────────────────
-  enabledMedia?: { movie: boolean; tv: boolean; book: boolean };
   googleBooksApiKey?: string;
-  openLibraryEnabled?: boolean;
-  detectScreenWorks?: boolean;
-  detectBooks?: boolean;
-  coverOverlaysEnabled?: boolean;
-  crossMediumRecommendationsEnabled?: boolean;
-  recommendationPrivacyMode?: 'ratings_only' | 'summarized_reflections' | 'full_selected_reflections';
-  dispatchEnabled?: boolean;
-  dispatchWeekday?: number;
-  dispatchLocalTime?: string;
-  dispatchTimezone?: string;
-  /**
-   * Opt-in to web-grounded Subsume Dispatch when the active provider/adapter
-   * supports web search. Default false. Cost and privacy implications — see Settings.
-   */
-  webGroundedDispatchEnabled?: boolean;
-  /** @deprecated Prefer webGroundedDispatchEnabled; still read as opt-in alias. */
-  dispatchWebSearchEnabled?: boolean;
-  dispatchMaxSearches?: number;
-  /**
-   * Local-only waitlist for a future encrypted private backup.
-   * No network call. Timestamp is set when the user opts in.
-   */
-  paidBackupNotifyRequested?: boolean;
-  paidBackupNotifyAt?: number;
 }
 
 // ─── Message Types ───────────────────────────────────────────────────
 
 export enum MessageType {
-  // Metadata
-  GET_TITLE_DETAILS = 'GET_TITLE_DETAILS',
+  // The shelf
+  GET_SHELF = 'GET_SHELF',
+  GET_PICKS = 'GET_PICKS',
+  DISMISS_PICK = 'DISMISS_PICK',
+  GET_TITLE = 'GET_TITLE',
+  SEARCH = 'SEARCH',
 
-  // Multi-medium catalog (books expansion) — aliases for legacy types where noted
-  GET_WORK_DETAILS = 'GET_WORK_DETAILS',
-  SEARCH_WORKS = 'SEARCH_WORKS',
-  RESOLVE_PAGE_CANDIDATE = 'RESOLVE_PAGE_CANDIDATE',
-  GET_BOOK_EDITIONS = 'GET_BOOK_EDITIONS',
-  SET_PREFERRED_EDITION = 'SET_PREFERRED_EDITION',
-  ADD_TO_ARCHIVE = 'ADD_TO_ARCHIVE',
-  CHECK_ARCHIVE_STATUS = 'CHECK_ARCHIVE_STATUS',
-  GET_ARCHIVE = 'GET_ARCHIVE',
-  ADD_REFLECTION = 'ADD_REFLECTION',
+  // The journal
+  KEEP = 'KEEP',
+  SAVE_ENTRY = 'SAVE_ENTRY',
+  REMOVE = 'REMOVE',
+  PUT_BACK = 'PUT_BACK',
   GET_REFLECTIONS = 'GET_REFLECTIONS',
-  UPDATE_EXPERIENCE = 'UPDATE_EXPERIENCE',
-  CREATE_EXPERIENCE = 'CREATE_EXPERIENCE',
-  GET_EXPERIENCES = 'GET_EXPERIENCES',
 
-  // Work relations (adaptations)
-  GET_RELATED_WORKS = 'GET_RELATED_WORKS',
-  ASSERT_WORK_RELATION = 'ASSERT_WORK_RELATION',
-  SEARCH_ADAPTATION_CANDIDATES = 'SEARCH_ADAPTATION_CANDIDATES',
+  // From the pages the owner is browsing
+  GET_CONTENT_PREFS = 'GET_CONTENT_PREFS',
+  KNOWN_TITLE = 'KNOWN_TITLE',
+  CHECK_TITLE = 'CHECK_TITLE',
+  KEEP_FROM_PAGE = 'KEEP_FROM_PAGE',
+  UNDO_KEEP = 'UNDO_KEEP',
+  OPEN_TITLE = 'OPEN_TITLE',
 
-  // Dispatch / capabilities / feedback (Phase 2)
-  GET_SUBSUME_DISPATCH = 'GET_SUBSUME_DISPATCH',
-  REGENERATE_SUBSUME_DISPATCH = 'REGENERATE_SUBSUME_DISPATCH',
-  GET_LLM_PROVIDER_CAPABILITIES = 'GET_LLM_PROVIDER_CAPABILITIES',
-  SUBMIT_RECOMMENDATION_FEEDBACK = 'SUBMIT_RECOMMENDATION_FEEDBACK',
+  // Settings
+  GET_PREFERENCES = 'GET_PREFERENCES',
+  SET_PREFERENCES = 'SET_PREFERENCES',
+  LIST_AI_MODELS = 'LIST_AI_MODELS',
 
-  // Library
-  ADD_TO_LIST = 'ADD_TO_LIST',
-  UPDATE_STATUS = 'UPDATE_STATUS',
-  SET_USER_RATING = 'SET_USER_RATING',
-  SET_USER_TAGS = 'SET_USER_TAGS',
-  SET_USER_NOTES = 'SET_USER_NOTES',
-  REMOVE_FROM_LIBRARY = 'REMOVE_FROM_LIBRARY',
-  GET_LIBRARY = 'GET_LIBRARY',
-  GET_LIBRARY_PAGE = 'GET_LIBRARY_PAGE',
-  CHECK_LIBRARY_STATUS = 'CHECK_LIBRARY_STATUS',
+  // Moving and keeping the archive
   EXPORT_LIBRARY = 'EXPORT_LIBRARY',
   IMPORT_LIBRARY = 'IMPORT_LIBRARY',
-  /** One-shot Goodreads CSV archive seed (local parse; not continuous sync). */
   IMPORT_GOODREADS_CSV = 'IMPORT_GOODREADS_CSV',
+  ADD_SAMPLES = 'ADD_SAMPLES',
+  CLEAR_SAMPLES = 'CLEAR_SAMPLES',
   CONNECT_GOOGLE_DRIVE = 'CONNECT_GOOGLE_DRIVE',
   DISCONNECT_GOOGLE_DRIVE = 'DISCONNECT_GOOGLE_DRIVE',
-  GET_DRIVE_STATUS = 'GET_DRIVE_STATUS',
-  BACKUP_TO_DRIVE = 'BACKUP_TO_DRIVE',
-  RESTORE_FROM_DRIVE = 'RESTORE_FROM_DRIVE',
-  RESTORE_DEMO_LIBRARY = 'RESTORE_DEMO_LIBRARY',
-  CLEAR_NOTIFICATION_BADGE = 'CLEAR_NOTIFICATION_BADGE',
-
-  // Media
-  GET_MEDIA_ITEMS = 'GET_MEDIA_ITEMS',
-  SEARCH_TITLES = 'SEARCH_TITLES',
-  DISCOVERY_SEARCH = 'DISCOVERY_SEARCH',
-
-  // Recommendations
-  GET_RECOMMENDATIONS = 'GET_RECOMMENDATIONS',
-
-  // Releases
-  GET_LATEST_RELEASES = 'GET_LATEST_RELEASES',
-
-  // Preferences
-  GET_PREFERENCES = 'GET_PREFERENCES',
-  GET_FULL_PREFERENCES = 'GET_FULL_PREFERENCES',
-  SET_PREFERENCES = 'SET_PREFERENCES',
-
-  // Filmmakers & Crew
-  SEARCH_PERSON = 'SEARCH_PERSON',
-  FOLLOW_PERSON = 'FOLLOW_PERSON',
-  UNFOLLOW_PERSON = 'UNFOLLOW_PERSON',
-  GET_FILMOGRAPHY = 'GET_FILMOGRAPHY',
-  SYNC_FILMOGRAPHY = 'SYNC_FILMOGRAPHY',
-  GET_ALL_PEOPLE = 'GET_ALL_PEOPLE',
-
-  // Poster Overlay
-  RESOLVE_POSTER = 'RESOLVE_POSTER',
-  GET_POSTER_PREFS = 'GET_POSTER_PREFS',
-  GET_CONTENT_PREFS = 'GET_CONTENT_PREFS',
-  OPEN_DETAIL = 'OPEN_DETAIL',
-  OPEN_CAPTURE_CANVAS = 'OPEN_CAPTURE_CANVAS',
-
-  // Personalized Discovery (Phase 4)
-  BUILD_WATCH_PROFILE = 'BUILD_WATCH_PROFILE',
-  /** Alias semantic for multi-medium taste profiles (same handler as BUILD_WATCH_PROFILE). */
-  BUILD_TASTE_PROFILE = 'BUILD_TASTE_PROFILE',
-  GET_PERSONALIZED_RECS = 'GET_PERSONALIZED_RECS',
-  GET_CURATOR_PROMPT_PREVIEW = 'GET_CURATOR_PROMPT_PREVIEW',
-
-  // Weekly Digest (aliases GET/REGENERATE_SUBSUME_DISPATCH declared above)
-  GET_WEEKLY_DIGEST = 'GET_WEEKLY_DIGEST',
-  REGENERATE_WEEKLY_DIGEST = 'REGENERATE_WEEKLY_DIGEST',
-
-  // Discovery Feed (free APIs)
-  GET_DISCOVERY_FEED = 'GET_DISCOVERY_FEED',
-
-  // Watch Alerts
-  CREATE_WATCH_ALERT = 'CREATE_WATCH_ALERT',
-  GET_WATCH_ALERTS = 'GET_WATCH_ALERTS',
-  DELETE_WATCH_ALERT = 'DELETE_WATCH_ALERT',
-  UPDATE_WATCH_ALERT = 'UPDATE_WATCH_ALERT',
-
-  // Data Sources
-  GET_FREE_DATA_SOURCE_STATUS = 'GET_FREE_DATA_SOURCE_STATUS',
+  GET_SYNC_STATUS = 'GET_SYNC_STATUS',
+  SYNC_NOW = 'SYNC_NOW',
 }
 
-export type FreeDataSourceId = 'trakt' | 'tvmaze' | 'wikidata';
-
-export interface FreeDataSourceStatus {
-  id: FreeDataSourceId;
-  configured: boolean;
-  working: boolean;
+/** What the recommender makes of a title. */
+export interface TasteRead {
+  /** What the owner would probably give it, out of 10. */
+  score: number;
+  /** False until there are enough ratings to be about them. */
+  personal: boolean;
+  reason: string;
+  /** The rated title the reason points to. */
+  because?: { mediaId: string; title: string; rating: number };
 }
 
-// ─── Message Payloads ────────────────────────────────────────────────
+export interface ShelfItem extends LibraryMediaPair {
+  taste: TasteRead;
+}
 
-export interface GetTitleDetailsRequest {
+export interface Shelf {
+  /** Unseen, the best match first. Anything half finished leads. */
+  next: ShelfItem[];
+  /** Finished or given up on, newest first. */
+  seen: ShelfItem[];
+  /** How many ratings the taste rests on. */
+  rated: number;
+  samples: number;
+}
+
+export interface Pick {
+  media: MediaItem;
+  taste: TasteRead;
+}
+
+export interface Picks {
+  items: Pick[];
+  from: 'ai' | 'taste';
+  /** Why the AI could not be asked, when it was meant to be. */
+  problem?: string;
+}
+
+/** A change to one journal entry. A field left out stays as it was; null clears it. */
+export interface EntryChange {
+  status?: LibraryStatus;
+  rating?: number | null;
+  loved?: Part[];
+  missed?: Part[];
+  again?: boolean | null;
+  notes?: string;
+}
+
+/** Everything taken out with a title, so it can be put back. */
+export interface RemovedEntry {
+  library: LibraryItem;
+  reflections: import('./catalogTypes').Reflection[];
+}
+
+/** What a page says a title is. It never includes the page's address. */
+export interface SpottedTitle {
   title: string;
-  yearGuess?: number;
-  typeGuess?: MediaType;
-}
-
-export interface AddToListRequest {
-  mediaItem: MediaItem;
-  type: MediaType;
-}
-
-export interface UpdateStatusRequest {
-  mediaId: string;
-  status: LibraryStatus;
-}
-
-export interface SetUserRatingRequest {
-  mediaId: string;
-  rating: number;
-}
-
-export interface SetUserTagsRequest {
-  mediaId: string;
-  tags: string[];
-}
-
-export interface SetUserNotesRequest {
-  mediaId: string;
-  notes: string;
-  emotionalRecall?: string;
-  atmosphere?: string;
-  lingeringThought?: string;
-  awe?: number;
-  melancholy?: number;
-  tension?: number;
-  warmth?: number;
-}
-
-export interface GetLibraryRequest {
-  status?: LibraryStatus;
-  type?: MediaType;
-  sortBy?: 'addedAt' | 'year' | 'rating' | 'userRating';
-  genre?: string;
-  yearRange?: { min: number; max: number };
-}
-
-export interface GetLibraryPageRequest {
-  limit: number;
-  offset: number;
-  type?: MediaType;
-}
-
-export interface RemoveFromLibraryRequest {
-  mediaId: string;
-}
-
-export interface CheckLibraryStatusRequest {
-  mediaId: string;
-}
-
-export interface CheckLibraryStatusResponse {
-  inLibrary: boolean;
-  status?: LibraryStatus;
-  userRating?: number;
-}
-
-export interface GetMediaItemsRequest {
-  mediaIds: string[];
-}
-
-export interface SearchTitlesRequest {
-  query: string;
-  type?: MediaType;
   year?: number;
-}
-
-export interface DiscoverySearchRequest {
-  query: string;
   type?: MediaType;
+  isbn?: string;
+  author?: string;
 }
 
-export interface GetRecommendationsRequest {
-  basedOnMediaId?: string;
+/** All a page's script is told about an entry. */
+export interface PageEntry {
+  mediaId: string;
+  title: string;
+  status: LibraryStatus;
+  rating?: number;
 }
 
-export interface GetLatestReleasesRequest {
-  type?: 'movie' | 'tv';
-}
-
-export interface GetContentPrefsRequest {
-  hostname: string;
-}
-
-/** Preferences exposed to the content script — no API keys or LLM secrets. */
 export interface ContentPrefs {
-  hoverCardsEnabled: boolean;
-  posterOverlaysEnabled: boolean;
-  screenplayDockEnabled: boolean;
-  detectionSensitivity: 'low' | 'medium' | 'high';
-  disabledDomains: string[];
-  domainDisabled: boolean;
-  detectScreenWorks: boolean;
-  detectBooks: boolean;
-  coverOverlaysEnabled: boolean;
+  hoverEnabled: boolean;
+}
+
+export type SyncState = 'off' | 'syncing' | 'synced' | 'waiting' | 'sign-in' | 'failed';
+
+export interface SyncStatus {
+  state: SyncState;
+  /** When both copies last agreed. */
+  at?: number;
+  email?: string;
+  problem?: string;
 }
 
 /**
@@ -484,6 +351,14 @@ export interface ImportLibraryData {
   creators?: import('./catalogTypes').Creator[];
   /** Cross-medium links (adaptation_of, companion_to, …). User-owned. */
   workRelations?: import('./catalogTypes').WorkRelation[];
+
+  /** When each title was taken out, so another device does not bring it back. */
+  removed?: Removal[];
+}
+
+export interface Removal {
+  mediaId: string;
+  at: number;
 }
 
 /**
@@ -494,8 +369,6 @@ export interface ImportLibraryData {
 export interface ImportGoodreadsCsvRequest {
   /** Full CSV file contents (local parse only). */
   csvText?: string;
-  /** Pre-parsed rows (skips CSV parse when provided). */
-  rows?: import('./goodreadsImport').GoodreadsImportRow[];
   /** Override default batch cap (tests only; production UI uses default). */
   cap?: number;
 }
@@ -526,116 +399,6 @@ export type SubsumeExportV2 = ImportLibraryData & {
   exportedAt: number;
 };
 
-export interface Recommendation {
-  mediaId: string;
-  explanation: string;
-  /** How this recommendation was discovered (catalog rule, web-grounded, cross-medium bridge). */
-  discoveryMode?: 'catalog' | 'web_grounded' | 'cross_medium';
-  /** Title of the library seed that bridges to this recommendation. */
-  seedTitle?: string;
-}
-
-export interface GroupedRecommendation {
-  seedTitle: string;
-  recommendations: Recommendation[];
-}
-
-/**
- * True when the payload is GroupedRecommendation[] (has nested recommendations[]).
- * Do not use `'seedTitle' in item` — flat Recommendation items may also carry seedTitle
- * (e.g. cross-medium bridges).
- */
-export function isGroupedRecommendationList(
-  data: unknown,
-): data is GroupedRecommendation[] {
-  if (!Array.isArray(data) || data.length === 0) return false;
-  const first = data[0];
-  if (typeof first !== 'object' || first === null) return false;
-  return (
-    'recommendations' in first &&
-    Array.isArray((first as GroupedRecommendation).recommendations)
-  );
-}
-
-export interface CreateWatchAlertRequest {
-  name: string;
-  type?: 'movie' | 'tv' | 'both' | 'book';
-  genres?: string[];
-  platforms?: string[];
-  keyword?: string;
-  /** Book alerts: match author name substring */
-  authorKeyword?: string;
-  /**
-   * Optional alert kinds (ReleaseAlert conceptually).
-   * Empty/omitted = no kind filter (any match that passes keyword/author/genre).
-   */
-  alertTypes?: WatchAlertKind[];
-  enabled?: boolean;
-}
-
-export interface DeleteWatchAlertRequest {
-  id: string;
-}
-
-export interface UpdateWatchAlertRequest {
-  alert: WatchAlert;
-}
-
-// ─── Phase 4 — Personalized Discovery Types ──────────────────────────
-
-export interface WatchProfileEntry {
-  title: string;
-  year: number;
-  genres: string[];
-  userRating: number;
-  noteExcerpt?: string;  // first 100 chars of notes if set
-  emotionalRecall?: string;
-  qualitativeExcerpt?: string;
-}
-
-export interface WatchProfile {
-  topRated: WatchProfileEntry[];   // userRating >= 8
-  liked: WatchProfileEntry[];      // userRating 6–7
-  disliked: WatchProfileEntry[];   // userRating <= 4
-  unrated: WatchProfileEntry[];    // watched but no rating, capped at 10
-  followedCreators: Array<{ name: string; role: CrewRole }>;
-  favoriteGenres: string[];
-  totalWatched: number;
-  /** Titles marked to-watch / wishlist — signals intent without implying taste yet. */
-  wishlist?: WatchProfileEntry[];
-}
-
-export interface PersonalizedRecommendation {
-  /** Catalog work id (TMDb / Open Library / other) — historical field name. */
-  tmdbId: string;
-  title: string;
-  year: number;
-  type: 'movie' | 'tv' | 'book';
-  posterUrl?: string;
-  ratings: MediaItem['ratings'];
-  reason: string;           // LLM-generated explanation
-  seedTitle?: string;       // which watched title connects to this
-  confidenceSignal: 'high' | 'medium' | 'low';
-}
-
-export type RecommendationFeedbackAction = 'save' | 'dismiss' | 'not_interested';
-
-export interface RecommendationFeedbackEntry {
-  workId: string;
-  action: RecommendationFeedbackAction;
-  at: number;
-}
-
-export interface SubmitRecommendationFeedbackRequest {
-  workId: string;
-  action: RecommendationFeedbackAction;
-}
-
-export interface RecommendationGroup {
-  seedTitle: string;
-  recommendations: PersonalizedRecommendation[];
-}
-
 // ─── Weekly Digest Types ─────────────────────────────────────────────
 
 /** Citation attached when a dispatch item used web search. */
@@ -661,33 +424,6 @@ export interface WeeklyDigest {
   generatedAt: number;
   items: WeeklyDigestItem[];
   llmGenerated: boolean;
-}
-
-// ─── Discovery Feed Types ────────────────────────────────────────────
-
-export type DiscoveryFeedSource = 'trakt' | 'tvmaze' | 'wikidata';
-
-export interface DiscoveryFeedItem {
-  id: string;
-  title: string;
-  year: number;
-  type: MediaType;
-  source: DiscoveryFeedSource;
-  reason: string;
-  posterUrl?: string;
-  rating?: number;
-  url?: string;
-}
-
-export interface DiscoveryFeed {
-  generatedAt: number;
-  items: DiscoveryFeedItem[];
-  trendingCount: number;
-  premiereCount: number;
-}
-
-export interface GetDiscoveryFeedRequest {
-  force?: boolean;
 }
 
 // ─── Watch Alert Types ─────────────────────────────────────────────────
@@ -725,11 +461,6 @@ export interface WatchAlert {
   enabled: boolean;
 }
 
-export interface WatchAlertMatch {
-  alert: WatchAlert;
-  media: MediaItem;
-}
-
 // ─── Generic Message Envelope ────────────────────────────────────────
 
 export interface ExtensionMessage<T = unknown> {
@@ -743,36 +474,5 @@ export interface ExtensionResponse<T = unknown> {
   error?: string;
 }
 
-/** Tab broadcast payloads sent from the background service worker to content scripts / UI. */
-export type BroadcastMessage =
-  | {
-      type: 'LIBRARY_UPDATED';
-      action: 'add' | 'update' | 'remove';
-      mediaId: string;
-      libraryItem?: LibraryItem;
-    }
-  | {
-      type: 'FILMMAKERS_UPDATED';
-      action: 'sync' | 'follow' | 'unfollow';
-      personId: string;
-    };
-
-export interface PosterMatch {
-  tmdbId: string;
-  title: string;
-  year: number;
-  type: MediaType;
-  posterPath: string | null;
-  ratings: MediaItem['ratings'];
-  inLibrary: boolean;
-  libraryStatus?: LibraryItem['status'];
-  userRating?: number;
-}
-
-export interface SystemLog {
-  timestamp: number;
-  level: 'info' | 'warn' | 'error';
-  message: string;
-  details?: unknown;
-}
-
+/** Sent from the background to every open page of Subsume. */
+export type BroadcastMessage = { type: 'SHELF_CHANGED' } | { type: 'SYNC_CHANGED'; status: SyncStatus };

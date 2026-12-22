@@ -1,6 +1,6 @@
 {
   "name": "subsume",
-  "version": "0.3.0",
+  "version": "0.8.0",
   "private": true,
   "description": "Private movie & book journal for Chrome. Save what stayed with you while you browse.",
   "type": "module",
@@ -12,7 +12,10 @@
     "build": "vite build && vite build --config vite.content.config.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src --max-warnings 0",
-    "ci": "npm run typecheck && npm run lint && npm test && npm run build",
+    "check:design": "node scripts/check-design.mjs",
+    "icons": "node scripts/phosphor.mjs",
+    "titles": "node scripts/known-titles.mjs",
+    "ci": "npm run typecheck && npm run lint && npm run check:design && npm test && npm run build",
     "zip": "cd dist && zip -r ../subsume.zip .",
     "package": "npm run build && node scripts/package-extension.mjs",
     "test": "vitest run",
@@ -21,28 +24,25 @@
     "lint:eslint": "npm run lint",
     "verify-package": "node scripts/verify-package.mjs",
     "release-check": "npm run ci && npm run package && node scripts/verify-package.mjs",
-    "validate:seed-people": "node scripts/validate-seed-people.mjs",
-    "smoke": "npm run build && python3 scripts/smoke_extension.py",
-    "audit:pages": "npm run build && python3 scripts/audit_pages.py"
+    "smoke": "npm run build && python3 scripts/smoke_extension.py"
   },
   "dependencies": {
     "idb": "^8.0.0",
-    "preact": "^10.25.0",
-    "preact-router": "^4.1.2",
-    "uuid": "^11.1.0"
+    "preact": "^10.25.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@phosphor-icons/core": "^2.1.1",
     "@preact/preset-vite": "^2.10.5",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/preact": "^3.2.4",
     "@types/chrome": "^0.0.287",
-    "@types/uuid": "^10.0.0",
     "@vitest/coverage-v8": "^4.1.9",
     "esbuild": "^0.28.1",
     "eslint": "^10.7.0",
     "fake-indexeddb": "^6.0.0",
     "jsdom": "^24.0.0",
+    "postcss": "^8.5.15",
     "typescript": "^5.7.0",
     "typescript-eslint": "^8.64.0",
     "vite": "^8.0.16",

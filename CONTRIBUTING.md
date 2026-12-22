@@ -19,12 +19,12 @@ To load the extension into Chrome:
 
 ## Testing
 
-Before submitting a pull request, run the same gate CI runs (typecheck, ESLint with zero warnings, tests, build):
+Before submitting a pull request, run the same gate CI runs (types, ESLint with zero warnings, design check, tests, build):
 ```bash
 npm run ci
 ```
 
-For changes to the content script, background messaging or capture flow, also run the real-browser smoke test (needs the Python `playwright` package):
+For changes to the interface, the content script or background messaging, also run the real-browser smoke test (needs the Python `playwright` package):
 ```bash
 npm run smoke
 ```
@@ -34,12 +34,10 @@ npm run smoke
 Before merging UI, security, or capture-flow changes, confirm:
 
 - [ ] **Google Drive OAuth** — production client ID lives in `src/shared/googleDriveOAuth.ts` (not a manifest placeholder). The manifest `key` pins extension ID `ehbkfdgpbemaimepgeeflenhbbpgokoj` for the registered redirect URI. Forks need their own Web OAuth client; see `docs/GOOGLE_DRIVE_SETUP.md`. Broad `content_scripts` matches are intentional and documented in `store/MANIFEST_NOTES.md`.
-- [ ] **`emotionalRecall` capture flow** — Poetic Capture Canvas persists `emotionalRecall` via `SET_USER_NOTES`; run `npm run test -- tests/captureToLibrary.test.ts tests/poeticCaptureCanvas.test.tsx tests/libraryHandlers.test.ts`.
-- [ ] **`sendMessage` error handling** — Typed IPC rejects `success: false`, missing responses, and `chrome.runtime.lastError`; run `npm run test -- tests/sendMessage.test.ts`.
-- [ ] **Security regression tests** — Message allowlist, API-key stripping, and poster budget caps still pass:
-  ```bash
-  npm run test -- tests/messageRouter.test.ts tests/contentPrefs.test.ts tests/posterBudget.test.ts tests/screenplayDock.test.ts
-  ```
+- [ ] **Look and movement** follow [`DESIGN.md`](./DESIGN.md); `npm run check:design` passes.
+- [ ] **What web pages may ask for** has not grown by accident: `npx vitest run tests/messageRouter.test.ts tests/pages.test.ts tests/content`.
+- [ ] **Sync and restore** still lose nothing: `npx vitest run tests/sync.test.ts tests/backupRoundTrip.test.ts`.
+- [ ] **Permissions or data practices** that changed are in `store/PERMISSIONS.md` and both privacy files.
 
 ## Pull Request Process
 

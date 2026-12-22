@@ -33,6 +33,7 @@ function mergeScreen(
     medium: screenKind === 'tv' ? 'tv' : 'movie',
     screenKind,
     title: a.title.length >= b.title.length ? a.title : b.title,
+    partName: a.partName ?? b.partName,
     year: a.year ?? b.year,
     imageUrl: a.imageUrl || b.imageUrl,
     sourcePageUrl: a.sourcePageUrl || b.sourcePageUrl,

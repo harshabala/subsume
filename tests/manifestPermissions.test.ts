@@ -21,8 +21,10 @@ function sourceText(dir: string): string {
 const USAGE: Record<string, RegExp> = {
   storage: /chrome\.storage\./,
   alarms: /chrome\.alarms\./,
-  notifications: /chrome\.notifications\./,
+  contextMenus: /chrome\.contextMenus\./,
   identity: /chrome\.identity\./,
+  // The popup reads the title of the tab it was opened on, and only then.
+  activeTab: /chrome\.tabs\.query\(/,
 };
 
 describe('manifest permissions', () => {
@@ -40,7 +42,9 @@ describe('manifest permissions', () => {
     }
   });
 
-  it('does not request activeTab (no chrome.scripting / action click handler uses it)', () => {
-    expect(manifest.permissions).not.toContain('activeTab');
+  it('cannot read tabs or browsing history', () => {
+    for (const permission of ['tabs', 'history', 'webNavigation', 'scripting']) {
+      expect(manifest.permissions).not.toContain(permission);
+    }
   });
 });

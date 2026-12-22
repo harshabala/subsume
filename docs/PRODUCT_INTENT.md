@@ -1,23 +1,22 @@
 # Product intent
 
-**Decision (2026-08-11):** Subsume is a **product**, not a portfolio-only demo.
+Subsume is a journal for people who care about films, series and books more than the people who sell them do.
 
-## Path
+Public scores get bought, brigaded and nudged by whoever made the thing. The only score that predicts what you
+will love is yours. So Subsume asks for the few things that explain your taste, shows your score against everyone
+else's, and picks what to watch or read next from that.
 
-- **Free core forever on this device** — archive, capture, discovery plaques, weekly local selection, export/import. Zero API keys still works for the offline-first loop.
-- **Optional paid private backup later** — encrypted Drive (or equivalent) as a paid option when/if shipping; **not implemented** as checkout today. Optional free Drive appData backup remains a user-connected feature when configured.
-- **Never sell user data** — no Subsume cloud taste graph for resale; library and reflections stay on-device unless the user exports or connects their own backup.
+## What it does
 
-## What we will not do
+- **Add from anywhere.** Rest on a title on any page and add it.
+- **Keep a journal.** A score, what worked and what did not, whether you would go back, and your own words.
+- **Pick the next one.** The best unseen title on your shelf comes first, with the reason. This runs on your device.
+  A key for your own AI adds suggestions from outside it.
+- **Never lose it.** Connected to Google Drive, it saves itself.
 
-- Fake checkout or phantom premium gates
-- Require cloud accounts for the core journal loop
-- Monetize by selling library contents or notes
+## What it will not do
 
-## Related
-
-- User-facing Backup copy: Settings → Backup & sync (`BACKUP_SECTION_PITCH` in `src/shared/productCopy.ts`)
-- Honest paid-backup scaffold: Settings → Backup & sync → “Encrypted private backup (coming soon)” (`PAID_BACKUP_ROW_*` in `src/shared/productCopy.ts`). Local “notify me” flag only — no email, no checkout.
-- Export completeness & switching-cost position: [`docs/EXPORT_MOAT.md`](./EXPORT_MOAT.md)
-- Short product pointer: [`PRODUCT.md`](../PRODUCT.md)
-- Privacy: [`docs/PRIVACY.md`](./PRIVACY.md)
+- Run a server that holds anyone's journal.
+- Record which pages you visit.
+- Take money, or data, from anyone whose work it scores.
+- Add a page when the shelf will do.

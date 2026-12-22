@@ -42,9 +42,11 @@ describe('no third-party fonts', () => {
     expect(scan(walk(join(root, 'src')))).toEqual([]);
   });
 
-  it('self-hosted fonts are bundled locally', () => {
-    const dir = join(root, 'src/assets/fonts');
-    expect(readdirSync(dir).filter((f) => f.endsWith('.woff2')).length).toBeGreaterThanOrEqual(9);
+  it('bundles every font it declares, and declares every font it bundles', () => {
+    const css = readFileSync(join(root, 'src/styles/fonts.css'), 'utf8');
+    const declared = [...css.matchAll(/fonts\/([\w-]+\.woff2)/g)].map((match) => match[1]);
+    const bundled = readdirSync(join(root, 'src/assets/fonts')).filter((f) => f.endsWith('.woff2'));
+    expect(declared.sort()).toEqual(bundled.sort());
   });
 
   it.runIf(existsSync(join(root, 'dist')))('built dist/ has no remote font references', () => {

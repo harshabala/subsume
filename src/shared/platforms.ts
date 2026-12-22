@@ -30,7 +30,3 @@ export function formatPlatformName(providerName: string): string {
   );
   return fuzzy?.name ?? providerName;
 }
-
-export function getPlatformNameById(id: string): string | undefined {
-  return AVAILABLE_PLATFORMS.find((p) => p.id === id)?.name;
-}

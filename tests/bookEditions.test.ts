@@ -99,7 +99,7 @@ describe('edition reconciliation product copy', () => {
     expect(EDITIONS_SECTION_TITLE).toBe('Editions');
     expect(USE_AS_PREFERRED_EDITION_LABEL).toBe('Use as preferred');
     expect(PREFERRED_EDITION_BADGE).toBe('Preferred');
-    expect(EDITIONS_SHARE_ARCHIVE_NOTE).toMatch(/share one archive relationship/i);
-    expect(EDITIONS_SHARE_ARCHIVE_NOTE).toMatch(/does not merge separate catalog works/i);
+    expect(EDITIONS_SHARE_ARCHIVE_NOTE).toMatch(/share one status, rating, and reflection/i);
+    expect(EDITIONS_SHARE_ARCHIVE_NOTE).toMatch(/only marks which one/i);
   });
 });

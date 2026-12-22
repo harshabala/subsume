@@ -43,12 +43,6 @@ export function legacyIntentToV2(intent: SanctuaryIntent | undefined): Sanctuary
   return intent;
 }
 
-export function intentV2ToLegacy(intent: SanctuaryIntentV2 | undefined): SanctuaryIntent | undefined {
-  if (!intent) return undefined;
-  if (intent === 'return_soon') return 'revisit_this_month';
-  return intent;
-}
-
 export function defaultIntentForStatus(status: RelationshipStatus): SanctuaryIntentV2 {
   switch (status) {
     case 'completed':
@@ -91,45 +85,9 @@ export function legacyStatusLabel(status: LibraryStatus, medium: WorkMedium | 'm
   return statusLabel(legacyStatusToRelationship(status), medium === 'book' ? 'book' : medium);
 }
 
-export const INTENT_LABELS_V2: Record<SanctuaryIntentV2, string> = {
-  keep_memory: 'Keep This Memory',
-  return_soon: 'Return Soon',
+/** Why a title is kept. */
+export const INTENT_LABELS: Record<SanctuaryIntent, string> = {
+  keep_memory: 'Keep this memory',
+  revisit_this_month: 'Return soon',
   wishlist: 'Wishlist',
 };
-
-export const EMOTION_LABELS_BY_MEDIUM: Record<
-  WorkMedium | 'neutral',
-  Record<'awe' | 'melancholy' | 'tension' | 'warmth', string>
-> = {
-  movie: {
-    awe: 'Awe · the sublime frame',
-    melancholy: 'Melancholy · sorrow in the cut',
-    tension: 'Tension · the held breath',
-    warmth: 'Warmth · afterglow and return',
-  },
-  tv: {
-    awe: 'Awe · the sublime frame',
-    melancholy: 'Melancholy · sorrow in the cut',
-    tension: 'Tension · the held breath',
-    warmth: 'Warmth · afterglow and return',
-  },
-  book: {
-    awe: 'Awe · the world it opened',
-    melancholy: 'Melancholy · what lingered between the lines',
-    tension: 'Tension · the pull to turn the page',
-    warmth: 'Warmth · the company it kept',
-  },
-  neutral: {
-    awe: 'Sense of wonder',
-    melancholy: 'Melancholy',
-    tension: 'Tension',
-    warmth: 'Warmth',
-  },
-};
-
-export function emotionLabel(
-  key: 'awe' | 'melancholy' | 'tension' | 'warmth',
-  medium: WorkMedium
-): string {
-  return EMOTION_LABELS_BY_MEDIUM[medium][key];
-}

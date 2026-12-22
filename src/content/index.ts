@@ -1,226 +1,177 @@
 /**
- * Subsume Content Script Entry Point
- *
- * Scans pages for movie/TV references, attaches hover cards to text
- * detections, and injects rating badges on poster images.
+ * Runs on web pages. When the pointer rests on a film, a series or a book, a small button offers
+ * to add it. Pages are never scanned: only what is under the pointer is read, on this device.
  */
-
-import { scanPage, startObserving, stopObserving, scanImages, setImageScanConfig, DetectedTitle } from './scanner';
-import { detectCatalogRegions } from './catalogDetector';
-import { detectBookCandidates, HIGH_CONFIDENCE } from './bookDetection';
-import { detectScreenPageCandidates } from './screenDetection';
-import { HoverCardManager } from './hoverCard';
-import { MuseumPlaqueManager as PosterBadgeManager } from './overlay';
-import { BookPlaqueManager, findBookPlaqueAnchor } from './bookOverlay';
-import { AuteurScreenplayDock } from './dock';
+import { h, render } from 'preact';
 import { sendMessage } from '@/shared/messages';
-import { MessageType, PosterMatch, ContentPrefs, type MediaItem } from '@/shared/types';
-import type { DetectionCandidate } from '@/shared/catalogTypes';
-import { logger } from '@/shared/logger';
-import './content.css';
+import { setupShadowStyles } from '@/shared/shadowTokens';
+import { MessageType } from '@/shared/types';
+import { attachClosedShadow } from './closedShadow';
+import { Pill } from './Pill';
+import css from './pill.css?inline';
+import { readAt, spotUnder, type Spot } from './spot';
 
-/** Consider at most this many high-confidence book candidates for plaques. */
-const MAX_BOOK_PLAQUE_CANDIDATES = 8;
-/** Cap Open Library / catalog resolves per page load. */
-const MAX_BOOK_RESOLVE_CALLS = 5;
+const REST = 180;
+const GRACE = 420;
+const LEAVE = 240;
+const MARGIN = 8;
+const PILL = { width: 120, height: 36 };
 
-let hoverManagerRef: HoverCardManager | null = null;
-let badgeManagerRef: PosterBadgeManager | null = null;
-let bookPlaqueManagerRef: BookPlaqueManager | null = null;
-let dockManagerRef: AuteurScreenplayDock | null = null;
+let allowed: Promise<boolean> | null = null;
+let host: HTMLElement | null = null;
+let shadow: ShadowRoot;
+let mount: HTMLElement;
+let current: Spot | null = null;
+/** The button is for some words in a longer text, so leaving those words is leaving it. */
+let isInWords = false;
+let isBusy = false;
+let isOver = false;
+let resting: number | undefined;
+let still: number | undefined;
+let leaving: number | undefined;
+let pointer = { x: 0, y: 0 };
 
-function teardownContentScript(): void {
-  stopObserving();
-  hoverManagerRef?.destroy();
-  hoverManagerRef = null;
-  badgeManagerRef?.destroy();
-  badgeManagerRef = null;
-  bookPlaqueManagerRef?.destroy();
-  bookPlaqueManagerRef = null;
-  dockManagerRef?.destroy();
-  dockManagerRef = null;
+const mayOffer = () =>
+  (allowed ??= sendMessage(MessageType.GET_CONTENT_PREFS, { hostname: location.hostname }).then(
+    ({ data }) => data.hoverEnabled,
+    () => {
+      allowed = null; // Asked again on the next title.
+      return false;
+    },
+  ));
+
+function ensureHost(): HTMLElement {
+  if (host?.isConnected) return host;
+  host = document.createElement('subsume-pill');
+  Object.assign(host.style, { all: 'initial', colorScheme: 'dark', position: 'fixed', zIndex: '2147483647', left: '0', top: '0' });
+  shadow = attachClosedShadow(host);
+  setupShadowStyles(shadow, css);
+  mount = document.createElement('div');
+  shadow.append(mount);
+  host.addEventListener('pointerenter', () => {
+    isOver = true;
+    window.clearTimeout(leaving);
+  });
+  host.addEventListener('pointerleave', () => {
+    isOver = false;
+    hideSoon();
+  });
+  document.documentElement.append(host);
+  return host;
 }
 
-type ResolvePageCandidateResult =
-  | {
-      resolved: true;
-      media: MediaItem;
-      inLibrary?: boolean;
-      libraryStatus?: string;
-    }
-  | { resolved: false; reason?: string };
-
-/**
- * Resolve high-confidence book candidates and attach sanctuary plaques.
- * Mid-band confidence (0.65–0.84) is intentionally skipped (no auto-plaque).
- * Only minimal DetectionCandidate fields are sent — never full page HTML.
- */
-async function resolveAndAttachBookPlaques(
-  candidates: DetectionCandidate[],
-  manager: BookPlaqueManager
-): Promise<void> {
-  const high = candidates
-    .filter((c) => c.confidence >= HIGH_CONFIDENCE)
-    .slice(0, Math.min(MAX_BOOK_PLAQUE_CANDIDATES, MAX_BOOK_RESOLVE_CALLS));
-
-  for (const candidate of high) {
-    try {
-      const res = await sendMessage<DetectionCandidate, ResolvePageCandidateResult>(
-        MessageType.RESOLVE_PAGE_CANDIDATE,
-        candidate
-      );
-      if (!res.success || !res.data || !res.data.resolved || !res.data.media) {
-        continue;
-      }
-      const { media, inLibrary, libraryStatus } = res.data;
-      const anchor = findBookPlaqueAnchor(candidate) ?? document.documentElement;
-      manager.attachNear(anchor, {
-        mediaId: media.id,
-        title: media.canonicalTitle || candidate.title || 'Untitled',
-        authors: media.authors ?? candidate.authorOrCreator,
-        year: media.year ?? candidate.year,
-        inLibrary: Boolean(inLibrary),
-        status: libraryStatus,
-        media,
-      });
-    } catch (err) {
-      logger.warn('[Subsume] Book candidate resolve skipped:', err);
-    }
+/** On a picture it sits in the corner. On words it sits just above where the pointer is. */
+function place(element: Element): { left: number; top: number; from: string } {
+  const clampLeft = (left: number) => Math.min(Math.max(MARGIN, left), innerWidth - PILL.width - MARGIN);
+  if (element.matches('img')) {
+    const box = element.getBoundingClientRect();
+    const top = Math.min(Math.max(box.top, 0) + MARGIN, innerHeight - PILL.height - MARGIN);
+    return { left: clampLeft(box.left + MARGIN), top, from: '0% 0%' };
   }
+  const lines = [...element.getClientRects()];
+  const line = lines.find(({ top, bottom }) => pointer.y >= top - 2 && pointer.y <= bottom + 2) ?? element.getBoundingClientRect();
+  const isRoomAbove = line.top > PILL.height + MARGIN * 2;
+  return {
+    left: clampLeft(Math.min(pointer.x, line.right) - 18),
+    top: isRoomAbove ? line.top - PILL.height - 2 : line.bottom + 2,
+    from: isRoomAbove ? '18px 100%' : '18px 0%',
+  };
 }
 
-async function init(): Promise<void> {
-  teardownContentScript();
+function show(spot: Spot): void {
+  window.clearTimeout(leaving);
+  current = spot;
+  isInWords = false;
+  const element = ensureHost();
+  const { left, top, from } = place(spot.element);
+  render(null, mount);
+  element.removeAttribute('data-open');
+  Object.assign(element.style, { left: `${left}px`, top: `${top}px`, visibility: 'visible' });
+  mount.style.setProperty('--from', from);
+  render(h(Pill, { title: spot.title, onBusy: (busy: boolean) => { isBusy = busy; if (!busy) hideSoon(3000); } }), mount);
+  void element.offsetWidth; // Drawn small first, so there is something to spring from.
+  element.setAttribute('data-open', '');
+}
 
-  logger.log('[Subsume] Content script loaded.');
+async function offer(spot: Spot | null): Promise<void> {
+  if (spot && spot.element !== current?.element && (await mayOffer())) show(spot);
+}
 
-  const hostname = window.location.hostname;
+function hide(): void {
+  if (!host || !current) return;
+  current = null;
+  host.removeAttribute('data-open');
+  leaving = window.setTimeout(() => {
+    render(null, mount);
+    host!.style.visibility = 'hidden';
+  }, LEAVE);
+}
 
-  const prefsRes = await sendMessage<{ hostname: string }, ContentPrefs>(
-    MessageType.GET_CONTENT_PREFS,
-    { hostname }
-  );
+function hideSoon(after = GRACE): void {
+  window.clearTimeout(leaving);
+  leaving = window.setTimeout(() => {
+    if (!isOver && !isBusy) hide();
+  }, after);
+}
 
-  const prefs = prefsRes.success ? prefsRes.data : null;
-
-  // Default discovery features on; only disable when prefs explicitly say so.
-  const hoverEnabled = prefs?.hoverCardsEnabled ?? true;
-  const overlaysEnabled = prefs?.posterOverlaysEnabled ?? true;
-  const coverOverlaysEnabled = prefs?.coverOverlaysEnabled ?? true;
-  const dockEnabled = prefs?.screenplayDockEnabled ?? false;
-  const sensitivity = prefs?.detectionSensitivity || 'medium';
-
-  if (prefs?.domainDisabled) {
-    logger.log(`[Subsume] Domain ${hostname} is blacklisted. Exiting.`);
-    return;
-  }
-
-  const pageUrl = new URL(window.location.href);
-
-  // Book detection on arbitrary pages (JSON-LD, ISBN, adapters, heuristics).
-  // High confidence (≥0.85) only: resolve + plaque when cover overlays on.
-  // Mid-band (0.65–0.84) is detected but not auto-plaqued (precision first).
-  const detectBooksEnabled = prefs?.detectBooks !== false;
-  if (detectBooksEnabled) {
-    try {
-      const bookCandidates = detectBookCandidates(document, pageUrl);
-      logger.log(`[Subsume] Book detection found ${bookCandidates.length} candidate(s).`);
-      if (coverOverlaysEnabled) {
-        bookPlaqueManagerRef = new BookPlaqueManager();
-        void resolveAndAttachBookPlaques(bookCandidates, bookPlaqueManagerRef);
-      }
-    } catch (err) {
-      logger.error('[Subsume] Book detection failed:', err);
+document.addEventListener(
+  'pointerover',
+  (event) => {
+    // The first of the path is the real element, even inside a site's own components.
+    const [target] = event.composedPath();
+    if (event.pointerType !== 'mouse' || !(target instanceof Element) || event.target === host) return;
+    pointer = { x: event.clientX, y: event.clientY };
+    window.clearTimeout(resting);
+    if (current && (current.element === target || current.element.contains(target))) {
+      window.clearTimeout(leaving);
+      return;
     }
+    if (current) hideSoon();
+    resting = window.setTimeout(async () => {
+      if (isBusy || isOver) return;
+      await offer(spotUnder(target, new URL(location.href)));
+    }, REST);
+  },
+  { passive: true, capture: true },
+);
+/** Reads the words themselves once the pointer stops, for titles that have no link or year to go by. */
+async function readWords(target: Element): Promise<void> {
+  if (isBusy || isOver || (current && !isInWords) || spotUnder(target, new URL(location.href))) return;
+  const { x, y } = pointer;
+  const { spot, hunch } = readAt(x, y, target);
+  let found = spot;
+  if (hunch && (await mayOffer())) {
+    const { phrases, isAboutBooks, element } = hunch;
+    const title = await sendMessage(MessageType.KNOWN_TITLE, { phrases, isAboutBooks }).then(({ data }) => data, () => null);
+    found = title && { title, element };
   }
-
-  // Screen title-page detection (JSON-LD Movie/TVSeries + domain adapters).
-  // Used for diagnostics and future plaques; does not lower book confidence gates.
-  // Documentaries classify as screenKind=documentary (storage medium remains movie).
-  const detectScreenEnabled = prefs?.detectScreenWorks !== false;
-  if (detectScreenEnabled) {
-    try {
-      const screenCandidates = detectScreenPageCandidates(document, pageUrl);
-      if (screenCandidates.length > 0) {
-        const top = screenCandidates[0];
-        logger.log(
-          `[Subsume] Screen page detection: "${top.title}" (${top.screenKind}, conf=${top.confidence.toFixed(2)}, n=${screenCandidates.length})`
-        );
-      }
-    } catch (err) {
-      logger.error('[Subsume] Screen page detection failed:', err);
-    }
-  }
-
-  if (!hoverEnabled && !overlaysEnabled && !dockEnabled && !coverOverlaysEnabled) {
-    logger.log('[Subsume] Page scanning and dock disabled in preferences. Exiting.');
-    return;
-  }
-
-  if (dockEnabled) {
-    dockManagerRef = new AuteurScreenplayDock();
-    dockManagerRef.mount();
-  }
-
-  const catalogRegions = detectCatalogRegions(document.body);
-  const highConfidenceRegions = catalogRegions.filter((r) => r.confidence === 'high');
-  const catalogMode = highConfidenceRegions.length > 0;
-
-  if (overlaysEnabled) {
-    badgeManagerRef = new PosterBadgeManager();
-
-    const onPosterMatch = (img: HTMLImageElement, match: PosterMatch) => {
-      badgeManagerRef?.attachBadge(img, match);
-    };
-
-    setImageScanConfig(sensitivity, onPosterMatch, catalogMode);
-
-    const runInitialPosterScan = async (): Promise<void> => {
-      if (catalogMode) {
-        logger.log(
-          `[Subsume] Catalog page detected (${highConfidenceRegions.length} region(s)); prioritizing poster scan.`
-        );
-        for (const region of highConfidenceRegions) {
-          await scanImages(sensitivity, onPosterMatch, region.element, { catalogMode: true });
-        }
-      }
-
-      await scanImages(sensitivity, onPosterMatch, document.body, { catalogMode });
-    };
-
-    runInitialPosterScan().catch((err) => {
-      logger.error('[Subsume] Initial poster scan failed:', err);
-    });
-  }
-
-  if (hoverEnabled) {
-    hoverManagerRef = new HoverCardManager();
-
-    const attachHoverListeners = (titles: DetectedTitle[]): void => {
-      for (const detected of titles) {
-        hoverManagerRef!.attachToElement(detected.element, detected.title, detected.yearGuess);
-      }
-    };
-
-    const initialTitles = scanPage();
-    if (initialTitles.length > 0) {
-      logger.log(`[Subsume] Found ${initialTitles.length} title(s) on page.`);
-      attachHoverListeners(initialTitles);
-    }
-
-    startObserving((newTitles) => {
-      logger.log(`[Subsume] Found ${newTitles.length} new title(s) via mutation.`);
-      attachHoverListeners(newTitles);
-    });
-  } else if (overlaysEnabled) {
-    startObserving(() => {});
+  if (pointer.x !== x || pointer.y !== y || isBusy || isOver) return; // It has moved on.
+  if (!found) {
+    if (current) hideSoon();
+  } else if (found.title.title !== current?.title.title && (await mayOffer())) {
+    show(found);
+    isInWords = true;
   }
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', init);
-} else {
-  init();
-}
-
-window.addEventListener('pagehide', teardownContentScript);
+document.addEventListener(
+  'pointermove',
+  (event) => {
+    pointer = { x: event.clientX, y: event.clientY };
+    window.clearTimeout(still);
+    const [target] = event.composedPath();
+    if (event.pointerType !== 'mouse' || event.buttons || !(target instanceof Element) || event.target === host) return;
+    // Moving along a sentence never leaves its paragraph, so this waits for the pointer to stop.
+    still = window.setTimeout(() => void readWords(target), REST);
+  },
+  { passive: true, capture: true },
+);
+document.addEventListener(
+  'scroll',
+  () => {
+    window.clearTimeout(resting);
+    window.clearTimeout(still);
+    if (!isBusy) hide();
+  },
+  { passive: true, capture: true },
+);

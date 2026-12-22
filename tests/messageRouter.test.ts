@@ -16,9 +16,9 @@ describe('createMessageRouter content-script allowlist', () => {
 
   function installRouter() {
     const handlers = {
-      [MessageType.CHECK_LIBRARY_STATUS]: async () => ({ inLibrary: false }),
-      [MessageType.GET_LIBRARY]: async () => [{ library: { mediaId: 'tmdb_movie_1' }, media: {} }],
-      [MessageType.GET_FULL_PREFERENCES]: async () => ({ region: 'US' }),
+      [MessageType.CHECK_TITLE]: async () => ({ inLibrary: false }),
+      [MessageType.GET_SHELF]: async () => [{ library: { mediaId: 'tmdb_movie_1' }, media: {} }],
+      [MessageType.GET_PREFERENCES]: async () => ({ region: 'US' }),
       [MessageType.EXPORT_LIBRARY]: async () => ({ library: [], media: [] }),
       [MessageType.SET_PREFERENCES]: async () => ({ updated: true }),
       [MessageType.GET_CONTENT_PREFS]: async () => ({ hoverCardsEnabled: true }),
@@ -45,7 +45,7 @@ describe('createMessageRouter content-script allowlist', () => {
   });
 
   it('allows messages from extension origin', async () => {
-    const response = await dispatchMessage(MessageType.GET_LIBRARY, {
+    const response = await dispatchMessage(MessageType.GET_SHELF, {
       url: `${extensionOrigin}ui/index.html`,
     });
 
@@ -56,7 +56,7 @@ describe('createMessageRouter content-script allowlist', () => {
   });
 
   it.each([
-    MessageType.GET_FULL_PREFERENCES,
+    MessageType.GET_PREFERENCES,
     MessageType.EXPORT_LIBRARY,
     MessageType.SET_PREFERENCES,
   ])('blocks %s from non-extension content-script origin', async (type) => {
@@ -75,22 +75,22 @@ describe('createMessageRouter content-script allowlist', () => {
     warnSpy.mockRestore();
   });
 
-  it('allows CHECK_LIBRARY_STATUS from content-script origin', async () => {
-    const response = await dispatchMessage(MessageType.CHECK_LIBRARY_STATUS, {
+  it('allows CHECK_TITLE from content-script origin', async () => {
+    const response = await dispatchMessage(MessageType.CHECK_TITLE, {
       url: contentScriptUrl,
     });
 
     expect(response).toEqual({ success: true, data: { inLibrary: false } });
   });
 
-  it('blocks GET_LIBRARY from content-script origin', async () => {
-    const response = await dispatchMessage(MessageType.GET_LIBRARY, {
+  it('blocks GET_SHELF from content-script origin', async () => {
+    const response = await dispatchMessage(MessageType.GET_SHELF, {
       url: contentScriptUrl,
     });
 
     expect(response).toEqual({
       success: false,
-      error: `Unauthorized message type for this origin: ${MessageType.GET_LIBRARY}`,
+      error: `Unauthorized message type for this origin: ${MessageType.GET_SHELF}`,
     });
   });
 });

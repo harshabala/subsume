@@ -1,16 +1,14 @@
-# Subsume Cinema Voice Guide
+# Voice
 
-**Register:** A private picture palace and archive — not a tracker, not a spreadsheet.
+Subsume talks like the person at the ticket window who has seen everything twice: short, dry, on your side,
+never selling.
 
-**Tone:** Calm, literary, humane. Words drawn from cinema's past (celluloid, reel, dossier), present (projection, screening, premiere), and future (anticipated, programme, discoveries yet unspooled).
+- **Say what happens.** "Seen it", "Take it off", "Save a copy". A button never needs a second reading.
+- **Have a view, but never about the owner's taste.** "They loved it. You were not fooled" is on their side.
+- **Say why.** A pick always comes with its reason: who made it, and what you gave their last one.
+- **Errors say what went wrong and what to do.** No jokes, no codes.
+- **Be plain about privacy**, in the place where it matters, not only in a policy.
+- **Leave out** vault, dossier, ledger, sanctuary, inscribe and reflection. They made people translate.
+- **Sentence case**, no exclamation marks, no em-dashes.
 
-**Rules:**
-- Primary nav stays scannable (Discovery, Archive, Settings) but subtitles and empty states carry the poetry.
-- Buttons stay actionable: "Save reflection", "Add to archive" — not jargon-only.
-- Settings and errors stay plain; section leads can be cinematic.
-- Avoid military/telegraph voice (surveillance, dispatch, rescind) — prefer house-manager / curator voice (programme, enrol, marquee, projection).
-- Emotional copy centers the human: what stayed with you, afterglow, resonance, memory.
-- No em-dashes in new copy; use commas or middots.
-
-**Lexicon (rotate, do not stack):**
-projection · reel · frame · marquee · programme · premiere · auteur · luminary · celluloid · silver screen · picture palace · dossier · ledger · inscription · resonance · afterglow · screening · repertoire · vault · montage · mise-en-scène · anticipated · now showing · house lights
+The lines that change with what you do live in [`src/ui/lib/voice.ts`](../src/ui/lib/voice.ts).

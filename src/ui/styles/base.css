@@ -1,0 +1,184 @@
+/* Reset, element defaults and the two preferences every surface honours.
+   Shared by the app and the popup. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  overscroll-behavior: none;
+  background: var(--bg);
+  color: var(--ink);
+  font: var(--w-regular) var(--fs-md) / 1.55 var(--font-ui);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: var(--w-regular);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+h1,
+h2 {
+  letter-spacing: var(--tr-display);
+}
+
+p {
+  text-wrap: pretty;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+a {
+  color: var(--ink);
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--hair-2);
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  min-height: var(--control-h);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: var(--bg);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-md);
+  transition: border-color var(--t-hover) var(--ease-out);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--ink-3);
+}
+
+fieldset {
+  min-width: 0;
+  border: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+
+/* The owner's own writing gets the typewriter, everywhere. */
+.own-words {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+textarea {
+  display: block;
+  resize: none;
+}
+
+/* The small print under or beside a name. */
+.facts {
+  color: var(--ink-3);
+  font-size: var(--fs-sm);
+  font-weight: var(--w-regular);
+}
+
+.word {
+  display: inline-block;
+}
+
+/* Words on their way from one screen to the next. */
+.air {
+  position: fixed;
+  z-index: 1; /* Behind the poster they pass. */
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.travelling {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.travelling[hidden] {
+  display: none;
+}
+
+.wordmark {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  letter-spacing: var(--tr-display);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The lights going up or down. */
+::view-transition-group(root) {
+  animation-duration: var(--t-enter);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Nothing travels, but nothing blinks into place either. */
+  .detail,
+  .tray-content,
+  .caption {
+    animation: appear var(--t-hover) var(--ease-out) !important;
+  }
+}

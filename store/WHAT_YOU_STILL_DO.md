@@ -1,10 +1,10 @@
 # What only you can finish (human / Google account)
 
-Engineering packaging for Subsume **v0.3.0** is done in-repo. These steps cannot be automated from the codebase alone.
+Engineering packaging for Subsume **v0.8.0** is done in-repo. These steps cannot be automated from the codebase alone.
 
 ## Already done in the repo (no action needed)
 
-- Privacy policy (`docs/PRIVACY.md`, `docs/privacy.html`) and store documents (`store/*.md`) match the shipped code, including AES-GCM encryption of API keys and the Drive token (with its honest limits), manual snapshot Drive backup, local-only redacted diagnostics, and the local-only backup-waitlist flag.
+- Privacy policy (`docs/PRIVACY.md`, `docs/privacy.html`) and store documents (`store/*.md`) match the shipped code, including AES-GCM encryption of API keys and the Drive token (with its honest limits), automatic Drive sync, and local-only redacted diagnostics.
 - `tests/releaseDocs.test.ts` keeps versions in sync and blocks the old "not encrypted at rest" claim.
 - `npm run ci` (typecheck, tests, build) and `npm run package` produce `subsume.zip`.
 - Permission justifications for every manifest host are in `store/PERMISSIONS.md` and `store/LISTING.md`.
@@ -21,17 +21,17 @@ After merging to `main`:
 
 1. Repo **Settings → Pages → Build and deployment → GitHub Actions**
 2. Confirm workflow **Deploy privacy policy to GitHub Pages** succeeds
-3. Open `https://harshabala.github.io/Subsume/privacy.html` and confirm it shows "Last updated: September 27, 2026"
+3. Open `https://harshabala.github.io/Subsume/privacy.html` and confirm it shows "Last updated: December 22, 2026"
 4. Paste that exact URL into the CWS privacy policy field
 
-## 3. Google OAuth consent screen (Drive backup)
+## 3. Google OAuth consent screen (Drive sync)
 
-Drive backup only works if the production OAuth client is configured. In Google Cloud Console, confirm:
+Drive sync only works if the production OAuth client is configured. In Google Cloud Console, confirm:
 
 - The Web application client ID in `src/shared/googleDriveOAuth.ts` exists and the Drive API is enabled
 - Scopes `drive.appdata` and `userinfo.email` are on the consent screen
 - Authorized redirect URI is `https://ehbkfdgpbemaimepgeeflenhbbpgokoj.chromiumapp.org/` for dev builds. **After the first store upload**, add `https://<store-item-id>.chromiumapp.org/` too: the store package has no `key`, so the store assigns a different ID and Drive sign-in fails for store installs until that URI is registered (see `store/MANIFEST_NOTES.md`)
-- Publishing status: while the app is in "Testing", only listed test users can connect. Move it to production (and complete Google verification if required) before advertising Drive backup, or remove Drive from the listing. Do not claim Drive works for all users until this is done.
+- Publishing status: while the app is in "Testing", only listed test users can connect. Move it to production (and complete Google verification if required) before advertising Drive sync, or remove Drive from the listing. Do not claim Drive works for all users until this is done.
 
 ## 4. Review real screenshots
 
@@ -39,11 +39,13 @@ Capture from a **running** build (`npm run build` → Load unpacked → `dist/`)
 
 | # | Frame | Notes |
 |---|--------|--------|
-| 1 | Popup | Search / log flow |
-| 2 | Library archive | Hardcover spines / intent groups |
-| 3 | Capture canvas | "What stayed with you?" |
-| 4 | Museum plaques | On a real movie site (e.g. TMDb or Letterboxd) |
-| 5 | Settings / onboarding | API keys (redacted) or welcome wizard |
+| 1 | The shelf | On Next, with real posters |
+| 2 | A title | The poster beside your score against everyone else's |
+| 3 | The back of a poster | A score, what worked, and your words |
+| 4 | Adding from a web page | The button beside a title on a real site |
+| 5 | Settings | Google Drive or Your AI, with no key or address showing |
+
+The pictures in `store/screenshots/` and `store/assets/` still show the old nine-page app and need taking again.
 
 Preferred size: **1280×800** PNG. Details: `store/screenshots/README.md`.
 
@@ -63,12 +65,12 @@ Preferred size: **1280×800** PNG. Details: `store/screenshots/README.md`.
 npm ci && npm run ci && npm run package
 ```
 
-Upload **`subsume.zip`** (repo root). Version in manifest: **0.3.0**. Click **Submit for review** yourself.
+Upload **`subsume.zip`** (repo root). Version in manifest: **0.8.0**. Click **Submit for review** yourself.
 
 ## 7. Post-submit
 
 - Respond to any CWS review questions about **all-URL content scripts** using `store/MANIFEST_NOTES.md` and `store/PERMISSIONS.md`
-- Do not overclaim security. Accurate wording: API keys and the Drive token are AES-GCM encrypted with a per-install key stored in the same profile (deters casual inspection only); notes, ratings, reflections, and Drive backup contents are not encrypted by Subsume
+- Do not overclaim security. Accurate wording: API keys and the Drive token are AES-GCM encrypted with a per-install key stored in the same profile (deters casual inspection only); the journal and its copy in Drive are not encrypted by Subsume
 
 ## 8. Owner decisions still open
 

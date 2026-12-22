@@ -106,14 +106,14 @@ describe('Logger and Diagnostic Redaction', () => {
     });
   });
 
-  describe('logger never writes raw key material or enc:v1: tokens to system_logs', () => {
+  describe('logger never writes raw key material or enc:v1: tokens to storage', () => {
     it('redacts raw API keys passed in logger.error message', async () => {
       const secret = 'sk-proj-confidential-openai-key-9999999999';
       logger.error(`Error connecting with key: ${secret}`);
 
-      await (logger as unknown as { _flushQueue: () => Promise<void> })._flushQueue();
+      await vi.waitFor(async () => expect((await getDiagnosticLogs()).length).toBeGreaterThan(0));
 
-      const logs = (store['system_logs'] as Array<{ message: string }>) || [];
+      const logs = await getDiagnosticLogs();
       expect(logs.length).toBeGreaterThan(0);
       for (const entry of logs) {
         expect(entry.message).not.toContain(secret);
@@ -125,9 +125,9 @@ describe('Logger and Diagnostic Redaction', () => {
       const encToken = 'enc:v1:YWJjZGVmZ2hpams=:MTIzNDU2Nzg5MGFiY2RlZg==';
       logger.warn(`Encrypted token check: ${encToken}`);
 
-      await (logger as unknown as { _flushQueue: () => Promise<void> })._flushQueue();
+      await vi.waitFor(async () => expect((await getDiagnosticLogs()).length).toBeGreaterThan(0));
 
-      const logs = (store['system_logs'] as Array<{ message: string }>) || [];
+      const logs = await getDiagnosticLogs();
       expect(logs.length).toBeGreaterThan(0);
       for (const entry of logs) {
         expect(entry.message).not.toContain(encToken);
@@ -144,9 +144,9 @@ describe('Logger and Diagnostic Redaction', () => {
 
       logger.info('API call attempted', sensitiveObj);
 
-      await (logger as unknown as { _flushQueue: () => Promise<void> })._flushQueue();
+      await vi.waitFor(async () => expect((await getDiagnosticLogs()).length).toBeGreaterThan(0));
 
-      const logs = (store['system_logs'] as Array<unknown>) || [];
+      const logs = await getDiagnosticLogs();
       expect(logs.length).toBeGreaterThan(0);
       const rawStored = JSON.stringify(logs);
       expect(rawStored).not.toContain('raw-tmdb-key-value');

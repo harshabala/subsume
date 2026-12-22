@@ -1,165 +1,74 @@
-# Chrome Web Store — Listing Copy (Subsume)
+# Chrome Web Store listing
 
-Paste-ready fields for the Chrome Web Store Developer Dashboard. Keep tone calm and accurate; do not claim features that require API keys the user has not configured.
+Ready to paste. Say only what the build does.
 
-**Language:** English  
-**Suggested category:** Productivity *(primary)* — or **Social & Communication / Fun** if that better matches the current CWS taxonomy for entertainment companions.
-
----
+**Language:** English
+**Category:** Entertainment, or Productivity
+**Version:** 0.8.0
 
 ## Short description
 
-≤132 characters (count carefully before paste). Canonical plain-English pitch (Task 3 / productCopy `PLAIN_ENGLISH_PITCH`):
+Up to 132 characters. This is 111.
 
 ```
-Private movie & book journal for Chrome. Save what stayed with you while you browse.
+Films, series and books you add from any page, what you thought of them, and what to pick next. Private to you.
 ```
-
-Character count: 87.
-
-Alternate (if you prefer feature-forward wording):
-
-```
-Save films, shows, and books from any page. Capture what stayed with you and discover what fits your taste.
-```
-
----
 
 ## Detailed description
 
 ```
-Subsume is a private movie and book journal for Chrome. Free core forever on this device. Optional paid private backup later. Never sells your data.
+Public scores get bought, brigaded and nudged by whoever made the thing. The only score that predicts what you will love is yours.
 
-Subsume is a private sanctuary for films, shows, and books in your browser—not a social feed, not an ad surface.
+Subsume is a private journal of films, series and books, for people who care about them.
 
-While you browse, Subsume can quietly notice posters, titles, and books (including ISBNs on the page), and offer a restrained plaque or hover card so you can reflect without leaving the page. When something stays with you, capture it with notes, emotional ratings, and living intents (memory, revisit, wishlist). Your archive is organized like a hardcover catalogue, not a spreadsheet of algorithmic scores.
+Add from anywhere
+Rest on a title on any web page and press the button that appears. Or select the title and right-click.
 
-What you can do
-• Discover films, shows, and books on the web pages you already visit, with optional domain blacklist
-• Save a personal library with notes and emotional scales
-• Follow people—directors, cast, crew, authors—and explore their body of work
-• Resolve books via Open Library by default (no key); optional Google Books key for enrichment
-• Optionally request AI recommendations using your own OpenAI, Anthropic, or Gemini API keys
-• Optionally save a manual backup snapshot of your library to your own Google Drive appData folder, and restore it later (no automatic or live sync)
-• Export your library; uninstall removes local extension data
+Flip through your shelf
+Everything you have seen, everything you mean to, and a few things you have not heard of, in one line of posters.
 
-How it works (honestly)
-Subsume is client-side only. There is no Subsume backend that stores your taste profile. Your library and settings live in IndexedDB and chrome.storage.local on your device. The API keys you paste in Settings and the Google Drive access token are encrypted with AES-GCM using a per-install key kept in the same browser profile: that guards against casual inspection of storage, not against someone using your unlocked profile or malicious code inside the extension. Your notes, ratings, and reflections are not encrypted, and neither is a Drive backup file (it is protected only by your Google account). Optional API keys never go to content scripts; network calls to metadata and AI providers use the background service worker. Book resolution may send titles, authors, or ISBNs to Open Library (not full page HTML). A local diagnostic log (secrets redacted, page origins only) stays on your device and is never sent anywhere. Settings also shows a “coming soon” row for a possible future paid backup; today it is only a local “notify me” checkbox that stores a yes/no flag on your device, with no email, account, or network call.
+Write on the back
+Turn a poster over. Give it a score, say what worked and what did not, whether you would go back, and what stayed with you. Then see your score against IMDb, Rotten Tomatoes and the rest.
 
-Permissions in plain language
-• Storage — keep your library and preferences on this device
-• Notifications — optional digests or alerts you enable
-• Alarms — schedule those digests
-• Identity — optional Google sign-in for Drive backup and restore
-• Host access — TMDb, Open Library, optional OMDb/Google Books/LLM providers, Trakt, TVMaze, Wikidata/Wikipedia, Google APIs
-• Content scripts on http/https — poster, title, and book detection; disable per domain in Settings
+Know what to pick next
+The best thing you have not seen comes first, with the reason: who made it, and what you gave their last one. This is worked out on your device. If you have a key for Claude, OpenAI or Gemini, your own AI can suggest more.
 
-Attribution
-This product uses the TMDb API but is not endorsed or certified by TMDb. Book metadata may come from Open Library; Subsume is not affiliated with the Internet Archive or Open Library.
+Never lose it
+Connect Google Drive and it saves itself after every change, and brings in what you did on your other computers.
 
-Privacy
-No ads. No analytics SDKs. No selling your data. Full policy:
-https://harshabala.github.io/Subsume/privacy.html
+Private
+There is no Subsume server, no account, no ads and no analytics. Titles are recognised inside your browser, and nothing is looked up until you press the button. Subsume does not record which pages you visit. Your journal is on your device, and in your own Google Drive if you connect it. API keys are encrypted on the device with a key kept in the same browser profile; your journal is not encrypted by Subsume.
 
-Developer contact: harshabalakrishnan@proton.me
+It works without any keys. TMDb and OMDb keys, both free, add sharper posters and fresher scores.
+
+This product uses the TMDb API but is not endorsed or certified by TMDb. Subsume is not affiliated with Wikipedia, TVmaze, Trakt or Open Library.
+
+Privacy policy: https://harshabala.github.io/Subsume/privacy.html
+Contact: harshabalakrishnan@proton.me
 ```
 
----
-
-## Single purpose statement
-
-One sentence (CWS “single purpose”):
+## Single purpose
 
 ```
-Subsume helps users keep a private library of films, shows, and books—capturing titles discovered while browsing, with notes, ratings, and optional AI recommendations (using the user’s own API key) and manual Google Drive backup—without a Subsume cloud backend.
+Subsume keeps a private journal of films, series and books: add a title from any web page, record what you thought, and see what to watch or read next.
 ```
 
----
+## Permission justifications
 
-## Permission justifications (dashboard / review notes)
+Paste from [`PERMISSIONS.md`](./PERMISSIONS.md).
 
-Copy into justification fields as needed. Full matrix: `store/PERMISSIONS.md`.
+## Privacy practices form
 
-### storage
-
-Stores the user’s personal media library, preferences, optional API keys (encrypted with a per-install key), diagnostic logs, and related state in IndexedDB and `chrome.storage.local` on the device. Required for a local-first library with no Subsume server.
-
-### notifications
-
-Shows optional Chrome notifications for digests, alerts, or user-configured reminders about titles and library activity the user has enabled.
-
-### alarms
-
-Schedules periodic background work such as weekly digests and other time-based checks using `chrome.alarms`, so features do not need a persistent open page.
-
-### identity
-
-Used solely for optional Google OAuth via `chrome.identity` (e.g. `launchWebAuthFlow`) so the user can connect Google Drive appData backup/restore (manual snapshot, not live sync). Not used for Subsume accounts (there are none).
-
-### host_permissions
-
-| Host pattern | Justification |
+| Question | Answer |
 | :--- | :--- |
-| `https://api.themoviedb.org/*` | TMDb API for film/TV metadata, search, people, posters. |
-| `https://www.omdbapi.com/*` | Optional OMDb metadata when the user supplies an OMDb API key. |
-| `https://openlibrary.org/*` | Open Library book search, work/edition resolution (titles, authors, ISBNs—not full page HTML). |
-| `https://api.openai.com/*` | Optional OpenAI API calls with the user’s key for recommendations/digests. |
-| `https://api.anthropic.com/*` | Optional Anthropic API calls with the user’s key. |
-| `https://generativelanguage.googleapis.com/*` | Optional Google Gemini API calls with the user’s key. |
-| `https://api.trakt.tv/*` | Trakt API for media metadata/discovery used by the extension. |
-| `https://api.tvmaze.com/*` | TVMaze API for television metadata. |
-| `https://query.wikidata.org/*` | Wikidata SPARQL/API queries for structured metadata. |
-| `https://en.wikipedia.org/*` | Wikipedia content used to enrich title/person context. |
-| `https://www.googleapis.com/*` | Google APIs for OAuth userinfo and Drive appData backup/restore when connected, and the Google Books API. |
+| Personally identifiable information | Yes, only the Google account email, only if Drive is connected, kept on the device |
+| Authentication information | Yes, a Google sign-in token and API keys the user adds, kept on the device |
+| Website content | Yes. The title the pointer rests on is read in the browser and sent for lookup only when the user presses the button |
+| Web history | No |
+| User activity | No. Nothing about browsing is recorded |
+| Personal communications, health, financial, location | No |
+| Sold, used for unrelated purposes or for lending | No |
+| Remote code | No |
+| Privacy policy | `https://harshabala.github.io/Subsume/privacy.html` |
 
-### content_scripts (all http/https URLs)
-
-Content scripts match `http://*/*` and `https://*/*` so poster, title, and book detection works on any site the user browses (streaming catalogues, reviews, retailers, articles, etc.). Scripts inject isolated UI (Shadow DOM plaques/cards/dock). Users can blacklist domains and toggle book/screen detection in Settings. API keys are never exposed to content scripts; message surface to the background is allowlisted. Broad matches are required for cross-site discovery; they are not used for advertising or unrelated scraping.
-
----
-
-## Privacy practices answers (CWS questionnaire guidance)
-
-Use the live Chrome Web Store “Privacy practices” form; map answers as follows. Adjust if Google renames fields.
-
-| Question / topic | Recommended answer |
-| :--- | :--- |
-| **Single purpose** | See statement above. |
-| **Does the extension collect user data?** | Yes, **on the user’s device** (library, notes, preferences, optional keys). No Subsume server collection. Disclose personal media library content, preferences, and optional authentication for Drive. |
-| **Personally identifiable information** | Optional Google account email/identity tokens only if the user connects Drive (via Google OAuth). No Subsume account email required for core use. |
-| **Health / financial / authentication** | Authentication: only optional Google OAuth for Drive—not a Subsume password system. Do not claim health/financial collection. |
-| **Personal communications** | Notes/reflections the user writes about films, TV, and books (user-generated content stored locally / optional manual Drive backup, unencrypted apart from Google’s own protections). |
-| **Location / web history** | Content scripts observe page content for media detection on pages the user visits; this is not a general browsing-history product. Be accurate: disclose website content access for the declared purpose. |
-| **User activity** | Local library actions and a local diagnostic log (secrets redacted, page origins only, never transmitted); no third-party analytics SDK. |
-| **Remote code** | **No.** All extension code is packaged in the store zip; no remote code execution. |
-| **Data sold to third parties** | **No.** |
-| **Data used for purposes unrelated to the single purpose** | **No.** |
-| **Data used for creditworthiness / lending** | **No.** |
-| **Transfer of data** | Optional: user-configured third-party APIs (TMDb, OMDb, Open Library, Google Books, LLMs, Trakt, TVMaze, Wikidata/Wikipedia) and optional Google Drive. Not sold. |
-| **Privacy policy URL** | `https://harshabala.github.io/Subsume/privacy.html` (or your hosted `docs/privacy.html`). |
-| **Certification** | Certify that disclosures match the extension’s actual behavior. |
-
-**Remote code clarification:** LLM APIs return model text responses consumed as data, not executable extension code. Do not load remote scripts into the extension.
-
----
-
-## Store assets (quick reference)
-
-| Asset | Requirement |
-| :--- | :--- |
-| Icon | 128×128 PNG (package already includes `icon128.png`) |
-| Screenshots | 1280×800 or 640×400; show library, capture, and on-page plaque if possible |
-| Privacy policy URL | Required for CWS; host `docs/privacy.html` |
-| Support email | harshabalakrishnan@proton.me |
-
----
-
-## Category & distribution notes
-
-- **Category:** Prefer **Productivity** for a personal library/tool framing; **Fun** or entertainment-adjacent categories only if they still fit a single-purpose media journal.
-- **Regions / pricing:** Free; no in-extension payments claimed here.
-- **Mature content:** Not intended as adult content; content scripts may run on any site the user visits—blacklist available.
-
----
-
-*Listing copy for Subsume · English · Version 0.3.0. Re-check against `manifest.json` permissions before each upload.*
+Do not promise Google Drive to everyone until the Google consent screen is published. See [`WHAT_YOU_STILL_DO.md`](./WHAT_YOU_STILL_DO.md).

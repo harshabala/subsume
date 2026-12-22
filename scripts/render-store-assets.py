@@ -166,20 +166,20 @@ def capture_screenshots():
             app.set_viewport_size({"width": 1920, "height": 1200})
             app.goto(f"{base}/ui/index.html?page=library&act=capture&mediaId={mid}")
             settle(app, 3000)
-            app.locator(".poetic-textarea").fill(
+            app.locator(".capture-recall").fill(
                 "The smell that follows them up the stairs. I keep coming back to how quiet the "
                 "cruelty is, and how warm the house feels until it does not."
             )
             app.evaluate(
                 """(vals) => {
               const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
-              document.querySelectorAll('.poetic-sanctuary-modal input[type=range]').forEach((el, i) => {
+              document.querySelectorAll('.capture input[type=range]').forEach((el, i) => {
                 set.call(el, vals[i]); el.dispatchEvent(new Event('input', {bubbles: true}));
               });
             }""",
                 [72, 58, 84, 46],
             )
-            app.locator(".poetic-sanctuary-modal button", has_text="VIII").first.click()
+            app.locator(".capture [data-rating='8']").click()
             settle(app, 800)
             app.screenshot(path=str(tmp / "03.png"))
             finish(tmp / "03.png", SHOTS / "03-capture.png", (W, H))
@@ -230,7 +230,7 @@ def capture_screenshots():
             app.set_viewport_size({"width": 1600, "height": 1000})
             app.goto(f"{base}/ui/index.html?page=settings")
             settle(app, 2000)
-            app.locator("button", has_text="Browsing & overlays").first.click()
+            app.locator("button", has_text="Browsing").first.click()
             settle(app, 1200)
             app.screenshot(path=str(tmp / "05.png"))
             finish(tmp / "05.png", SHOTS / "05-settings.png", (W, H))

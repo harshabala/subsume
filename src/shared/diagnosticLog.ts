@@ -49,10 +49,6 @@ export function redactEmail(email?: string): string {
   return `${local[0]}***${local[local.length - 1]}@${domain}`;
 }
 
-export function _flushDiagnosticQueue(): Promise<void> {
-  return writeQueue;
-}
-
 /** Append a log line (safe from UI, background, or content script). */
 export async function appendDiagnosticLog(
   level: DiagnosticLevel,

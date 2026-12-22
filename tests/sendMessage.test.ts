@@ -9,11 +9,11 @@ describe('sendMessage', () => {
 
   it('rejects when response has success: false', async () => {
     vi.mocked(chrome.runtime.sendMessage).mockImplementation((_message, callback) => {
-      callback?.({ success: false, error: 'Unauthorized message type for this origin: GET_LIBRARY' });
+      callback?.({ success: false, error: 'Unauthorized message type for this origin: GET_SHELF' });
     });
 
-    await expect(sendMessage(MessageType.GET_LIBRARY, {})).rejects.toThrow(
-      'Unauthorized message type for this origin: GET_LIBRARY'
+    await expect(sendMessage(MessageType.GET_SHELF, {})).rejects.toThrow(
+      'Unauthorized message type for this origin: GET_SHELF'
     );
   });
 
@@ -22,8 +22,8 @@ describe('sendMessage', () => {
       callback?.(undefined);
     });
 
-    await expect(sendMessage(MessageType.GET_LIBRARY, {})).rejects.toThrow(
-      'Message GET_LIBRARY received no response'
+    await expect(sendMessage(MessageType.GET_SHELF, {})).rejects.toThrow(
+      'Message GET_SHELF received no response'
     );
   });
 
@@ -32,7 +32,7 @@ describe('sendMessage', () => {
       callback?.({ success: false });
     });
 
-    await expect(sendMessage(MessageType.GET_LIBRARY, {})).rejects.toThrow('Message GET_LIBRARY failed');
+    await expect(sendMessage(MessageType.GET_SHELF, {})).rejects.toThrow('Message GET_SHELF failed');
   });
 
   it('resolves when response has success: true', async () => {
@@ -41,7 +41,7 @@ describe('sendMessage', () => {
     });
 
     const response = await sendMessage<{ mediaId: string }, { inLibrary: boolean }>(
-      MessageType.CHECK_LIBRARY_STATUS,
+      MessageType.CHECK_TITLE,
       { mediaId: 'tmdb_movie_42' }
     );
 
@@ -56,7 +56,7 @@ describe('sendMessage', () => {
       callback?.({ success: true, data: {} });
     });
 
-    await expect(sendMessage(MessageType.GET_LIBRARY, {})).rejects.toThrow(
+    await expect(sendMessage(MessageType.GET_SHELF, {})).rejects.toThrow(
       'Could not establish connection'
     );
 

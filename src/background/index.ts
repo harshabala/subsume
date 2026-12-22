@@ -1,87 +1,46 @@
-import { createMessageRouter, MessageHandlerMap } from '@/shared/messages';
+import type { MessageHandlers } from '@/shared/contract';
 import { logDiagnostic } from '@/shared/diagnosticLog';
 import { logger } from '@/shared/logger';
-import { setTmdbApiKey } from './tmdb';
-import { setOmdbApiKey } from './omdb';
-import { setGoogleBooksApiKey } from './googleBooks';
-import { getPreferences, mergeSeedCatalogIfVersionBehind } from './storage';
-import { setupLifecycleAndAlarms } from './events';
+import { createMessageRouter } from '@/shared/messages';
+import { setUpContextMenu } from './contextMenu';
+import { archiveHandlers } from './handlers/archive';
+import { journalHandlers } from './handlers/journal';
+import { pageHandlers } from './handlers/pages';
+import { settingHandlers, applyKeys } from './handlers/settings';
+import { shelfHandlers } from './handlers/shelf';
+import { getPreferences, offerBooksOnce, offerSamplesOnce, retireSamples } from './storage';
+import { keepInSync } from './sync';
 
-import { libraryHandlers } from './handlers/library';
-import { titleHandlers } from './handlers/titles';
-import { peopleHandlers } from './handlers/people';
-import { recommendationHandlers } from './handlers/recommendations';
-import { alertHandlers } from './handlers/alerts';
-import { settingHandlers } from './handlers/settings';
-import { syncHandlers } from './handlers/sync';
-import { bookHandlers } from './handlers/books';
-import { reflectionHandlers } from './handlers/reflections';
-import { relationHandlers } from './handlers/relations';
-
-const handlers: MessageHandlerMap = {
-  ...libraryHandlers,
-  ...titleHandlers,
-  ...peopleHandlers,
-  ...recommendationHandlers,
-  ...alertHandlers,
+export const handlers: MessageHandlers = {
+  ...shelfHandlers,
+  ...journalHandlers,
+  ...pageHandlers,
   ...settingHandlers,
-  ...syncHandlers,
-  ...bookHandlers,
-  ...reflectionHandlers,
-  ...relationHandlers,
+  ...archiveHandlers,
 };
 
-export { handlers };
+let ready: Promise<unknown> | null = null;
 
-let initPreferencesPromise: Promise<void> | null = null;
+/** The browser stops this worker whenever it likes, so keys are read back before any answer. */
+export function getReady(): Promise<unknown> {
+  ready ??= Promise.all([getPreferences().then(applyKeys), retireSamples().then(offerSamplesOnce).then(offerBooksOnce)]).catch((err) => {
+    ready = null; // The next message tries again.
+    logger.error('[Subsume] Could not get ready:', err);
+  });
+  return ready;
+}
 
-export function ensurePreferencesLoaded(): Promise<void> {
-  if (!initPreferencesPromise) {
-    initPreferencesPromise = getPreferences()
-      .then((prefs) => {
-        if (prefs.tmdbApiKey) {
-          setTmdbApiKey(prefs.tmdbApiKey);
-        }
-        if (prefs.omdbApiKey) {
-          setOmdbApiKey(prefs.omdbApiKey);
-        }
-        if (prefs.googleBooksApiKey) {
-          setGoogleBooksApiKey(prefs.googleBooksApiKey);
-        }
-      })
-      .catch((err) => {
-        initPreferencesPromise = null;
-        logger.error('[Subsume] Failed to initialize background API preferences:', err);
-      });
+void getReady();
+createMessageRouter(handlers, { onBeforeDispatch: getReady });
+setUpContextMenu();
+keepInSync();
+// Older versions set alarms for features that are gone.
+void clearOldAlarms();
+
+async function clearOldAlarms(): Promise<void> {
+  for (const { name } of await chrome.alarms.getAll()) {
+    if (!name.startsWith('subsume-sync')) await chrome.alarms.clear(name);
   }
-  return initPreferencesPromise;
 }
 
-export function _resetInitPreferencesPromiseForTesting(): void {
-  initPreferencesPromise = null;
-}
-
-// Ensure startup hydration begins immediately
-ensurePreferencesLoaded();
-
-// Register message router, awaiting preference hydration before dispatching
-createMessageRouter(handlers, {
-  onBeforeDispatch: () => ensurePreferencesLoaded(),
-});
-
-console.info('[Subsume] Extension ID (compare to Google OAuth Chrome client Item ID):', chrome.runtime.id);
-logDiagnostic('info', 'bg.startup', 'Background service worker started', `extensionId=${chrome.runtime.id}`);
-
-import { healFirstInscriptionIfLibraryNonEmpty } from './activationHooks';
-
-healFirstInscriptionIfLibraryNonEmpty().catch((err) => {
-  logger.warn('[Subsume] firstInscription heal on startup failed:', err);
-});
-
-mergeSeedCatalogIfVersionBehind().catch((err) => {
-  logger.error('[Subsume] Seed catalogue merge failed:', err);
-});
-
-setupLifecycleAndAlarms();
-
-logger.info('[Subsume] Background service worker started.');
+logDiagnostic('info', 'bg.startup', 'Background started', `extensionId=${chrome.runtime.id}`);

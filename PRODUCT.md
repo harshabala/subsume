@@ -1,13 +1,13 @@
 # Subsume
 
-**What:** Private movie & book journal for Chrome. Save what stayed with you while you browse — film, TV, and books, discovery to archive, sanctuary-style.
+**What:** A private journal of films, series and books for Chrome. Add them from any page, say what you thought, and know what to pick next.
 
-**Who:** People curating a private relationship with works that take hold of them — on the screen and on the page.
+**Who:** People who care about these things more than the people selling them do.
 
-**Product path:** Free core on-device forever; optional paid private backup later; never sells your library. See [`docs/PRODUCT_INTENT.md`](./docs/PRODUCT_INTENT.md).
+**Shape:** One screen, the shelf: Seen, Next and New in a single line of covers. A cover opens into the title, and its back is where you write.
 
-**Register:** Product UI (settings, tables, extension shell). Visual system: **Cinema Black + scarce Rosso Corsa** + monofont **Courier Prime / IBM Plex Mono** (`tokens.css`, `brand.md`, `DESIGN.md`).
+**Look:** Cinema Black with one red light, Courier Prime and IBM Plex Mono. See [`DESIGN.md`](./DESIGN.md).
 
-**Primary tasks:** Browse archive (All / Screen / Books), capture what stayed with you, detect works while browsing, configure API keys, Open Library book search, optional Drive backup.
+**Voice:** The person at the ticket window who has seen everything twice. See [`docs/CINEMA_VOICE.md`](./docs/CINEMA_VOICE.md).
 
-**Tone:** Calm cinematic dark UI; **scarce** Rosso Corsa (`#da291c`) for primary actions and selection only. Type reads like screenplay + manuscript ledger. Themes: Cinema Black / White Canvas.
+**Limits:** No server, no ads, no record of pages visited, no new page when the shelf will do. See [`docs/PRODUCT_INTENT.md`](./docs/PRODUCT_INTENT.md).

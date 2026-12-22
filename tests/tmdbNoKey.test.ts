@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { searchTitle, setTmdbApiKey, isMissingTmdbKeyError } from '@/background/tmdb';
+import { searchTitles, setTmdbApiKey, isMissingTmdbKeyError } from '@/background/tmdb';
 import { DEFAULT_PREFS, savePreferences } from '@/background/storage';
 
 describe('TMDb with no API key (free path)', () => {
@@ -14,7 +14,7 @@ describe('TMDb with no API key (free path)', () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal('fetch', fetchSpy);
 
-    const err = await searchTitle('Inception', 2010, 'movie').catch((e: unknown) => e);
+    const err = await searchTitles('Inception', 'movie', 2010).catch((e: unknown) => e);
 
     expect(isMissingTmdbKeyError(err)).toBe(true);
     expect(fetchSpy).not.toHaveBeenCalled();

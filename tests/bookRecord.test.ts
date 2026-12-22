@@ -1,9 +1,9 @@
 /**
  * Save-time record merge for books (workstream 2), run against REAL recorded Open Library responses
- * (tests/fixtures/audit/recorded/responses.json), not hand-written ones.
+ * (tests/fixtures/recorded/responses.json), not hand-written ones.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import recorded from './fixtures/audit/recorded/responses.json';
+import recorded from './fixtures/recorded/responses.json';
 import type { MediaItem } from '@/shared/types';
 import type { BookEdition } from '@/shared/catalogTypes';
 import { OL_SEARCH_FIELDS, cleanDescription, searchOpenLibrary, clearOpenLibraryCache } from '@/background/openLibrary';

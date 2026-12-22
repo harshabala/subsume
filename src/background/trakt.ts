@@ -57,11 +57,11 @@ export async function fetchTraktRating(
 export async function getTraktTrending(
   type: 'movie' | 'tv',
   limit = 20
-): Promise<Array<{ title: string; year: number; traktSlug: string; watchers: number }>> {
+): Promise<Array<{ title: string; year: number; traktSlug: string; imdb?: string; watchers: number }>> {
   const cacheKey = `trakt_trending_${type}_${limit}`;
   const cached = CACHE.get(cacheKey);
   if (cached && Date.now() - cached.timestamp < CACHE_TTL) {
-    return cached.data as Array<{ title: string; year: number; traktSlug: string; watchers: number }>;
+    return cached.data as Array<{ title: string; year: number; traktSlug: string; imdb?: string; watchers: number }>;
   }
 
   try {
@@ -70,7 +70,7 @@ export async function getTraktTrending(
     const res = await fetchWithRetry(url, 3, 500, traktHeaders());
     if (!res.ok) return [];
 
-    const data: Array<{ watchers: number; movie?: { title: string; year: number; ids: { slug: string } }; show?: { title: string; year: number; ids: { slug: string } } }> = await res.json();
+    const data: Array<{ watchers: number; movie?: { title: string; year: number; ids: { slug: string; imdb?: string } }; show?: { title: string; year: number; ids: { slug: string; imdb?: string } } }> = await res.json();
 
     const results = data.map((entry) => {
       const item = type === 'tv' ? entry.show! : entry.movie!;
@@ -78,6 +78,7 @@ export async function getTraktTrending(
         title: item.title,
         year: item.year,
         traktSlug: item.ids.slug,
+        imdb: item.ids.imdb,
         watchers: entry.watchers,
       };
     });
