@@ -18,6 +18,7 @@ import { Words } from './components/Words';
 import { usePreferences } from './hooks/usePreferences';
 import { useShelf, type ShelfState } from './hooks/useShelf';
 import { useSync } from './hooks/useSync';
+import { findTyped, fromRuler, groupsOf, placeOf, sortBy, toRuler, type Order } from './lib/order';
 import { factsOf, kindOf, roomOf, scoreText, type Room, verbs, verdict, whenOf, wordsOf } from './lib/voice';
 import { fly } from './motion/fly';
 import { clamp, Spring } from './motion/spring';
@@ -44,9 +45,22 @@ interface Opened {
 const VIEWS: View[] = ['seen', 'next', 'new'];
 const MAX_TICKS = 90;
 const ARRIVE_FROM = 5;
+/** After this long, another letter starts a new word. */
+const TYPING_REST = 1000;
+
+type Kept = Cover & { media: MediaItem };
 
 const viewOf = (entry?: LibraryItem): View =>
   !entry ? 'new' : entry.status === 'watched' || entry.status === 'abandoned' ? 'seen' : 'next';
+
+/** Everything the owner keeps, in one run. What is new is not theirs yet, so it stays out. */
+function sortedShelfOf({ shelf }: ShelfState, room: Room, kind: Kind, order: Order): Cover[] {
+  if (!shelf || order === 'you') return [];
+  const kept = [...shelf.next, ...shelf.seen].filter(({ media }) => isIn(media, room, kind));
+  return sortBy(kept, order).map((item) => ({ ...item, id: item.media.id, view: viewOf(item.library), section: 0 }));
+}
+
+const isIn = (media: MediaItem, room: Room, kind: Kind) => roomOf(media) === room && (room === 'books' || kind === 'all' || media.type === kind);
 
 /** One shelf. The last thing you saw stands beside the first thing to see next. */
 function shelfOf({ shelf, picks, picking, entryOf }: ShelfState, room: Room, kind: Kind): Cover[] {
@@ -62,7 +76,7 @@ function shelfOf({ shelf, picks, picking, entryOf }: ShelfState, room: Room, kin
     new: picking ? 'Asking around' : 'Nothing new tonight',
   };
   return VIEWS.flatMap((view, section): Cover[] => {
-    const covers = sections[view].filter(({ media }) => roomOf(media) === room && (room === 'books' || kind === 'all' || media.type === kind));
+    const covers = sections[view].filter(({ media }) => isIn(media, room, kind));
     if (covers.length === 0) return [{ id: `blank-${view}`, view, section, note: notes[view] }];
     return covers.map((cover) => ({ ...cover, id: cover.media.id, view, section }));
   });
@@ -77,6 +91,8 @@ export function App() {
   const sync = useSync();
   const [preferences, changePreferences] = usePreferences();
   const [kind, setKind] = useState<Kind>('all');
+  const [order, setOrder] = useState<Order>('you');
+  const [flag, setFlag] = useState({ text: '', on: false });
   const [room, setRoom] = useState<Room>('screen');
   const [places, setPlaces] = useState<Record<Room, number>>({ screen: 0, books: 0 });
   const [opened, setOpened] = useState<Opened | null>(null);
@@ -95,8 +111,14 @@ export function App() {
 
   const { shelf } = state;
   const shelves = useMemo(
-    () => ({ screen: shelfOf(state, 'screen', kind), books: shelfOf(state, 'books', kind) }),
-    [shelf, state.picks, state.picking, kind],
+    () => {
+      const standing = (one: Room) => {
+        const sorted = sortedShelfOf(state, one, kind, order);
+        return sorted.length > 0 ? sorted : shelfOf(state, one, kind);
+      };
+      return { screen: standing('screen'), books: standing('books') };
+    },
+    [shelf, state.picks, state.picking, kind, order],
   );
   const covers = shelves[room];
   const index = places[room];
@@ -133,10 +155,48 @@ export function App() {
 
   const tasteOf = ({ id }: MediaItem) => [...shelves.screen, ...shelves.books].find((cover) => cover.id === id)?.taste;
 
-  const goToView = (view: View) => {
+  /** Goes somewhere that only makes sense once the covers stand in that order. */
+  const afterSort = useRef<((sorted: Cover[]) => void) | null>(null);
+  const inOrder = (wanted: Order, go: (sorted: Cover[]) => void) => {
+    if (wanted === order) {
+      go(covers);
+      return;
+    }
+    afterSort.current = go;
+    setOrder(wanted);
+  };
+  useEffect(() => {
+    afterSort.current?.(covers);
+    afterSort.current = null;
+  }, [covers]);
+  const travelTo = (target: number) => at.to(target, { response: 0.5 + Math.min(0.5, Math.abs(target - at.value) * 0.03) });
+
+  // Seen, Next and New are places on the shelf as it was made, so they bring that order back.
+  const goToView = (view: View) => inOrder('you', (standing) => travelTo(startOf(view, standing)));
+  const startOf = (view: View, covers: Cover[]) => {
     const inView = covers.flatMap((cover, i) => (cover.view === view ? [i] : []));
-    const target = view === 'seen' ? inView[inView.length - 1] : inView[0];
-    at.to(target, { response: 0.5 + Math.min(0.5, Math.abs(target - at.value) * 0.03) });
+    return view === 'seen' ? inView[inView.length - 1] : inView[0];
+  };
+
+  const flagTimer = useRef(0);
+  const lowerFlag = (after: number) => {
+    window.clearTimeout(flagTimer.current);
+    flagTimer.current = window.setTimeout(() => setFlag((now) => ({ ...now, on: false })), after);
+  };
+  useEffect(() => () => window.clearTimeout(flagTimer.current), []);
+
+  // Letters go to a title, or to a maker when sorted by maker. Digits go to a year when sorted by year.
+  const typed = useRef({ text: '', at: 0 });
+  const typeAhead = (key: string) => {
+    const now = Date.now();
+    typed.current = { text: now - typed.current.at < TYPING_REST ? typed.current.text + key : key, at: now };
+    const { text } = typed.current;
+    const by = /\d/.test(key) ? 'year' : order === 'maker' ? 'maker' : 'title';
+    inOrder(by, (sorted) => {
+      if (sorted.every(({ media }) => media)) travelTo(findTyped(sorted as Kept[], by, text));
+    });
+    setFlag({ text: text[0].toUpperCase() + text.slice(1), on: true });
+    lowerFlag(TYPING_REST);
   };
 
   const open = (media: MediaItem, options: Partial<Opened> = {}) => {
@@ -175,7 +235,7 @@ export function App() {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement;
-      const isTyping = target.closest('input, textarea, select, [role="slider"]');
+      const isTyping = target.closest('input, textarea, select');
       if (event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey)) {
         event.preventDefault();
         if (!opened) setTray({ name: 'search', open: true, byKey: true });
@@ -191,8 +251,10 @@ export function App() {
         1: () => goToView('seen'),
         2: () => goToView('next'),
         3: () => goToView('new'),
-        b: () => goToRoom(room === 'books' ? 'screen' : 'books'),
+        ArrowUp: () => goToRoom('screen'),
+        ArrowDown: () => goToRoom('books'),
       };
+      if (/^\p{L}$/u.test(event.key) || (order === 'year' && /^\d$/.test(event.key))) go[event.key] = () => typeAhead(event.key);
       if (!go[event.key]) return;
       event.preventDefault();
       go[event.key]();
@@ -205,10 +267,13 @@ export function App() {
     () => new Set([...(shelf?.next ?? []), ...(shelf?.seen ?? []), ...(state.picks?.items ?? [])].map(({ media }) => media.type)),
     [shelf, state.picks],
   );
-  const ticks = Math.min(MAX_TICKS, covers.length);
+  const sorted = order !== 'you' && covers.every(({ media }) => media) ? (covers as Kept[]) : null;
+  const groups = useMemo(() => (sorted && order !== 'you' ? groupsOf(sorted, order) : null), [covers, order]);
+  const group = groups ? Math.round(toRuler(groups, index)) : 0;
+  const ticks = groups?.length ?? Math.min(MAX_TICKS, covers.length);
   const perTick = covers.length > 1 ? (covers.length - 1) / Math.max(1, ticks - 1) : 1;
   const scrub = useMemo(() => new Spring(0, 0.0005), []);
-  useEffect(() => at.watch((position) => scrub.jump(position / perTick)), [at, perTick, scrub]);
+  useEffect(() => at.watch((position) => scrub.jump(groups ? toRuler(groups, position) : position / perTick)), [at, groups, perTick, scrub]);
   const isSectionStart = useMemo(() => {
     const starts = new Set(
       VIEWS.map((view) => Math.round(covers.findIndex((cover) => cover.view === view) / perTick)),
@@ -288,6 +353,7 @@ export function App() {
                     covers={shelves[id]}
                     at={ats[id]}
                     room={turning}
+                    sortedBy={order}
                     books={id === 'books'}
                     away={opened?.media.id}
                     onCentre={(place) => setPlaces((now) => ({ ...now, [id]: place }))}
@@ -296,13 +362,16 @@ export function App() {
                   />
                 ))}
               </div>
+              <p className="flag" data-on={flag.on} aria-hidden="true">
+                {flag.text}
+              </p>
               {front.media ? (
                 <Caption
                   key={front.id}
                   box={caption}
                   region={preferences?.region ?? 'US'}
                   cover={{ ...front, media: front.media }}
-                  isTop={front.view === 'next' && covers[index - 1]?.view !== 'next'}
+                  isTop={!sorted && front.view === 'next' && covers[index - 1]?.view !== 'next'}
                   onAdd={() => {
                     const rect = flow.current?.rectOf(front.id);
                     if (rect) add(front.media!, rect);
@@ -335,25 +404,66 @@ export function App() {
               />
             ) : null}
           </div>
-          {covers.length > 3 && (
-            <Ruler
-              ticks={ticks}
-              at={scrub}
-              isMajor={isSectionStart}
-              value={index + 1}
-              min={1}
-              max={covers.length}
-              step={1}
-              label="Place on the shelf"
-              valueText={front && `${front.media?.canonicalTitle ?? front.note}, ${index + 1} of ${covers.length}`}
-              onScrub={(tick, phase) => {
-                const position = tick * perTick;
-                at.to(phase === 'end' ? Math.round(position) : position, { response: phase === 'end' ? 0.35 : 0.16 });
-              }}
-              onStep={(value) => flow.current?.goTo(value - 1)}
-              className="ruler--shelf"
-            />
-          )}
+          <div className="floor-way">
+            {(covers.length > 3 || order !== 'you') && (
+              <Tabs<Order>
+                label="Order"
+                tabs={[
+                  { id: 'you', label: 'For you' },
+                  { id: 'title', label: 'A to Z' },
+                  { id: 'year', label: 'Year' },
+                  { id: 'maker', label: room === 'books' ? 'Author' : 'Director' },
+                  { id: 'score', label: 'Score' },
+                ]}
+                current={order}
+                onPick={setOrder}
+                small
+              />
+            )}
+            {sorted && groups && order !== 'you' ? (
+              <Ruler
+                key={order}
+                ticks={ticks}
+                names={groups.map(({ name }) => name)}
+                at={scrub}
+                value={group + 1}
+                min={1}
+                max={groups.length}
+                step={1}
+                label="Jump to"
+                valueText={`${groups[group]?.name}, ${front?.media?.canonicalTitle}`}
+                onScrub={(tick, phase) => {
+                  const position = fromRuler(groups, tick);
+                  const target = phase === 'press' ? groups[Math.round(tick)].start : phase === 'end' ? Math.round(position) : position;
+                  at.to(target, { response: phase === 'move' ? 0.16 : 0.35 });
+                  setFlag({ text: placeOf(sorted[Math.round(target)], order), on: true });
+                  lowerFlag(phase === 'move' ? 4000 : 500);
+                }}
+                onStep={(value) => flow.current?.goTo(groups[value - 1].start)}
+                className="ruler--shelf"
+              />
+            ) : (
+              covers.length > 3 && (
+                <Ruler
+                  ticks={ticks}
+                  at={scrub}
+                  isMajor={isSectionStart}
+                  value={index + 1}
+                  min={1}
+                  max={covers.length}
+                  step={1}
+                  label="Place on the shelf"
+                  valueText={front && `${front.media?.canonicalTitle ?? front.note}, ${index + 1} of ${covers.length}`}
+                  onScrub={(tick, phase) => {
+                    const position = tick * perTick;
+                    at.to(phase === 'move' ? position : Math.round(position), { response: phase === 'move' ? 0.16 : 0.35 });
+                  }}
+                  onStep={(value) => flow.current?.goTo(value - 1)}
+                  className="ruler--shelf"
+                />
+              )
+            )}
+          </div>
           <p className="floor-side floor-note facts">
             {front?.view === 'new' && state.picks ? (
               <>

@@ -196,7 +196,35 @@
   pointer-events: none;
 }
 
+/* The same ruler with letters or decades on it. The red mark is still the only red. */
+.ruler--names i {
+  position: relative;
+  flex: 1 1 auto;
+  width: auto;
+  height: auto;
+  align-self: flex-end;
+  background: none;
+  color: color-mix(in oklab, var(--ink) calc(var(--near, 0) * 100%), var(--ink-3));
+  font-size: var(--fs-xs);
+  font-style: normal;
+  text-align: center;
+  white-space: nowrap;
+  transform: none;
+}
+
+.ruler--names i::after {
+  content: '';
+  position: absolute;
+  inset: 100% auto auto calc(50% - 1px);
+  width: 2px;
+  height: 6px;
+  border-radius: var(--r-full);
+  background: var(--accent);
+  opacity: var(--near, 0);
+}
+
 .ruler--shelf {
+  animation: appear var(--t-enter) var(--ease-out);
   width: min(460px, 100%);
 }
 

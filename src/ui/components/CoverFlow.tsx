@@ -35,6 +35,8 @@ interface CoverFlowProps {
   books?: boolean;
   /** 0 shows the posters, 1 shows the books. In between, each cover turns edge on and comes round as the other. */
   room?: Spring;
+  /** What the covers are sorted by. When it changes, the front cover stays and the rest move round it. */
+  sortedBy?: string;
 }
 
 /** Covers kept in the page on each side of the middle. */
@@ -62,7 +64,7 @@ function sizeOf({ id, media }: FlowCover): { thick: number; tall: number } {
 }
 const RADIANS = Math.PI / 180;
 
-export function CoverFlow({ covers, at, away, onCentre, onOpen, handle, books = false, room }: CoverFlowProps) {
+export function CoverFlow({ covers, at, away, onCentre, onOpen, handle, books = false, room, sortedBy }: CoverFlowProps) {
   const stage = useRef<HTMLDivElement>(null);
   const elements = useRef(new Map<string, HTMLButtonElement>());
   const [middle, setMiddle] = useState(() => Math.round(at.value));
@@ -180,7 +182,10 @@ export function CoverFlow({ covers, at, away, onCentre, onOpen, handle, books = 
     };
   }, [at, settle, room]);
 
+  const wasSortedBy = useRef(sortedBy);
   useLayoutEffect(() => {
+    const isNewOrder = wasSortedBy.current !== sortedBy;
+    wasSortedBy.current = sortedBy;
     const before = places.current;
     const now = new Map(covers.map(({ id, section }, i) => [id, { i, section }]));
     places.current = now;
@@ -190,7 +195,7 @@ export function CoverFlow({ covers, at, away, onCentre, onOpen, handle, books = 
       const ids = [...before.keys()];
       const was = clamp(Math.round(at.value), 0, ids.length - 1);
       const section = before.get(ids[was])!.section;
-      const stays = (id: string) => now.get(id)?.section === section;
+      const stays = (id: string) => (isNewOrder ? now.has(id) : now.get(id)?.section === section);
       const front =
         [0, 1, -1, 2, -2, 3, -3].map((step) => ids[was + step]).find((id) => id && stays(id)) ??
         covers.find((cover) => cover.section === section)?.id ??
@@ -201,7 +206,7 @@ export function CoverFlow({ covers, at, away, onCentre, onOpen, handle, books = 
       );
       if (shift !== 0) at.jump(at.value + shift);
       settle.jump(1);
-      settle.to(0, { response: 0.45 });
+      settle.to(0, { response: isNewOrder ? 0.6 : 0.45 });
       if (at.value > last) at.to(Math.max(0, last));
     }
     layout.current();

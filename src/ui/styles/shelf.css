@@ -78,7 +78,37 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  position: relative;
   min-height: 0;
+}
+
+/* Where you are, in large, while the covers go by too fast to read. */
+.flag {
+  position: absolute;
+  z-index: 2;
+  top: calc(50% - var(--cover-h) / 2);
+  left: 50%;
+  max-width: calc(100% - var(--spacing-2xl));
+  padding: var(--spacing-md) var(--spacing-xl);
+  overflow: hidden;
+  border-radius: var(--r-lg);
+  background: var(--bg-3);
+  box-shadow: var(--shadow-2);
+  font-family: var(--font-display);
+  font-size: var(--fs-3xl);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0.94);
+  transition:
+    opacity var(--t-move) var(--ease-out),
+    transform var(--t-move) var(--ease-out);
+}
+
+.flag[data-on='true'] {
+  opacity: 1;
+  transform: translate(-50%, -50%);
 }
 
 /* The posters and the books stand in the same place, and turn into each other. */
@@ -381,9 +411,15 @@
   min-height: 84px;
 }
 
-.floor .ruler {
+.floor-way {
+  display: grid;
   grid-column: 2;
-  width: min(420px, 40vw);
+  justify-items: center;
+  gap: var(--spacing-sm);
+}
+
+.floor .ruler {
+  width: min(460px, 40vw);
 }
 
 .floor-note {
@@ -439,9 +475,13 @@
     justify-items: center;
   }
 
-  .floor .ruler,
+  .floor-way,
   .floor-note {
     grid-column: 1;
+  }
+
+  .floor-way {
+    width: 100%;
   }
 
   .floor .ruler {

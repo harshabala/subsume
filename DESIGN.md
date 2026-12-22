@@ -19,7 +19,7 @@ There are no pages to learn. There is the shelf, and things that open out of it.
 | Place | What it is | How it opens |
 |---|---|---|
 | **The shelf** | One line of covers: **Seen**, then **Next**, then **New** | It is always there |
-| **The two rooms** | **Screen** has films and series as posters. **Books** has books standing on a shelf, spines out | The posters turn edge on and come round as books. `B` does it too |
+| **The two rooms** | **Screen** has films and series as posters. **Books** has books standing on a shelf, spines out | The posters turn edge on and come round as books. The up and down arrow keys do it too |
 | **A title** | The poster, and everything worth knowing beside it | The cover on the shelf flies to its place |
 | **The back** | Your score, what worked, what did not, and your words | The poster turns over. A book opens at its left edge |
 | **The tray** | Search and add, or settings | It grows out of the button that opened it. Opening the other one changes the same tray |
@@ -27,6 +27,12 @@ There are no pages to learn. There is the shelf, and things that open out of it.
 
 Seen is behind you, Next is where you start, New is ahead. The left and right arrow keys, the wheel, a
 drag and the ruler all walk the same line.
+
+**Finding one thing.** The shelf can also stand in order: **A to Z** and **Year** first, then Director or Author, and Score.
+Seen and Next become one run, and the ruler's ticks become letters, decades or scores. Press one to go there, or drag
+through them with the place shown large over the covers. Typing a letter does it from anywhere, and typing more
+narrows it. The cover in front stays in front while the rest move round it. Picking Seen, Next or New brings the
+first order back.
 
 **A spine** is the strip along the left edge of the book's own cover, carried on round the corner under a scrim. Its
 thickness is the page count. There is no second set of artwork to find or fail to load.

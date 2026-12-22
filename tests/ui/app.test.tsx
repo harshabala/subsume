@@ -120,6 +120,25 @@ describe('the shelf', () => {
     expect(book.getByRole('button', { name: 'Close the book' })).toBeVisible();
   });
 
+  it('sorts by letter, keeps what was in front there, and jumps to what is typed', async () => {
+    fireEvent.keyDown(document.body, { key: 'h' });
+    const ruler = await screen.findByRole('slider', { name: 'Jump to' });
+    expect(ruler).toHaveAttribute('aria-valuetext', 'H, Heat');
+    fireEvent.keyDown(ruler, { key: 't' });
+    expect(await screen.findByRole('heading', { name: 'Thief' })).toBeVisible();
+    fireEvent.keyDown(ruler, { key: 'ArrowLeft' });
+    expect(await screen.findByRole('heading', { name: 'Heat' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'New' }));
+    expect(await screen.findByRole('heading', { name: 'Ali' })).toBeVisible();
+    expect(screen.queryByRole('slider', { name: 'Jump to' })).toBeNull();
+  });
+
+  it('sorts by letter as soon as one is typed', async () => {
+    fireEvent.keyDown(document.body, { key: 't' });
+    expect(await screen.findByRole('heading', { name: 'Thief' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'A to Z' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
   it('turns the tray for settings into the tray for search', async () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Settings' }));
     const tray = await screen.findByRole('dialog', { name: 'Settings' });

@@ -1,6 +1,6 @@
 {
   "name": "subsume",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "description": "Private movie & book journal for Chrome. Save what stayed with you while you browse.",
   "type": "module",
