@@ -1,0 +1,268 @@
+/* The card that opens beside a title on someone else's page. */
+
+:host {
+  all: initial;
+  color-scheme: dark;
+}
+
+.subsume-hover-card {
+  position: absolute;
+  z-index: 2147483647;
+  box-sizing: border-box;
+  width: 340px;
+  padding: var(--spacing-lg);
+  background: var(--bg-2);
+  border: 1px solid var(--hair-2);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-2);
+  color: var(--ink);
+  font: var(--w-regular) var(--fs-sm) / 1.5 var(--font-ui);
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity var(--t-move) var(--ease-out),
+    transform var(--t-move) var(--ease-out);
+  pointer-events: none;
+}
+
+.subsume-hover-card.subsume-visible {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+/* Leaves faster than it arrives. */
+.subsume-hover-card.subsume-exiting {
+  opacity: 0;
+  transform: translateY(8px);
+  transition-duration: var(--t-hover);
+  pointer-events: none;
+}
+
+/* ── Waiting ── */
+.subsume-skeleton,
+.subsume-skeleton-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.subsume-skeleton-info {
+  flex: 1;
+}
+
+.subsume-skeleton-header,
+.subsume-card-header {
+  display: flex;
+  gap: var(--spacing-lg);
+}
+
+.subsume-skeleton-poster,
+.subsume-skeleton-line {
+  background: var(--bg-3);
+  border-radius: var(--r-sm);
+  animation: subsume-pulse 1.6s var(--ease-in-out) infinite alternate;
+}
+
+.subsume-skeleton-poster {
+  width: 72px;
+  height: 108px;
+}
+
+.subsume-skeleton-line {
+  height: 12px;
+}
+
+.subsume-skeleton-meta,
+.subsume-skeleton-ratings,
+.subsume-skeleton-overview.short {
+  width: 65%;
+}
+
+@keyframes subsume-pulse {
+  to {
+    opacity: 0.5;
+  }
+}
+
+/* ── What it is ── */
+.subsume-poster {
+  flex-shrink: 0;
+  width: 72px;
+  height: 108px;
+  overflow: hidden;
+  background: var(--bg-3);
+  border-radius: var(--r-sm);
+}
+
+.subsume-poster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.subsume-poster-placeholder {
+  display: grid;
+  height: 100%;
+  place-items: center;
+  color: var(--ink-3);
+}
+
+.subsume-card-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.subsume-title {
+  display: -webkit-box;
+  margin: 0 0 var(--spacing-xs);
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: var(--w-regular);
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.subsume-meta,
+.subsume-ratings,
+.subsume-platforms,
+.subsume-genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--spacing-md);
+  color: var(--ink-3);
+}
+
+.subsume-ratings {
+  margin-top: var(--spacing-md);
+}
+
+.subsume-rating-chip {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+}
+
+.subsume-rating-value {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.subsume-platforms {
+  margin-top: var(--spacing-sm);
+  color: var(--ink-2);
+}
+
+.subsume-overview {
+  display: -webkit-box;
+  margin: var(--spacing-md) 0 0;
+  overflow: hidden;
+  color: var(--ink-2);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+/* ── What it is to you ── */
+.subsume-library-status-bar {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--spacing-md);
+  padding-top: var(--spacing-md);
+  border-top: 1px solid var(--hair);
+}
+
+.subsume-library-status-left,
+.subsume-library-status-right {
+  display: flex;
+  flex-direction: column;
+}
+
+.subsume-library-label {
+  color: var(--ink-3);
+}
+
+.subsume-actions {
+  display: flex;
+  margin-top: var(--spacing-lg);
+}
+
+.subsume-btn {
+  flex: 1;
+  min-height: var(--control-h);
+  padding: 0 var(--spacing-lg);
+  background: none;
+  border: 1px solid var(--hair-2);
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  font: var(--w-medium) var(--fs-sm) / 1.2 var(--font-ui);
+  cursor: pointer;
+  transition:
+    background-color var(--t-hover) var(--ease-out),
+    transform var(--t-press) var(--ease-out);
+}
+
+.subsume-btn:active {
+  transform: scale(0.97);
+}
+
+.subsume-btn:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.subsume-btn-primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--on-accent);
+}
+
+.subsume-btn-danger {
+  color: var(--danger);
+}
+
+@media (hover: hover) {
+  .subsume-btn:hover {
+    background: var(--bg-3);
+  }
+
+  .subsume-btn-primary:hover {
+    background: var(--accent-2);
+  }
+}
+
+/* ── Done, or not ── */
+.subsume-added {
+  display: grid;
+  min-height: 80px;
+  place-items: center;
+}
+
+.subsume-added-msg {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  color: var(--ok);
+}
+
+.subsume-error {
+  color: var(--ink-2);
+}
+
+.subsume-error-alert {
+  color: var(--danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .subsume-hover-card,
+  .subsume-btn {
+    transition: none;
+  }
+
+  .subsume-skeleton-poster,
+  .subsume-skeleton-line {
+    animation: none;
+  }
+}

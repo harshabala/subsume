@@ -11,12 +11,11 @@ import {
   ONBOARDING_STEP2_SKIP_LABEL,
   ONBOARDING_STEP2_VALIDATE_LABEL,
 } from '@/shared/productCopy';
+import { ErrorNote } from '../components/Page';
+import '../styles/forms.css';
 import '../styles/onboarding.css';
 
-/**
- * Wave 1 activation: onboarding is 2 steps only.
- * OMDb + LLM keys are deferred to Settings so first inscription can happen in <90s.
- */
+/** Two steps only. Every other key can wait for Settings. */
 export interface OnboardingPatch {
   tmdbApiKey: string;
   llmEnabled: boolean;
@@ -26,7 +25,6 @@ interface OnboardingProps {
   onComplete: (patch: OnboardingPatch) => void;
 }
 
-const TOTAL_STEPS = 2;
 type Step = 1 | 2;
 
 export function Onboarding({ onComplete }: OnboardingProps) {
@@ -53,7 +51,7 @@ export function Onboarding({ onComplete }: OnboardingProps) {
     clearError();
     const trimmed = tmdbApiKey.trim();
     if (!trimmed) {
-      setError("Paste a TMDb token to validate, or choose \"Enter without keys\".");
+      setError(`Paste a TMDb token, or choose “${ONBOARDING_STEP2_SKIP_LABEL}”.`);
       return;
     }
     setValidating(true);
@@ -69,138 +67,85 @@ export function Onboarding({ onComplete }: OnboardingProps) {
     }
   };
 
-  const handleEnterWithoutKeys = () => {
-    finish('');
-  };
-
   return (
-    <div className="onboarding-screen">
-      <div className="onboarding-glow-cool" />
-      <div className="onboarding-glow-warm" />
-      <div className="onboarding-rule-top" />
+    <main className="onboarding" aria-label={`Welcome, step ${step} of 2`}>
+      <div className="onboarding-step" key={step}>
+        <p className="wordmark">Subsume</p>
 
-      <div className="onboarding-content">
-        <div className="onboarding-monogram">SUBSUME</div>
+        {step === 1 && (
+          <>
+            <h1 className="onboarding-headline">{FIRST_SESSION_HEADLINE}</h1>
+            <p>{FIRST_SESSION_PITCH}</p>
+            <p>{FIRST_SESSION_POETRY_SUBTEXT}</p>
+            <dl className="onboarding-pillars">
+              {FIRST_SESSION_PILLARS.map((pillar) => (
+                <div key={pillar.label}>
+                  <dt>{pillar.label}</dt>
+                  <dd>{pillar.description}</dd>
+                </div>
+              ))}
+            </dl>
+            <button type="button" className="btn btn--primary" onClick={() => goTo(2)}>
+              {ONBOARDING_BEGIN_LABEL}
+            </button>
+            <p className="field-hint">{FIRST_SESSION_MINUTE_NOTE}</p>
+          </>
+        )}
 
-        <nav className="onboarding-steps" aria-label="Setup progress">
-          {Array.from({ length: TOTAL_STEPS }, (_, i) => {
-            const n = (i + 1) as Step;
-            const state =
-              n === step ? 'current' : n < step ? 'done' : 'upcoming';
-            return (
-              <span
-                key={n}
-                className={`onboarding-step-dot onboarding-step-dot--${state}`}
-                aria-current={n === step ? 'step' : undefined}
-                aria-label={`Step ${n} of ${TOTAL_STEPS}`}
+        {step === 2 && (
+          <form
+            className="form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void handleTmdbContinue();
+            }}
+          >
+            <h1 className="onboarding-headline">{ONBOARDING_STEP2_HEADLINE}</h1>
+            <p>
+              A TMDb key brings better posters and film search. Everything else works without one,
+              and you can add it later in Settings.
+            </p>
+            <div className="field">
+              <label for="onboarding-tmdb-key">TMDb API Read Access Token</label>
+              <input
+                id="onboarding-tmdb-key"
+                type="password"
+                autoComplete="off"
+                value={tmdbApiKey}
+                onInput={(e) => {
+                  clearError();
+                  setTmdbApiKey(e.currentTarget.value);
+                }}
               />
-            );
-          })}
-        </nav>
-
-        <div key={step} className="onboarding-step-pane">
-          {step === 1 && (
-            <section className="onboarding-step" aria-labelledby="onboarding-welcome-title">
-              <h1 id="onboarding-welcome-title" className="onboarding-headline">
-                {FIRST_SESSION_HEADLINE}
-              </h1>
-              <div className="onboarding-divider" />
-              <p className="onboarding-body">
-                {FIRST_SESSION_PITCH}
+              <p className="field-hint">
+                Free at{' '}
+                <a
+                  href="https://www.themoviedb.org/settings/api"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  themoviedb.org
+                </a>
+                . Use the long Read Access Token, not the short API key.
               </p>
-              <p className="onboarding-body onboarding-body--compact onboarding-body--poetry">
-                {FIRST_SESSION_POETRY_SUBTEXT}
-              </p>
-              <div className="onboarding-pillars">
-                {FIRST_SESSION_PILLARS.map((item) => (
-                  <div key={item.label} className="onboarding-pillar">
-                    <span className="onboarding-pillar-label">{item.label}</span>
-                    <span className="onboarding-pillar-desc">{item.description}</span>
-                  </div>
-                ))}
-              </div>
-              <p className="onboarding-body onboarding-body--compact">
-                {FIRST_SESSION_MINUTE_NOTE}
-              </p>
+            </div>
+            <ErrorNote>{error}</ErrorNote>
+            <div className="form-actions">
+              <button type="submit" className="btn btn--primary" disabled={validating}>
+                {validating ? 'Checking…' : ONBOARDING_STEP2_VALIDATE_LABEL}
+              </button>
               <button
                 type="button"
-                className="onboarding-cta"
-                onClick={() => goTo(2)}
+                className="btn"
+                disabled={validating}
+                onClick={() => finish('')}
               >
-                {ONBOARDING_BEGIN_LABEL}
+                {ONBOARDING_STEP2_SKIP_LABEL}
               </button>
-            </section>
-          )}
-
-          {step === 2 && (
-            <section className="onboarding-step" aria-labelledby="onboarding-tmdb-title">
-              <h1 id="onboarding-tmdb-title" className="onboarding-headline onboarding-headline--step">
-                {ONBOARDING_STEP2_HEADLINE}
-              </h1>
-              <div className="onboarding-divider" />
-              <p className="onboarding-body onboarding-body--compact">
-                TMDb improves screen posters and search. Skip for now — free sources
-                still work, and books use Open Library with no key. Add OMDb ratings
-                or an AI curator later under Settings.
-              </p>
-              <div className="onboarding-form">
-                <label className="onboarding-label" htmlFor="onboarding-tmdb-key">
-                  TMDb API Read Access Token
-                </label>
-                <input
-                  id="onboarding-tmdb-key"
-                  className="onboarding-input"
-                  type="password"
-                  autoComplete="off"
-                  placeholder="eyJ…"
-                  value={tmdbApiKey}
-                  onInput={(e) => {
-                    clearError();
-                    setTmdbApiKey((e.target as HTMLInputElement).value);
-                  }}
-                />
-                <p className="onboarding-help">
-                  Free at{' '}
-                  <a
-                    href="https://www.themoviedb.org/settings/api"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="onboarding-link"
-                  >
-                    themoviedb.org/settings/api
-                  </a>
-                  . Use the API Read Access Token (Bearer), not the short API Key.
-                </p>
-                {error && (
-                  <p className="onboarding-error" role="alert">
-                    {error}
-                  </p>
-                )}
-                <div className="onboarding-actions">
-                  <button
-                    type="button"
-                    className="onboarding-cta onboarding-cta--ghost"
-                    onClick={handleEnterWithoutKeys}
-                    disabled={validating}
-                  >
-                    {ONBOARDING_STEP2_SKIP_LABEL}
-                  </button>
-                  <button
-                    type="button"
-                    className="onboarding-cta"
-                    onClick={handleTmdbContinue}
-                    disabled={validating}
-                  >
-                    {validating ? 'Validating…' : ONBOARDING_STEP2_VALIDATE_LABEL}
-                  </button>
-                </div>
-              </div>
-            </section>
-          )}
-        </div>
+            </div>
+          </form>
+        )}
       </div>
-
-      <div className="onboarding-rule-bottom" />
-    </div>
+    </main>
   );
 }

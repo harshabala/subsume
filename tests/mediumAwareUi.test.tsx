@@ -1,15 +1,15 @@
 /**
  * Unit tests for medium-aware UI behavior added in North Star workstream 3:
- * - Medium-aware creator line on SanctuaryMediaCard (By / Directed by / Created by)
+ * - Medium-aware creator line on MediaCard (By / Directed by / Created by)
  * - DetailModal runtime (movies) vs page count (books)
- * - HardcoverSpineCard publication year
+ * - ArchiveCard publication year
  * - Stats honest calculations without misleading zeros
  */
 import { h, render } from 'preact';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { MediaItem, LibraryItem } from '@/shared/types';
-import { SanctuaryMediaCard } from '@/ui/components/SanctuaryMediaCard';
-import { HardcoverSpineCard } from '@/ui/components/archive/HardcoverSpineCard';
+import { MediaCard } from '@/ui/components/MediaCard';
+import { ArchiveCard } from '@/ui/components/archive/ArchiveCard';
 import { DetailModal } from '@/ui/components/DetailModal';
 import { Stats } from '@/ui/pages/Stats';
 import * as messaging from '@/shared/messages';
@@ -27,7 +27,7 @@ describe('medium-aware UI behavior', () => {
     vi.clearAllMocks();
   });
 
-  describe('SanctuaryMediaCard creator line', () => {
+  describe('MediaCard creator line', () => {
     it('renders "By {author}" for books with authors', () => {
       const book: MediaItem = {
         id: 'openlibrary_work_OL1W',
@@ -40,8 +40,8 @@ describe('medium-aware UI behavior', () => {
         providers: [],
         posterUrl: '',
       };
-      render(<SanctuaryMediaCard media={book} />, container);
-      const creator = container.querySelector('.sanctuary-card-creator');
+      render(<MediaCard media={book} />, container);
+      const creator = container.querySelector('.media-card-creator');
       expect(creator).not.toBeNull();
       expect(creator?.textContent).toBe('By Ursula K. Le Guin');
     });
@@ -58,8 +58,8 @@ describe('medium-aware UI behavior', () => {
         providers: [],
         posterUrl: '',
       };
-      render(<SanctuaryMediaCard media={movie} />, container);
-      const creator = container.querySelector('.sanctuary-card-creator');
+      render(<MediaCard media={movie} />, container);
+      const creator = container.querySelector('.media-card-creator');
       expect(creator).not.toBeNull();
       expect(creator?.textContent).toBe('Directed by Hayao Miyazaki');
     });
@@ -76,8 +76,8 @@ describe('medium-aware UI behavior', () => {
         providers: [],
         posterUrl: '',
       };
-      render(<SanctuaryMediaCard media={tv} />, container);
-      const creator = container.querySelector('.sanctuary-card-creator');
+      render(<MediaCard media={tv} />, container);
+      const creator = container.querySelector('.media-card-creator');
       expect(creator).not.toBeNull();
       expect(creator?.textContent).toBe('Created by David Lynch');
     });
@@ -93,13 +93,13 @@ describe('medium-aware UI behavior', () => {
         providers: [],
         posterUrl: '',
       };
-      render(<SanctuaryMediaCard media={unknownFilm} />, container);
-      const creator = container.querySelector('.sanctuary-card-creator');
+      render(<MediaCard media={unknownFilm} />, container);
+      const creator = container.querySelector('.media-card-creator');
       expect(creator).toBeNull();
     });
   });
 
-  describe('HardcoverSpineCard publication year', () => {
+  describe('ArchiveCard publication year', () => {
     it('renders the publication year and creator on the spine card', () => {
       const book: MediaItem = {
         id: 'openlibrary_work_OL2W',
@@ -120,15 +120,13 @@ describe('medium-aware UI behavior', () => {
         updatedAt: 1,
       };
       render(
-        <HardcoverSpineCard
+        <ArchiveCard
           library={libItem}
           media={book}
           onSelect={() => {}}
           onUpdateStatus={() => {}}
           onUpdateRating={() => {}}
           onRemoveItem={() => {}}
-          removeConfirmId={null}
-          setRemoveConfirmId={() => {}}
         />,
         container,
       );
@@ -155,11 +153,11 @@ describe('medium-aware UI behavior', () => {
         providers: [],
         posterUrl: '',
       };
-      render(<DetailModal media={movie} isOpen={true} onClose={() => {}} onSave={() => {}} />, container);
-      const runtime = container.querySelector('.sanctuary-detail-runtime');
+      render(<DetailModal media={movie} onClose={() => {}} />, container);
+      const runtime = container.querySelector('.detail-runtime');
       expect(runtime).not.toBeNull();
       expect(runtime?.textContent).toBe('139 min');
-      const pages = container.querySelector('.sanctuary-detail-pages');
+      const pages = container.querySelector('.detail-pages');
       expect(pages).toBeNull();
     });
 
@@ -175,11 +173,11 @@ describe('medium-aware UI behavior', () => {
         providers: [],
         posterUrl: '',
       };
-      render(<DetailModal media={book} isOpen={true} onClose={() => {}} onSave={() => {}} />, container);
-      const pages = container.querySelector('.sanctuary-detail-pages');
+      render(<DetailModal media={book} onClose={() => {}} />, container);
+      const pages = container.querySelector('.detail-pages');
       expect(pages).not.toBeNull();
       expect(pages?.textContent).toBe('304 pages');
-      const runtime = container.querySelector('.sanctuary-detail-runtime');
+      const runtime = container.querySelector('.detail-runtime');
       expect(runtime).toBeNull();
     });
   });

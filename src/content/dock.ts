@@ -1,13 +1,14 @@
 import { logger } from '@/shared/logger';
 import { setupShadowStyles } from '@/shared/shadowTokens';
 import { isTrustedGesture } from '@/content/closedShadow';
+import DOCK_STYLES from './styles/dock.css?inline';
 
 const DOCK_ATTR = 'data-subsume-dock';
 export const PAGE_REFLECTIONS_STORAGE_KEY = 'subsume_page_reflections';
 
 /** Expand enter duration (ms). Exit is slightly shorter. Cap ≤220ms. */
-const DOCK_ENTER_MS = 200;
-const DOCK_EXIT_MS = 180;
+const DOCK_ENTER_MS = 220;
+const DOCK_EXIT_MS = 220;
 
 export interface PageReflection {
   notes: string;
@@ -37,199 +38,6 @@ export async function savePageReflection(key: string, notes: string): Promise<vo
   }
   await chrome.storage.local.set({ [PAGE_REFLECTIONS_STORAGE_KEY]: store });
 }
-
-const DOCK_STYLES = `
-  :host {
-    all: initial;
-    position: fixed;
-    bottom: var(--spacing-xl);
-    right: var(--spacing-xl);
-    z-index: 2147483647;
-  }
-
-  .dock-container {
-    font-family: var(--font-ui);
-  }
-
-  .dock-toggle-btn {
-    background: var(--bg-overlay);
-    color: var(--text-reflection);
-    border: 1px solid var(--border-hero);
-    min-height: 44px;
-    padding: var(--spacing-md) var(--spacing-lg);
-    border-radius: 20px;
-    font-family: var(--font-editorial);
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    box-shadow: var(--shadow-md);
-    transition: border-color var(--duration-normal) var(--ease-out),
-      box-shadow var(--duration-normal) var(--ease-out),
-      transform var(--duration-normal) var(--ease-out);
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-sm);
-    box-sizing: border-box;
-  }
-
-  .dock-toggle-btn:hover {
-    border-color: var(--primary);
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-lg);
-  }
-
-  .dock-toggle-btn:focus-visible {
-    outline: 2px solid var(--accent-gold, var(--primary));
-    outline-offset: 2px;
-  }
-
-  .dock-card {
-    background: var(--bg-overlay);
-    border: 1px solid var(--border-hero);
-    border-radius: var(--radius-lg);
-    width: 320px;
-    padding: var(--spacing-md);
-    box-shadow: var(--shadow-lg);
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-md);
-  }
-
-  /* Pill ↔ card enter/exit: transform + opacity only, ≤220ms */
-  .dock-enter {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-
-  .dock-enter-active {
-    opacity: 1;
-    transform: translateY(0);
-    transition: opacity ${DOCK_ENTER_MS}ms ease-out, transform ${DOCK_ENTER_MS}ms ease-out;
-  }
-
-  .dock-exit {
-    opacity: 0;
-    transform: translateY(8px);
-    transition: opacity ${DOCK_EXIT_MS}ms ease-out, transform ${DOCK_EXIT_MS}ms ease-out;
-    pointer-events: none;
-  }
-
-  .dock-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .dock-title {
-    font-family: var(--font-editorial);
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--text-reflection);
-  }
-
-  .dock-collapse-btn {
-    background: none;
-    border: none;
-    color: var(--text-meta);
-    cursor: pointer;
-    font-size: 14px;
-    min-width: 44px;
-    min-height: 44px;
-    padding: var(--spacing-xs);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: var(--radius-sm);
-    box-sizing: border-box;
-  }
-
-  .dock-collapse-btn:hover {
-    color: var(--text-reflection);
-  }
-
-  .dock-collapse-btn:focus-visible {
-    outline: 2px solid var(--accent-gold, var(--primary));
-    outline-offset: 2px;
-  }
-
-  .dock-subtitle {
-    font-size: 12px;
-    color: var(--text-meta);
-    line-height: 1.4;
-  }
-
-  .dock-textarea {
-    width: 100%;
-    height: 120px;
-    background: var(--bg-sunken);
-    border: 1px solid var(--color-accent-border);
-    border-radius: var(--radius-md);
-    padding: var(--spacing-md);
-    color: var(--text-reflection);
-    font-family: var(--font-editorial);
-    font-size: 14px;
-    resize: vertical;
-    box-sizing: border-box;
-  }
-
-  .dock-textarea:focus {
-    outline: none;
-    border-color: var(--primary);
-  }
-
-  .dock-textarea:focus-visible {
-    outline: 2px solid var(--ring, var(--primary));
-    outline-offset: 2px;
-  }
-
-  .dock-footer {
-    display: flex;
-    justify-content: flex-end;
-  }
-
-  .dock-save-btn {
-    background: var(--primary);
-    color: var(--on-primary-fg, #ffffff);
-    border: 1px solid var(--primary);
-    min-height: 44px;
-    padding: var(--spacing-sm) var(--spacing-md);
-    border-radius: var(--radius-sm);
-    font-size: 13px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
-    box-sizing: border-box;
-  }
-
-  .dock-save-btn:hover {
-    background: var(--primary-soft);
-    border-color: var(--primary);
-  }
-
-  .dock-save-btn:focus-visible {
-    outline: 2px solid var(--accent-gold, var(--primary));
-    outline-offset: 2px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .dock-toggle-btn,
-    .dock-save-btn,
-    .dock-enter,
-    .dock-enter-active,
-    .dock-exit {
-      transition: none;
-    }
-    .dock-toggle-btn:hover {
-      transform: none;
-    }
-    .dock-enter,
-    .dock-enter-active,
-    .dock-exit {
-      opacity: 1;
-      transform: none;
-    }
-  }
-`;
 
 export class AuteurScreenplayDock {
   private container: HTMLElement | null = null;

@@ -1,0 +1,200 @@
+:host {
+  all: initial;
+  color-scheme: dark;
+  position: fixed;
+  bottom: var(--spacing-xl);
+  right: var(--spacing-xl);
+  z-index: 2147483647;
+}
+
+.dock-container {
+  font-family: var(--font-ui);
+}
+
+.dock-toggle-btn {
+  background: var(--bg-3);
+  color: var(--ink);
+  border: 1px solid var(--hair);
+  min-height: 44px;
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-radius: var(--r-full);
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  font-weight: var(--w-medium);
+  cursor: pointer;
+  box-shadow: var(--shadow-1);
+  transition: border-color var(--t-move) var(--ease-out),
+    box-shadow var(--t-move) var(--ease-out),
+    transform var(--t-move) var(--ease-out);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  box-sizing: border-box;
+}
+
+@media (hover: hover) {
+
+  .dock-toggle-btn:hover {
+    border-color: var(--ink);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-2);
+  }
+}
+
+.dock-toggle-btn:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.dock-card {
+  background: var(--bg-3);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-md);
+  width: 320px;
+  padding: var(--spacing-md);
+  box-shadow: var(--shadow-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+/* Pill ↔ card enter/exit: transform + opacity only, ≤220ms */
+.dock-enter {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.dock-enter-active {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity var(--t-move) var(--ease-out), transform var(--t-move) var(--ease-out);
+}
+
+.dock-exit {
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity var(--t-move) var(--ease-out), transform var(--t-move) var(--ease-out);
+  pointer-events: none;
+}
+
+.dock-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dock-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: var(--w-medium);
+  color: var(--ink);
+}
+
+.dock-collapse-btn {
+  background: none;
+  border: none;
+  color: var(--ink-3);
+  cursor: pointer;
+  font-size: var(--fs-md);
+  min-width: 44px;
+  min-height: 44px;
+  padding: var(--spacing-xs);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-sm);
+  box-sizing: border-box;
+}
+
+@media (hover: hover) {
+
+  .dock-collapse-btn:hover {
+    color: var(--ink);
+  }
+}
+
+.dock-collapse-btn:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.dock-subtitle {
+  font-size: var(--fs-xs);
+  color: var(--ink-3);
+  line-height: 1.4;
+}
+
+.dock-textarea {
+  width: 100%;
+  height: 120px;
+  background: var(--bg-3);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-md);
+  padding: var(--spacing-md);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.dock-textarea:focus {
+  outline: none;
+  border-color: var(--ink);
+}
+
+.dock-textarea:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.dock-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.dock-save-btn {
+  background: var(--bg-3);
+  color: var(--on-accent);
+  border: 1px solid var(--hair);
+  min-height: 44px;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-sm);
+  font-weight: var(--w-medium);
+  cursor: pointer;
+  transition: background-color var(--t-hover) var(--ease-out), border-color var(--t-hover) var(--ease-out), color var(--t-hover) var(--ease-out);
+  box-sizing: border-box;
+}
+
+@media (hover: hover) {
+
+  .dock-save-btn:hover {
+    background: var(--bg-3);
+    border-color: var(--ink);
+  }
+}
+
+.dock-save-btn:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock-toggle-btn,
+  .dock-save-btn,
+  .dock-enter,
+  .dock-enter-active,
+  .dock-exit {
+    transition: none;
+  }
+  .dock-toggle-btn:hover {
+    transform: none;
+  }
+  .dock-enter,
+  .dock-enter-active,
+  .dock-exit {
+    opacity: 1;
+    transform: none;
+  }
+}

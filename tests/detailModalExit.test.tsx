@@ -1,7 +1,8 @@
 import { h } from 'preact';
 import { render } from 'preact';
+import { useState } from 'preact/hooks';
 import { act } from 'preact/test-utils';
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { DetailModal } from '@/ui/components/DetailModal';
 import type { LibraryItem, MediaItem } from '@/shared/types';
 
@@ -25,14 +26,10 @@ const LIBRARY_WATCHED: LibraryItem = {
   ratingHistory: [{ rating: 5, at: 1 }],
 };
 
-/** jsdom often lacks AnimationEvent; synthesize animationend with animationName. */
-function dispatchAnimationEnd(el: EventTarget, animationName: string) {
-  const event = new Event('animationend', { bubbles: true }) as Event & {
-    animationName: string;
-  };
-  Object.defineProperty(event, 'animationName', { value: animationName });
-  el.dispatchEvent(event);
-}
+afterEach(() => {
+  vi.restoreAllMocks();
+  document.body.innerHTML = '';
+});
 
 function renderModal(onClose = vi.fn()) {
   const container = document.createElement('div');
@@ -40,189 +37,47 @@ function renderModal(onClose = vi.fn()) {
   act(() => {
     render(<DetailModal media={MEDIA} onClose={onClose} />, container);
   });
-  return { container, onClose };
+  const dialog = container.querySelector('dialog') as HTMLDialogElement;
+  return { container, dialog, onClose };
 }
 
-describe('DetailModal exit lifecycle', () => {
-  let matchMediaMock: ReturnType<typeof vi.fn>;
+const settle = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
 
-  beforeEach(() => {
-    vi.useFakeTimers();
-    matchMediaMock = vi.fn().mockImplementation((query: string) => ({
-      matches: false,
-      media: query,
-      onchange: null,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    }));
-    Object.defineProperty(window, 'matchMedia', {
-      writable: true,
-      configurable: true,
-      value: matchMediaMock,
-    });
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-    document.body.innerHTML = '';
-  });
-
-  it('does not call onClose immediately; applies closing class first', () => {
-    const { container, onClose } = renderModal();
-
-    const closeBtn = container.querySelector('.sanctuary-modal-close') as HTMLButtonElement;
-    expect(closeBtn).toBeTruthy();
-
-    act(() => {
-      closeBtn.click();
-    });
-
-    expect(onClose).not.toHaveBeenCalled();
-    expect(container.querySelector('.sanctuary-modal-content.closing')).toBeTruthy();
-    expect(container.querySelector('.sanctuary-modal-backdrop.closing')).toBeTruthy();
-  });
-
-  it('calls onClose after content animationend (exit)', () => {
-    const { container, onClose } = renderModal();
-
-    const closeBtn = container.querySelector('.sanctuary-modal-close') as HTMLButtonElement;
-    act(() => {
-      closeBtn.click();
-    });
-
-    const content = container.querySelector('.sanctuary-modal-content') as HTMLElement;
-    expect(content.classList.contains('closing')).toBe(true);
-
-    act(() => {
-      dispatchAnimationEnd(content, 'sanctuary-modal-exit');
-    });
-
+describe('DetailModal exit', () => {
+  it('closes from its button', async () => {
+    const { container, dialog, onClose } = renderModal();
+    act(() => (container.querySelector('.dialog-close') as HTMLButtonElement).click());
+    expect(dialog.open).toBe(false);
+    await settle();
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('calls onClose via fallback timeout if animationend never fires', () => {
-    const { container, onClose } = renderModal();
-
-    act(() => {
-      (container.querySelector('.sanctuary-modal-close') as HTMLButtonElement).click();
-    });
-
-    expect(onClose).not.toHaveBeenCalled();
-
-    act(() => {
-      vi.advanceTimersByTime(350);
-    });
-
+  it('closes from the backdrop, but not from its own contents', async () => {
+    const { container, dialog, onClose } = renderModal();
+    act(() => (container.querySelector('.detail-title') as HTMLElement).click());
+    expect(dialog.open).toBe(true);
+    act(() => dialog.click());
+    await settle();
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('ignores enter animationend while not closing', () => {
-    const { container, onClose } = renderModal();
-
-    const content = container.querySelector('.sanctuary-modal-content') as HTMLElement;
-    act(() => {
-      dispatchAnimationEnd(content, 'sanctuary-modal-enter');
-    });
-
+  it('stays mounted until it has faded out', async () => {
+    let finish = () => {};
+    const finished = new Promise<void>((resolve) => (finish = resolve));
+    vi.spyOn(HTMLElement.prototype, 'getAnimations').mockReturnValue([
+      { finished } as unknown as Animation,
+    ]);
+    const { dialog, onClose } = renderModal();
+    act(() => dialog.close());
+    await settle();
     expect(onClose).not.toHaveBeenCalled();
-  });
-
-  it('closes immediately when prefers-reduced-motion is set', () => {
-    matchMediaMock.mockImplementation((query: string) => ({
-      matches: query.includes('prefers-reduced-motion'),
-      media: query,
-      onchange: null,
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      dispatchEvent: vi.fn(),
-    }));
-
-    const { container, onClose } = renderModal();
-
-    act(() => {
-      (container.querySelector('.sanctuary-modal-close') as HTMLButtonElement).click();
-    });
-
+    finish();
+    await settle();
     expect(onClose).toHaveBeenCalledTimes(1);
-    expect(container.querySelector('.sanctuary-modal-content.closing')).toBeNull();
-  });
-
-  it('Escape triggers exit lifecycle (not immediate close without PRM)', () => {
-    const { container, onClose } = renderModal();
-
-    act(() => {
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    });
-
-    expect(onClose).not.toHaveBeenCalled();
-    expect(container.querySelector('.sanctuary-modal-content.closing')).toBeTruthy();
-  });
-
-  it('second Escape during exit finishes close immediately (interruptible)', () => {
-    const { container, onClose } = renderModal();
-
-    act(() => {
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    });
-    expect(onClose).not.toHaveBeenCalled();
-    expect(container.querySelector('.sanctuary-modal-content.closing')).toBeTruthy();
-
-    act(() => {
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    });
-
-    expect(onClose).toHaveBeenCalledTimes(1);
-  });
-
-  it('backdrop click triggers exit lifecycle', () => {
-    const { container, onClose } = renderModal();
-
-    const backdrop = container.querySelector('.sanctuary-modal-backdrop') as HTMLElement;
-    act(() => {
-      // Native click: target === backdrop (currentTarget in handler)
-      backdrop.click();
-    });
-
-    expect(onClose).not.toHaveBeenCalled();
-    expect(container.querySelector('.sanctuary-modal-backdrop.closing')).toBeTruthy();
   });
 });
 
 describe('DetailModal rating slider commit-on-release', () => {
-  beforeEach(() => {
-    Object.defineProperty(window, 'matchMedia', {
-      writable: true,
-      configurable: true,
-      value: vi.fn().mockImplementation((query: string) => ({
-        matches: false,
-        media: query,
-        onchange: null,
-        addListener: vi.fn(),
-        removeListener: vi.fn(),
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-        dispatchEvent: vi.fn(),
-      })),
-    });
-  });
-
-  afterEach(() => {
-    document.body.innerHTML = '';
-  });
-
-  function expandDossier(container: HTMLElement) {
-    const toggle = container.querySelector('.sanctuary-detail-details-toggle') as HTMLButtonElement;
-    expect(toggle).toBeTruthy();
-    act(() => {
-      toggle.click();
-    });
-  }
-
   it('does not call onUpdateRating on intermediate input steps; commits once on pointerup', () => {
     const onUpdateRating = vi.fn();
     const container = document.createElement('div');
@@ -240,8 +95,6 @@ describe('DetailModal rating slider commit-on-release', () => {
       );
     });
 
-    expandDossier(container);
-
     const slider = container.querySelector(
       '[data-testid="detail-rating-slider"]',
     ) as HTMLInputElement;
@@ -258,11 +111,10 @@ describe('DetailModal rating slider commit-on-release', () => {
 
     expect(onUpdateRating).not.toHaveBeenCalled();
     expect(slider.value).toBe('9');
-    expect(container.querySelector('.sanctuary-detail-rating-display')?.textContent).toMatch(/9/);
+    expect(container.querySelector('output')?.textContent).toMatch(/9/);
 
     act(() => {
-      // mouseup (and pointerup/touchend in real browsers) is the commit edge
-      slider.dispatchEvent(new Event('mouseup', { bubbles: true }));
+      slider.dispatchEvent(new Event('pointerup', { bubbles: true }));
     });
 
     expect(onUpdateRating).toHaveBeenCalledTimes(1);
@@ -292,15 +144,13 @@ describe('DetailModal rating slider commit-on-release', () => {
       );
     });
 
-    expandDossier(container);
-
     const slider = container.querySelector(
       '[data-testid="detail-rating-slider"]',
     ) as HTMLInputElement;
     expect(slider).toBeTruthy();
 
     act(() => {
-      slider.dispatchEvent(new Event('mouseup', { bubbles: true }));
+      slider.dispatchEvent(new Event('pointerup', { bubbles: true }));
     });
 
     expect(onUpdateRating).not.toHaveBeenCalled();
@@ -308,14 +158,6 @@ describe('DetailModal rating slider commit-on-release', () => {
 });
 
 describe('DetailModal notes debounce flush on unmount/close', () => {
-  function expandDossier(container: HTMLElement) {
-    const toggle = container.querySelector('.sanctuary-detail-details-toggle') as HTMLButtonElement;
-    expect(toggle).toBeTruthy();
-    act(() => {
-      toggle.click();
-    });
-  }
-
   /** Preact controlled textarea: set value then fire input (onChange maps to input). */
   function typeNotes(textarea: HTMLTextAreaElement, value: string) {
     act(() => {
@@ -324,29 +166,6 @@ describe('DetailModal notes debounce flush on unmount/close', () => {
       textarea.dispatchEvent(new InputEvent('input', { bubbles: true, data: value }));
     });
   }
-
-  beforeEach(() => {
-    vi.useFakeTimers();
-    Object.defineProperty(window, 'matchMedia', {
-      writable: true,
-      configurable: true,
-      value: vi.fn().mockImplementation((query: string) => ({
-        matches: query.includes('prefers-reduced-motion') ? true : false,
-        media: query,
-        onchange: null,
-        addListener: vi.fn(),
-        removeListener: vi.fn(),
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-        dispatchEvent: vi.fn(),
-      })),
-    });
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-    document.body.innerHTML = '';
-  });
 
   it('flushes pending notes when modal unmounts before debounce fires', () => {
     const onUpdateNotes = vi.fn();
@@ -364,8 +183,6 @@ describe('DetailModal notes debounce flush on unmount/close', () => {
         container,
       );
     });
-
-    expandDossier(container);
 
     const textarea = container.querySelector(
       `#detail-notes-${MEDIA.id}`,
@@ -390,38 +207,34 @@ describe('DetailModal notes debounce flush on unmount/close', () => {
     );
   });
 
-  it('flushes pending notes on close before reduced-motion immediate onClose', () => {
+  it('saves what was just typed when the window is closed at once', async () => {
     const onUpdateNotes = vi.fn();
-    const onClose = vi.fn();
     const container = document.createElement('div');
     document.body.appendChild(container);
 
-    act(() => {
-      render(
+    // As the pages do it: closing takes the window away.
+    function Host() {
+      const [open, setOpen] = useState(true);
+      return open ? (
         <DetailModal
           media={MEDIA}
           libraryItem={LIBRARY_WATCHED}
-          onClose={onClose}
+          onClose={() => setOpen(false)}
           onUpdateNotes={onUpdateNotes}
-        />,
-        container,
-      );
-    });
+        />
+      ) : null;
+    }
+    act(() => render(<Host />, container));
 
-    expandDossier(container);
+    typeNotes(
+      container.querySelector(`#detail-notes-${MEDIA.id}`) as HTMLTextAreaElement,
+      'Closed before save timer',
+    );
+    act(() => (container.querySelector('.dialog-close') as HTMLButtonElement).click());
+    await settle();
 
-    const textarea = container.querySelector(
-      `#detail-notes-${MEDIA.id}`,
-    ) as HTMLTextAreaElement;
-    typeNotes(textarea, 'Closed before save timer');
-
-    const closeBtn = container.querySelector('.sanctuary-modal-close') as HTMLButtonElement;
-    act(() => {
-      closeBtn.click();
-    });
-
+    expect(container.querySelector('dialog')).toBeNull();
     expect(onUpdateNotes).toHaveBeenCalledTimes(1);
-    expect(onUpdateNotes.mock.calls[0][0]).toBe('Closed before save timer');
-    expect(onClose).toHaveBeenCalled();
+    expect(onUpdateNotes.mock.calls[0]![0]).toBe('Closed before save timer');
   });
 });

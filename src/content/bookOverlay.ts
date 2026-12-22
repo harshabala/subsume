@@ -17,6 +17,7 @@ import {
   ARCHIVE_UPDATE_ERROR,
 } from '@/shared/productCopy';
 import { attachClosedShadow, isTrustedGesture } from '@/content/closedShadow';
+import PLAQUE_STYLES from './styles/book-plaque.css?inline';
 
 const HOST_ATTR = 'data-subsume-book-plaque';
 const STACK_HOST_ID = 'subsume-book-plaque-stack';
@@ -46,221 +47,9 @@ interface PlaqueState {
   stacked: boolean;
 }
 
-const PLAQUE_STYLES = `
-  :host {
-    all: initial;
-    pointer-events: none;
-    z-index: 2147483645;
-    font-family: var(--font-ui);
-  }
-
-  .book-plaque {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--spacing-sm);
-    max-width: 240px;
-    padding: 6px 10px;
-    border-radius: var(--radius-md);
-    background: var(--bg-plaque);
-    color: var(--text-artwork);
-    border: 1px solid rgba(218, 41, 28, 0.28);
-    backdrop-filter: blur(8px);
-    box-shadow: var(--shadow-md);
-    font-family: var(--font-ui);
-    font-size: 12px;
-    font-weight: 500;
-    line-height: 1.2;
-    letter-spacing: 0.02em;
-    pointer-events: auto;
-    cursor: default;
-    transition: background var(--duration-curtain) var(--ease-out),
-      border-color var(--duration-curtain) var(--ease-out),
-      box-shadow var(--duration-curtain) var(--ease-out),
-      transform var(--duration-curtain) var(--ease-out);
-    white-space: nowrap;
-  }
-
-  .book-plaque:hover {
-    background: var(--bg-plaque-hover);
-    border-color: rgba(218, 41, 28, 0.45);
-    box-shadow: var(--shadow-lg);
-    transform: translateY(-1px);
-  }
-
-  .plaque-star {
-    color: var(--primary);
-    font-weight: 600;
-    flex-shrink: 0;
-  }
-
-  .plaque-dot {
-    opacity: 0.45;
-    flex-shrink: 0;
-  }
-
-  .plaque-action {
-    position: relative;
-    font-family: var(--font-editorial);
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-reflection);
-    background: none;
-    border: none;
-    min-height: 44px;
-    min-width: 44px;
-    padding: 4px 8px;
-    cursor: pointer;
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-    border-radius: var(--radius-sm);
-  }
-
-  /* Hit-slop expansion for dense plaque controls (Fitts) */
-  .plaque-action::before {
-    content: '';
-    position: absolute;
-    inset: -2px;
-  }
-
-  .plaque-action:hover {
-    color: var(--primary-hover);
-  }
-
-  .plaque-action:focus-visible {
-    color: var(--primary-hover);
-    outline: 2px solid var(--accent-gold, var(--primary));
-    outline-offset: 2px;
-  }
-
-  .plaque-archive-label {
-    color: var(--primary);
-    font-weight: 600;
-    font-size: 11px;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    flex-shrink: 0;
-  }
-
-  .plaque-title {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    color: var(--text-title);
-    font-size: 11px;
-    min-width: 0;
-  }
-
-  .plaque-add {
-    position: relative;
-    margin-left: 2px;
-    min-height: 44px;
-    min-width: 44px;
-    padding: 4px 10px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border-restraint);
-    background: transparent;
-    color: var(--text-artwork);
-    font-family: var(--font-ui);
-    font-size: 10px;
-    font-weight: 500;
-    letter-spacing: 0.03em;
-    cursor: pointer;
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-    transition: border-color 200ms ease, color 200ms ease, background 200ms ease;
-  }
-
-  .plaque-add::before {
-    content: '';
-    position: absolute;
-    inset: -2px;
-  }
-
-  .plaque-add:hover {
-    border-color: rgba(218, 41, 28, 0.5);
-    color: var(--text-reflection);
-    background: var(--primary-soft);
-  }
-
-  .plaque-add:focus-visible {
-    border-color: rgba(218, 41, 28, 0.5);
-    color: var(--text-reflection);
-    background: var(--primary-soft);
-    outline: 2px solid var(--accent-gold, var(--primary));
-    outline-offset: 2px;
-  }
-
-  .plaque-add:disabled {
-    opacity: 0.5;
-    cursor: default;
-  }
-
-  .plaque-error {
-    display: block;
-    max-width: 220px;
-    margin-top: 4px;
-    padding: 4px 6px;
-    border-radius: var(--radius-sm);
-    background: var(--danger-bg, rgba(180, 40, 40, 0.2));
-    color: var(--danger-fg-strong, #f5a8a8);
-    border: 1px solid var(--danger-border, rgba(218, 41, 28, 0.4));
-    font-family: var(--font-ui);
-    font-size: 11px;
-    font-weight: 600;
-    line-height: 1.3;
-    white-space: normal;
-  }
-
-  /* In-library open control — keyboard operable, Fitts min hit */
-  .plaque-open {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--spacing-sm);
-    min-height: 44px;
-    min-width: 44px;
-    max-width: 100%;
-    padding: 4px 6px;
-    margin: 0;
-    border: none;
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    cursor: pointer;
-    box-sizing: border-box;
-  }
-
-  .plaque-open:hover .plaque-archive-label,
-  .plaque-open:hover .plaque-title {
-    color: var(--primary-hover);
-  }
-
-  .plaque-open:focus-visible {
-    outline: 2px solid var(--accent-gold, var(--primary));
-    outline-offset: 2px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .book-plaque {
-      transition: none;
-    }
-    .book-plaque:hover {
-      transform: none;
-    }
-  }
-`;
-
 function isHTMLElement(value: BookPlaqueAnchor): value is HTMLElement {
   return typeof HTMLElement !== 'undefined' && value instanceof HTMLElement;
 }
-
-
 
 /**
  * Manager for book plaques on host pages.
@@ -394,21 +183,7 @@ export class BookPlaqueManager {
     document.documentElement.appendChild(host);
 
     const shadowRoot = attachClosedShadow(host);
-    setupShadowStyles(
-      shadowRoot,
-      `${PLAQUE_STYLES}
-      .stack-root {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-end;
-        gap: 8px;
-        pointer-events: none;
-      }
-      .stack-root > * {
-        pointer-events: auto;
-      }
-      `
-    );
+    setupShadowStyles(shadowRoot, PLAQUE_STYLES);
 
     const mount = document.createElement('div');
     mount.className = 'stack-root';

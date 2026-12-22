@@ -1,0 +1,53 @@
+.discovery {
+  display: grid;
+  gap: var(--spacing-4xl);
+}
+
+.lead {
+  display: grid;
+  grid-template-columns: minmax(180px, 280px) 1fr;
+  align-items: end;
+  gap: var(--spacing-3xl);
+}
+
+.lead-body {
+  display: grid;
+  gap: var(--spacing-xs);
+  max-width: 56ch;
+  color: var(--ink-2);
+}
+
+.lead-title {
+  color: var(--ink);
+  font-size: var(--fs-3xl);
+}
+
+.lead-quote {
+  margin-top: var(--spacing-lg);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  line-height: 1.5;
+}
+
+.lead-overview {
+  margin-top: var(--spacing-lg);
+}
+
+.lead-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-xl);
+}
+
+@media (max-width: 720px) {
+  .lead {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-xl);
+  }
+
+  .lead .media-card-poster {
+    width: 200px;
+  }
+}

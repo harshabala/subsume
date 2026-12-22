@@ -95,6 +95,6 @@ export async function generateRuleBasedRecommendations(
   // Return top 10
   return scoredItems.slice(0, 10).map((si) => ({
     mediaId: si.mediaId,
-    explanation: si.reasons.join(' • ') || 'A great title in your watchlist',
+    explanation: si.reasons.join('. ') || 'A great title in your watchlist',
   }));
 }

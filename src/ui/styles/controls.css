@@ -1,0 +1,209 @@
+/* Every button, chip, segmented control and slider in Subsume.
+   State lives in ARIA (aria-pressed, aria-selected, aria-current) or :checked,
+   so what a screen reader hears and what the eye sees cannot drift apart. */
+
+/* ── Button ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  min-height: var(--control-h);
+  padding: 0 var(--spacing-lg);
+  border: 1px solid var(--hair-2);
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  font-size: var(--fs-sm);
+  font-weight: var(--w-medium);
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--t-hover) var(--ease-out),
+    border-color var(--t-hover) var(--ease-out),
+    color var(--t-hover) var(--ease-out),
+    transform var(--t-press) var(--ease-out);
+}
+
+/* The one thing to do next. At most one on screen. */
+.btn--primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Reads as a link, keeps a button's hit area. */
+.btn--text {
+  margin-inline: calc(-1 * var(--spacing-xs));
+  padding: 0 var(--spacing-xs);
+  border-color: transparent;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-decoration-color: var(--hair-2);
+  text-underline-offset: 0.3em;
+}
+
+.btn--danger {
+  color: var(--danger);
+}
+
+.btn--sm {
+  padding: 0 var(--spacing-md);
+}
+
+.btn--block {
+  width: 100%;
+}
+
+.btn--icon {
+  width: var(--control-h);
+  padding: 0;
+  border-color: transparent;
+  color: var(--ink-2);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ── Chip: an independent choice, any number may be on ── */
+.chips {
+  display: flex;
+  list-style: none;
+  font-weight: var(--w-regular);
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  min-height: var(--control-h);
+  min-width: var(--control-h);
+  padding: 0 var(--spacing-md);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-sm);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--t-hover) var(--ease-out),
+    border-color var(--t-hover) var(--ease-out),
+    color var(--t-hover) var(--ease-out),
+    transform var(--t-press) var(--ease-out);
+}
+
+.chip:active {
+  transform: scale(0.97);
+}
+
+.chip:is([aria-pressed='true'], [aria-selected='true'], :has(:checked)) {
+  background: var(--bg-4);
+  border-color: var(--hair-2);
+  color: var(--ink);
+}
+
+.chip:has(:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* ── Segmented control: exactly one is on ── */
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  max-width: 100%;
+  padding: 3px;
+  background: var(--bg-3);
+  border-radius: var(--r-md);
+}
+
+.segmented--fill {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+}
+
+.segment {
+  min-height: var(--control-h);
+  padding: 0 var(--spacing-lg);
+  border-radius: var(--r-sm);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  transition:
+    background-color var(--t-hover) var(--ease-out),
+    color var(--t-hover) var(--ease-out);
+}
+
+.segmented--fill .segment {
+  padding: 0 var(--spacing-xs);
+}
+
+.segment:is([aria-pressed='true'], [aria-selected='true'], [aria-current='true']) {
+  background: var(--bg);
+  color: var(--ink);
+  box-shadow: var(--shadow-1);
+}
+
+/* ── Slider ── */
+input[type='range'] {
+  appearance: none;
+  width: 100%;
+  height: var(--control-h);
+  padding: 0;
+  border: none;
+  background: linear-gradient(var(--hair-2), var(--hair-2)) center / 100% 2px no-repeat;
+  cursor: pointer;
+}
+
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--thumb, var(--ink));
+  box-shadow: 0 0 0 3px var(--bg-2);
+  transition: transform var(--t-press) var(--ease-out);
+}
+
+input[type='range']:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+
+@media (hover: hover) {
+  .btn:hover:not(:disabled) {
+    background: var(--bg-3);
+  }
+
+  .btn--primary:hover:not(:disabled) {
+    background: var(--accent-2);
+  }
+
+  .btn--text:hover:not(:disabled) {
+    background: none;
+    color: var(--ink);
+    text-decoration-color: currentcolor;
+  }
+
+  .chip:hover {
+    border-color: var(--hair-2);
+    color: var(--ink);
+  }
+
+  .segment:hover {
+    color: var(--ink);
+  }
+}

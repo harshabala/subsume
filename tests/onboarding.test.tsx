@@ -29,8 +29,7 @@ describe('Onboarding wizard (2-step activation)', () => {
       }),
     ).toBeInTheDocument();
     expect(screen.getByText(/save what stayed with you while you browse/i)).toBeInTheDocument();
-    // Poetry remains secondary
-    expect(screen.getByText(/picture palace/i)).toBeInTheDocument();
+    expect(screen.getByText(/matters more here than its score/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^begin$/i })).toBeInTheDocument();
     expect(screen.getByLabelText(/step 1 of 2/i)).toBeInTheDocument();
   });

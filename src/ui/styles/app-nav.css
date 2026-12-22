@@ -1,197 +1,150 @@
-/* Unified app navigation — primary + explore in one bar */
+/* The bar and, on a narrow window, the drawer. */
 
 .app-nav-shell {
   position: sticky;
   top: 0;
   z-index: 100;
-  width: 100%;
-  max-width: 100%;
-  background: var(--bg-sanctuary, var(--bg-primary));
-  border-bottom: 1px solid var(--border-restraint, var(--border));
-  /* Same horizontal math as .page-container: full-bleed bar, inset column inside */
-  flex-shrink: 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--hair);
 }
 
-/* Primary + explore share the same max-width column as .page-container */
-.app-nav-shell .fixed-top-nav,
-.app-nav-shell .app-subnav {
-  max-width: var(--app-shell-max, 1200px);
+.app-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2xl);
+  max-width: var(--app-shell-max);
+  min-height: 60px;
   margin-inline: auto;
-  width: 100%;
-  box-sizing: border-box;
-  padding-left: var(--app-shell-gutter, 32px);
-  padding-right: var(--app-shell-gutter, 32px);
+  padding-inline: var(--app-shell-gutter);
 }
 
-.app-nav-shell .fixed-top-nav {
+.nav-row {
+  display: flex;
+  gap: var(--spacing-xs);
+}
+
+.nav-row--house {
+  margin-left: auto;
+}
+
+.nav-link {
   position: relative;
-  top: auto;
-  left: auto;
-  right: auto;
-  height: auto;
-  min-height: 3.25rem;
-  box-shadow: none;
-  padding-top: 10px;
-  padding-bottom: 8px;
-  gap: 8px;
-}
-
-.app-nav-shell .nav-logo {
-  font-size: clamp(1.15rem, 4vw, 1.5rem);
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  min-height: var(--control-h);
+  padding: 0 var(--spacing-md);
+  color: var(--ink-3);
+  font-size: var(--fs-sm);
   white-space: nowrap;
-  margin-left: 0;
-  /* Optical: italic editorial capital slightly overhangs — nudge to shell gutter */
-  padding-left: 1px;
+  transition: color var(--t-hover) var(--ease-out);
 }
 
-.fixed-top-nav {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  /* Horizontal padding only via .app-nav-shell .fixed-top-nav (avoid double-padding) */
-  padding-top: 10px;
-  padding-bottom: 8px;
-  flex-wrap: nowrap;
-  min-width: 0;
+.nav-link[aria-current] {
+  color: var(--ink);
 }
 
-.app-subnav {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding-top: 0;
-  padding-bottom: 10px;
-  max-width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: thin;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-x: contain;
+/* The tally light: this camera is live. */
+.nav-link::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: scale(0);
+  transition: transform var(--t-move) var(--ease-out);
 }
 
-/* Keep first explore chip flush to shell gutter (no negative margin — that broke 100% zoom) */
-.app-subnav-link:first-child {
-  margin-left: 0;
+.nav-link[aria-current]::before {
+  transform: scale(1);
 }
 
-.app-subnav-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 44px;
-  min-width: 44px;
-  padding: 8px 12px;
-  border: none;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--text-meta);
-  font-family: var(--font-ui);
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  cursor: pointer;
-  white-space: nowrap;
-  flex-shrink: 0;
-  transition: color 0.15s, background 0.15s;
-}
-
-.app-subnav-link:focus-visible {
-  outline: 2px solid color-mix(in oklch, var(--accent-gold, #da291c) 65%, white);
-  outline-offset: 2px;
-}
-
-.app-subnav-link:hover {
-  color: var(--text-artwork);
-  background: var(--surface-hover-subtle);
-}
-
-.app-subnav-link.active {
-  color: var(--text-reflection);
-  background: var(--color-surface-hover, var(--surface-hover-subtle));
-}
-
-.app-subnav-icon {
-  font-size: 14px;
-  opacity: 0.85;
-}
-
-/* Desktop: inline primary tabs; drawer controls hidden */
-@media (min-width: 721px) {
-  .app-nav-shell .nav-menu-toggle,
-  .app-layout .app-mobile-nav-layer {
-    display: none !important;
+@media (hover: hover) {
+  .nav-link:hover {
+    color: var(--ink);
   }
 }
 
-/* Mobile: primary nav via menu; explore subnav scrolls in-bar */
+.nav-menu-toggle {
+  display: none;
+  margin-left: auto;
+}
+
+/* useSpringDrawer owns transform and opacity, so the drawer can be caught
+   and thrown back mid-flight. No CSS transition here. */
+.side-nav-backdrop,
+.side-menu-drawer {
+  display: none;
+  position: fixed;
+  will-change: transform, opacity;
+}
+
+.side-nav-backdrop {
+  inset: 0;
+  z-index: 1999;
+  background: var(--scrim);
+  touch-action: none;
+}
+
+.side-menu-drawer {
+  inset: 0 0 0 auto;
+  z-index: 2000;
+  width: 320px;
+  max-width: 88vw;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+  padding: var(--spacing-md) var(--spacing-xl) var(--spacing-xl);
+  overflow-y: auto;
+  background: var(--bg-2);
+  border-left: 1px solid var(--hair);
+  box-shadow: var(--shadow-2);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(100%, 0, 0);
+  touch-action: pan-y;
+}
+
+.side-menu-close {
+  align-self: flex-end;
+}
+
+.side-menu-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.side-menu-group + .side-menu-group {
+  padding-top: var(--spacing-lg);
+  border-top: 1px solid var(--hair);
+}
+
+.side-menu-group .nav-link {
+  min-height: 48px;
+  font-size: var(--fs-lg);
+  text-align: left;
+}
+
+@media (max-width: 1080px) {
+  .nav-row {
+    display: none;
+  }
+
+  .nav-menu-toggle {
+    display: inline-flex;
+  }
+
+  .side-nav-backdrop {
+    display: block;
+  }
+
+  .side-menu-drawer {
+    display: flex;
+  }
+}
+
 @media (max-width: 720px) {
   :root {
     --app-shell-gutter: 16px;
-  }
-
-  .app-nav-shell .nav-tabs {
-    display: none;
-  }
-
-  .app-nav-shell .nav-menu-toggle {
-    display: inline-flex !important;
-    align-items: center;
-    justify-content: center;
-    min-width: 44px;
-    min-height: 44px;
-    width: 44px;
-    height: 44px;
-    margin-left: auto;
-    flex-shrink: 0;
-  }
-
-  .app-layout .app-mobile-nav-layer.side-nav-backdrop {
-    display: block !important;
-  }
-
-  .app-layout .app-mobile-nav-layer.side-menu-drawer {
-    display: flex !important;
-  }
-
-  .app-subnav {
-    padding-top: 0;
-    padding-bottom: 10px;
-    /* left/right from shared shell gutter */
-    gap: 2px;
-  }
-
-  .app-subnav-link span.app-subnav-label-full {
-    display: none;
-  }
-
-  .app-subnav-link {
-    min-width: 44px;
-    min-height: 44px;
-    padding: 10px 12px;
-  }
-}
-
-@media (max-width: 360px) {
-  :root {
-    --app-shell-gutter: 12px;
-  }
-
-  .app-nav-shell .fixed-top-nav {
-    padding-top: 8px;
-    padding-bottom: 6px;
-  }
-
-  .app-subnav {
-    padding-bottom: 8px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .app-subnav-link {
-    transition: none;
   }
 }

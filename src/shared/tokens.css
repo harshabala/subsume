@@ -1,55 +1,72 @@
-/* ──────────────────────────────────────────────────────────────────
-   Subsume Design Tokens — Cinema Black sanctuary + scarce Rosso voltage
-   Type: Courier Prime (display/plaque) + IBM Plex Mono (UI/body)
-   Red-channel policy: brand ≠ danger ≠ abandoned (see semantic block)
-   ────────────────────────────────────────────────────────────────── */
+/* ------------------------------------------------------------------
+   Subsume design tokens. The only file that may hold a raw colour,
+   font size, weight, radius, duration or curve
+   (`npm run check:design` fails the build otherwise).
 
-:root {
-  /* ─── Ferrari / Cinema Black — App Shell ───────────────────── */
-  --bg-base: #181818;
-  --bg-elevated: #242424; /* slightly above canvas for elevation; cards use surface */
-  --bg-overlay: #303030;
-  --bg-hover: #3a3a3a;
-  --bg-sunken: #121212;
-  --fg-base: #ffffff;
-  --fg-muted: #969696;
-  --fg-subtle: #8a8a8a;
-  --primary: #da291c;
-  --primary-soft: rgba(218, 41, 28, 0.10);
-  --primary-hover: #9d2211;
-  --primary-pressed: #b01e0a;
-  --border: hsla(0, 0%, 100%, 0.08);
-  --border-subtle: hsla(0, 0%, 100%, 0.05);
-  --gold: var(--primary);
-  --accent-gold: var(--primary);
+   One ink ramp. One accent, Rosso, the red tally light on a film camera:
+   it marks where you are and the one thing to do next. Two weights.
+   Each colour is written once with light-dark(); `color-scheme` picks.
 
-  /* ─── Sanctuary — Cinematic Capture & Archive ──────────────── */
-  --bg-sanctuary: #181818;
-  --bg-plaque: hsla(0, 0%, 12%, 0.92);
-  --bg-plaque-hover: hsla(0, 0%, 16%, 0.96);
-  --border-restraint: hsla(0, 0%, 100%, 0.08);
-  --border-hero: rgba(218, 41, 28, 0.45);
-  --accent-sanctuary: var(--border-hero);
+   `:host` lets the page overlays (closed shadow roots) share this file.
+   ------------------------------------------------------------------ */
 
-  /* ─── Literary Text Hierarchy (Sanctuary) ──────────────────── */
-  --text-reflection: #ffffff;
-  --text-artwork: #d2d2d2;
-  --text-title: #969696;
-  --text-meta: #8f8f8f;
-  --text-control: #8a8a8a;
-  --text-sanctuary: var(--text-reflection);
-  --outline: var(--text-meta);
+:root,
+:host {
+  color-scheme: dark;
 
-  /* ─── Typography (Wave 2 monofont system) ──────────────────── */
-  /* Display / hero / plaque / inscription: Courier Prime (screenplay + manuscript) */
-  --font-editorial: 'Courier Prime', 'Courier New', ui-monospace, monospace;
-  --font-display: var(--font-editorial);
-  /* Body / UI / dense chrome: IBM Plex Mono (legible mono at small sizes) */
-  --font-ui: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', 'Courier New', monospace;
-  --font-sans: var(--font-ui);
-  --font-mono: var(--font-ui);
+  /* Ink ramp. Atmospheres move the hue and chroma, nothing else. */
+  --h: 45;
+  --c: 0.004;
+  --bg: light-dark(oklch(0.975 var(--c) var(--h)), oklch(0.17 var(--c) var(--h)));
+  --bg-2: light-dark(oklch(0.995 calc(var(--c) / 2) var(--h)), oklch(0.205 var(--c) var(--h)));
+  --bg-3: light-dark(oklch(0.945 var(--c) var(--h)), oklch(0.245 var(--c) var(--h)));
+  --bg-4: light-dark(oklch(0.9 var(--c) var(--h)), oklch(0.3 var(--c) var(--h)));
+  --hair: light-dark(oklch(0.2 0.01 var(--h) / 0.12), oklch(0.97 0.004 var(--h) / 0.1));
+  --hair-2: light-dark(oklch(0.2 0.01 var(--h) / 0.3), oklch(0.97 0.004 var(--h) / 0.26));
+  --ink: light-dark(oklch(0.21 0.008 var(--h)), oklch(0.96 0.004 var(--h)));
+  --ink-2: light-dark(oklch(0.42 0.008 var(--h)), oklch(0.78 0.006 var(--h)));
+  --ink-3: light-dark(oklch(0.5 0.008 var(--h)), oklch(0.68 0.006 var(--h)));
 
-  /* ─── Spacing Scale ────────────────────────────────────────── */
+  /* The one accent: the tally light and the primary action. Never text. */
+  --accent: oklch(0.565 0.21 29);
+  --accent-2: oklch(0.5 0.19 29);
+  --on-accent: oklch(0.99 0 0);
+
+  /* State. Always paired with a word, never colour alone. */
+  --ok: light-dark(oklch(0.45 0.1 155), oklch(0.78 0.11 155));
+  --warn: light-dark(oklch(0.47 0.1 65), oklch(0.8 0.11 75));
+  --danger: light-dark(oklch(0.49 0.16 40), oklch(0.77 0.12 45));
+
+  /* Emotions are data, so they own the only other hues. */
+  --color-awe: oklch(0.65 0.18 290);
+  --color-melancholy: oklch(0.62 0.14 230);
+  --color-tension: oklch(0.6 0.19 20);
+  --color-warmth: oklch(0.74 0.15 65);
+
+  /* Layers */
+  --scrim: light-dark(oklch(0.2 0.01 var(--h) / 0.4), oklch(0.08 0.004 var(--h) / 0.72));
+  --shadow-1: 0 1px 2px light-dark(oklch(0.2 0.01 60 / 0.08), oklch(0 0 0 / 0.3));
+  --shadow-2: 0 16px 48px light-dark(oklch(0.2 0.01 60 / 0.18), oklch(0 0 0 / 0.5));
+
+  /* Type. Courier Prime sets headings and the owner's own words, at 400.
+     IBM Plex Mono sets everything else. Italic means the title of a work
+     or something the owner wrote; it is never decoration. */
+  --font-display: 'Courier Prime', 'Courier New', ui-monospace, monospace;
+  --font-ui: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --w-regular: 400;
+  --w-medium: 500;
+  --fs-unit: 1rem;
+  --fs-xs: calc(0.75 * var(--fs-unit));
+  --fs-sm: calc(0.8125 * var(--fs-unit));
+  --fs-md: calc(0.875 * var(--fs-unit));
+  --fs-lg: calc(1 * var(--fs-unit));
+  --fs-xl: calc(1.25 * var(--fs-unit));
+  --fs-2xl: calc(1.625 * var(--fs-unit));
+  --fs-3xl: calc(2.125 * var(--fs-unit));
+  --fs-4xl: calc(2.75 * var(--fs-unit));
+  --tr-display: -0.03em;
+
+  /* Space */
   --spacing-xs: 4px;
   --spacing-sm: 8px;
   --spacing-md: 12px;
@@ -58,668 +75,58 @@
   --spacing-2xl: 32px;
   --spacing-3xl: 48px;
   --spacing-4xl: 64px;
-  --spacing-5xl: 96px;
-  --spacing-super: 128px;
-  /* Shared chrome column: logo, subnav, and page content share one left edge */
   --app-shell-max: 1200px;
   --app-shell-gutter: 32px;
+  --control-h: 40px;
 
-  /* ─── Radius & Transitions ───────────────────────────────────── */
-  --radius-none: 0px;
-  --radius-sm: 2px;
-  --radius-md: 4px;
-  --radius-lg: 8px;
-  --duration-instant: 100ms;
-  --duration-fast: 130ms;
-  --duration-normal: 220ms;
-  --duration-slow: 260ms;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-fast: var(--duration-fast) var(--ease-out);
-  --transition-base: var(--duration-normal) ease;
-  --transition-normal: var(--transition-base);
+  /* Shape */
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-full: 999px;
 
-  /* ─── Shadows (obsidian-tinted, not pure black) ──────────────── */
-  --shadow-sm: 0 1px 3px hsla(240, 18%, 4%, 0.5);
-  --shadow-md: 0 4px 16px hsla(240, 18%, 4%, 0.45);
-  --shadow-lg: 0 12px 40px hsla(240, 18%, 4%, 0.5);
-  --shadow-hero: 0 20px 60px hsla(240, 18%, 4%, 0.7);
-
-  /* ─── Cinematic Motion ───────────────────────────────────────── */
-  /* Ceremony may feel cinematic (ease + scale) but user-facing motion
-     must stay ≤300ms per UI wiki — shorten, do not delete. */
-  --ease-focus-pull: cubic-bezier(0.25, 1, 0.5, 1);
-  /* Soft settle: decelerating linear() with no bounce/overshoot.
-     Use for aura stop interpolation, save ceremony, rare settle moments. */
-  --ease-soft-settle: linear(
-    0,
-    0.25 20%,
-    0.5 40%,
-    0.7 58%,
-    0.85 74%,
-    0.94 88%,
-    0.98 96%,
-    1
-  );
-  --duration-soft-settle: 280ms;
-  --duration-curtain: 280ms; /* Slow Dolly enter (cinematic, ≤300ms) */
-  /* Exit slightly shorter than enter; same ease family (not ease-in) */
-  --duration-curtain-close: 220ms;
-  --blur-hero: blur(16px);
-
-  /* ─── Brand Gradients (Ferrari / red voltage) ────────────────── */
-  --gradient-bg: linear-gradient(135deg, #121212 0%, #181818 100%);
-  --gradient-accent: linear-gradient(to right, #da291c 0%, #9d2211 100%);
-
-  /* ─── Scrollback ─────────────────────────────────────────────── */
-  --scrollback-bg: var(--bg-base);
-  --scrollback-text: var(--fg-muted);
-
-  /* ─── Alias Tokens (sidebar + inline style compatibility) ──── */
-  --color-surface: var(--bg-elevated);
-  --color-surface-elevated: var(--bg-overlay);
-  --color-surface-hover: var(--bg-hover);
-  --color-border: var(--border);
-  --color-text: var(--fg-base);
-  --color-text-secondary: var(--fg-muted);
-  --color-text-muted: var(--fg-subtle);
-  --color-accent-bg: var(--primary-soft);
-  --color-accent-light: var(--primary);
-  --color-accent-border: rgba(218, 41, 28, 0.25);
-
-  --font-size-lg: 18px;
-  --font-size-sm: 14px;
-  --font-size-xs: 11px;
-
-  /* ─── Shadcn-compatible tokens (dark default) ──────────────── */
-  --background: #181818;
-  --foreground: #ffffff;
-  --card: #303030;
-  --card-foreground: #ffffff;
-  --popover: #303030;
-  --popover-foreground: #ffffff;
-  --primary-foreground: #ffffff;
-  --secondary: #303030;
-  --secondary-foreground: #ffffff;
-  --muted: #242424;
-  --muted-foreground: #969696;
-  --accent: #303030;
-  --accent-foreground: #ffffff;
-  /* Brand Rosso stays on --primary. Danger uses orange-red, not #da291c. */
-  --destructive: #ea580c;
-  --destructive-foreground: #ffffff;
-  --input: #303030;
-  --ring: #da291c;
-  --radius: 0.5rem;
-
-  /* ─── Semantic Application Tokens (Ferrari / Cinema Black) ─── */
-  --app-bg: var(--bg-base);
-  --app-fg: var(--fg-base);
-  --nav-bg: hsla(0, 0%, 9%, 0.92);
-  --nav-fg: var(--fg-base);
-  --nav-border: var(--border);
-  --nav-tab-fg: hsl(240, 8%, 60%);
-  --nav-tab-fg-hover: hsl(0, 0%, 96%);
-  --nav-tab-fg-active: var(--primary);
-  --nav-logo-fg: var(--primary);
-  --nav-drawer-bg: hsl(240, 20%, 4%);
-  --nav-section-fg: hsl(240, 8%, 40%);
-  --nav-item-fg: hsl(240, 8%, 70%);
-  --nav-item-active-bg: rgba(218, 41, 28, 0.10);
-  --nav-item-active-fg: #ffffff;
-  --nav-item-active-border: rgba(218, 41, 28, 0.28);
-  --card-bg: var(--bg-elevated);
-  --card-fg: var(--fg-base);
-  --card-border: var(--border);
-  --input-bg: hsla(0, 0%, 100%, 0.03);
-  --input-fg: var(--text-sanctuary);
-  --input-border: var(--border-restraint);
-  --input-bg-focus: hsla(240, 15%, 14%, 0.9);
-  --muted-fg: var(--fg-muted);
-  --hero-bg: var(--bg-sanctuary);
-  --plaque-bg: var(--bg-plaque);
-  --plaque-bg-hover: var(--bg-plaque-hover);
-  --shadow-card: var(--shadow-md);
-  --overlay-bg: rgba(0, 0, 0, 0.7);
-  --overlay-scrim: rgba(5, 5, 8, 0.88);
-  --on-primary-fg: #ffffff;
-  --on-accent-fg: #ffffff;
-  --surface-subtle: hsla(0, 0%, 100%, 0.03);
-  --surface-hover-subtle: hsla(0, 0%, 100%, 0.05);
-  --surface-inset: hsl(240, 18%, 3%);
-  --surface-sunken: hsl(240, 18%, 6%);
-  --surface-select: hsl(240, 18%, 8%);
-  --progress-track: hsla(0, 0%, 100%, 0.04);
-  --progress-fill-alt: hsla(0, 0%, 100%, 0.12);
-  /*
-   * Chip / selection Rosso contrast (AA on Cinema Black):
-   * Soft red fill + white label (≥4.5:1). Never pure #da291c text on #181818 alone.
-   */
-  --chip-active-bg: rgba(218, 41, 28, 0.28);
-  --chip-active-fg: #ffffff;
-  --chip-active-border: rgba(218, 41, 28, 0.72);
-  --chip-dot-inactive: hsla(0, 0%, 100%, 0.2);
-  /* Interactive control floor (WCAG 2.2 target size guidance) */
-  --hit-target-min: 40px;
-  --hit-target-comfortable: 44px;
-  /* Preferred brand soft tokens (Wave 2). --gold* remain aliases one release. */
-  --brand-soft-bg: rgba(218, 41, 28, 0.12);
-  --brand-text: var(--primary);
-  --brand-text-soft: #ff6b5c;
-  --brand-border: rgba(218, 41, 28, 0.28);
-  --brand-border-strong: rgba(218, 41, 28, 0.55);
-  --gold-soft-bg: var(--brand-soft-bg);
-  --gold-text: var(--brand-text);
-  --gold-text-soft: var(--brand-text-soft);
-  --accent-gold-border: var(--brand-border);
-  --accent-gold-border-strong: var(--brand-border-strong);
-  --primary-hover-bg: #9d2211;
-  --primary-pressed-bg: #b01e0a;
-  /* Danger channel — orange-red, never equal to brand Rosso */
-  --danger-fg: #fb923c;
-  --danger-fg-strong: #f97316;
-  --danger-bg: rgba(234, 88, 12, 0.12);
-  --danger-border: rgba(234, 88, 12, 0.35);
-  --danger-bg-solid: #ea580c;
-  --danger-on-fg: #ffffff;
-  /* Ferrari semantic success / info */
-  --success: #03904a;
-  --success-fg: #03904a;
-  --success-bg: rgba(3, 144, 74, 0.12);
-  --success-border: rgba(3, 144, 74, 0.28);
-  --warning: #fbbf24;
-  --warning-fg: rgb(255, 153, 0);
-  --warning-bg: rgba(255, 153, 0, 0.1);
-  --warning-border: rgba(255, 153, 0, 0.4);
-  --error-fg: rgb(255, 68, 68);
-  --error-fg-soft: hsl(0, 60%, 80%);
-  --error-bg: rgba(255, 68, 68, 0.1);
-  --error-border: rgba(255, 68, 68, 0.4);
-  --info-fg: #4c98b9;
-  --info-bg: rgba(76, 152, 185, 0.10);
-  --status-to-watch-bg: rgba(96, 165, 250, 0.1);
-  --status-to-watch-fg: #60a5fa;
-  --status-to-watch-border: rgba(96, 165, 250, 0.2);
-  --status-watching-bg: rgba(251, 191, 36, 0.1);
-  --status-watching-fg: #fbbf24;
-  --status-watching-border: rgba(251, 191, 36, 0.2);
-  --status-watched-bg: rgba(52, 211, 153, 0.1);
-  --status-watched-fg: #34d399;
-  --status-watched-border: rgba(52, 211, 153, 0.2);
-  /* Abandoned status — muted stone-rose, not CTA and not delete */
-  --status-abandoned-bg: rgba(168, 162, 158, 0.14);
-  --status-abandoned-fg: #a8a29e;
-  --status-abandoned-border: rgba(168, 162, 158, 0.28);
-  --status-active: #34d399;
-  --status-active-glow: rgba(52, 211, 153, 0.8);
-  --status-rating-fg: #fbbf24;
-  --status-dot-default: hsl(0, 0%, 80%);
-  --status-dot-watching: hsl(140, 60%, 50%);
-  --intent-memory-fg: var(--brand-text-soft, #ff6b5c);
-  --intent-memory-border: rgba(218, 41, 28, 0.35);
-  --intent-revisit-fg: hsl(200, 70%, 65%);
-  --intent-revisit-border: hsla(200, 70%, 65%, 0.3);
-  --badge-overlay-bg: rgba(5, 5, 8, 0.85);
-  --badge-on-gold-fg: #ffffff;
-  --spinner-track: rgba(255, 255, 255, 0.1);
-  --selection-bg: rgba(218, 41, 28, 0.35);
-  --shadow-poster: 0 12px 32px hsla(240, 18%, 4%, 0.6);
-  --shadow-nav: 0 4px 30px hsla(240, 18%, 4%, 0.4);
-  --shadow-drawer: -10px 0 40px hsla(240, 18%, 4%, 0.6);
-  --shadow-hero-poster: 0 30px 70px hsla(240, 18%, 4%, 0.7);
-  --shadow-plaque: 0 15px 35px hsla(240, 18%, 4%, 0.5);
-  --shadow-card-hover: 0 8px 24px rgba(10, 10, 11, 0.35);
-  --ambient-glow-cool: hsla(240, 60%, 30%, 0.18);
-  --ambient-glow-warm: rgba(218, 41, 28, 0.10);
-  --onboarding-bg: hsl(240, 18%, 4%);
-  --onboarding-monogram: #da291c;
-  --onboarding-headline: hsl(0, 0%, 93%);
-  --onboarding-body: hsl(240, 8%, 50%);
-  --onboarding-pillar-desc: hsl(240, 8%, 48%);
-  --onboarding-cta: #da291c;
-  --onboarding-cta-border: rgba(218, 41, 28, 0.45);
-  --onboarding-cta-hover-bg: rgba(218, 41, 28, 0.08);
-  --onboarding-cta-hover-border: rgba(218, 41, 28, 0.7);
-  --onboarding-divider: hsla(0, 0%, 100%, 0.06);
-  --onboarding-divider-subtle: hsla(0, 0%, 100%, 0.04);
-  --onboarding-rule: hsla(0, 0%, 100%, 0.12);
-  --onboarding-rule-bottom: hsla(0, 0%, 100%, 0.08);
-  --lobby-status-bg: hsla(240, 16%, 8%, 0.5);
-  --lobby-act-fg: var(--primary);
-  --plaque-quote-fg: hsl(0, 0%, 82%);
-  --page-title-fg: var(--fg-base);
-  --page-subtitle-fg: hsl(240, 8%, 46%);
-  --status-text-fg: hsl(240, 8%, 65%);
-  --filter-hover-border: hsla(0, 0%, 100%, 0.18);
-  --poetic-film-title-fg: hsl(0, 0%, 82%);
-  --poetic-film-director-fg: hsl(240, 10%, 50%);
-  --poetic-input-bg: rgba(5, 5, 8, 0.4);
-  --filmography-poster-bg: #18181b;
-  --search-dept-bg: rgba(255, 255, 255, 0.06);
-  --search-input-border: rgba(255, 255, 255, 0.1);
-  --platform-chip-bg: rgba(218, 41, 28, 0.10);
-  --platform-chip-border: rgba(218, 41, 28, 0.22);
-  --btn-primary-fg: #ffffff;
-  --digest-badge-ai-bg: rgba(218, 41, 28, 0.12);
-  --digest-badge-ai-fg: #ff6b5c;
-
-  /* ─── Emotional Aura Dimensions ─────────────────────────────── */
-  --color-awe: oklch(65% 0.18 290);
-  --color-melancholy: oklch(62% 0.14 230);
-  --color-tension: oklch(58% 0.19 25);
-  --color-warmth: oklch(74% 0.15 65);
-  --grain-opacity-popup: 0.06;
-  --grain-opacity-app: 0.04;
+  /* Motion (Emil Kowalski's curves). Enter with ease-out, travel with
+     ease-in-out, leave faster than you arrived. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --t-press: 120ms;
+  --t-hover: 160ms;
+  --t-move: 220ms;
+  --t-enter: 280ms;
 }
 
-.dark {
-  --gradient-bg: linear-gradient(135deg, #121212 0%, #181818 100%);
-  --gradient-accent: linear-gradient(to right, #da291c 0%, #9d2211 100%);
+/* Inside a page overlay, rem belongs to the host site, so type is set in px. */
+:host {
+  --fs-unit: 16px;
 }
 
-/* ─── Dark Mode (explicit user choice — Ferrari / Cinema Black) ── */
-[data-theme="dark"] {
-  --app-bg: var(--bg-base);
-  --app-fg: var(--fg-base);
-  --nav-bg: hsla(0, 0%, 9%, 0.92);
-  --nav-fg: var(--fg-base);
-  --nav-border: var(--border);
-  --nav-tab-fg: hsl(240, 8%, 60%);
-  --nav-tab-fg-hover: hsl(0, 0%, 96%);
-  --nav-tab-fg-active: var(--primary);
-  --nav-logo-fg: var(--primary);
-  --nav-drawer-bg: hsl(240, 20%, 4%);
-  --card-bg: var(--bg-elevated);
-  --card-fg: var(--fg-base);
-  --card-border: var(--border);
-  --input-bg: hsla(0, 0%, 100%, 0.03);
-  --input-fg: var(--text-sanctuary);
-  --input-border: var(--border-restraint);
-  --muted-fg: var(--fg-muted);
-  --hero-bg: var(--bg-sanctuary);
-  --plaque-bg: var(--bg-plaque);
-  --shadow-card: var(--shadow-md);
-  --on-primary-fg: #ffffff;
+/* Atmospheres: a tint of the ramp and a different lamp. */
+[data-atmosphere='sunset'] {
+  --h: 55;
+  --c: 0.014;
+  --accent: oklch(0.55 0.13 50);
+  --accent-2: oklch(0.49 0.12 50);
 }
 
-/* ─── Light Mode (explicit user choice — White Canvas) ─────────── */
-[data-theme="light"] {
-    --bg-base: #f7f7f7;
-    --bg-elevated: #ffffff;
-    --bg-overlay: #ebebeb;
-    --bg-hover: #e8e8e8;
-    --bg-sunken: #ebebeb;
-    --fg-base: #181818;
-    --fg-muted: #666666;
-    --fg-subtle: #595959;
-    --primary: #da291c;
-    --primary-soft: rgba(218, 41, 28, 0.12);
-    --primary-hover: #9d2211;
-    --primary-pressed: #b01e0a;
-    --border: #d2d2d2;
-    --border-subtle: #ebebeb;
-
-    --bg-sanctuary: #f7f7f7;
-    --bg-plaque: hsla(0, 0%, 100%, 0.92);
-    --bg-plaque-hover: hsla(0, 0%, 100%, 0.98);
-    --border-restraint: hsla(240, 8%, 20%, 0.12);
-    --border-hero: rgba(218, 41, 28, 0.40);
-
-    --text-reflection: #181818;
-    --text-artwork: #3d3a36;
-    --text-title: #666666;
-    --text-meta: #666666;
-    --text-control: #595959;
-
-    --shadow-sm: 0 1px 3px hsla(240, 18%, 4%, 0.08);
-    --shadow-md: 0 4px 16px hsla(240, 18%, 4%, 0.10);
-    --shadow-lg: 0 12px 40px hsla(240, 18%, 4%, 0.12);
-    --shadow-hero: 0 20px 60px hsla(240, 18%, 4%, 0.16);
-
-    --gradient-bg: linear-gradient(135deg, #f7f7f7 0%, #ebebeb 100%);
-    --gradient-accent: linear-gradient(to right, #da291c 0%, #9d2211 100%);
-
-    --scrollback-bg: var(--bg-base);
-    --scrollback-text: var(--fg-muted);
-
-    --background: #f7f7f7;
-    --foreground: #181818;
-    --card: #ffffff;
-    --card-foreground: #181818;
-    --popover: #ffffff;
-    --popover-foreground: #181818;
-    --primary-foreground: #ffffff;
-    --secondary: #f7f7f7;
-    --secondary-foreground: #181818;
-    --muted: #ebebeb;
-    --muted-foreground: #666666;
-    --accent: #ebebeb;
-    --accent-foreground: #181818;
-    --input: #d2d2d2;
-    --ring: #da291c;
-
-    /* ─── Semantic tokens (White Canvas / light) ──────────────── */
-    --app-bg: #f7f7f7;
-    --app-fg: #181818;
-    --nav-bg: hsla(0, 0%, 100%, 0.92);
-    --nav-fg: #181818;
-    --nav-border: #d2d2d2;
-    --nav-tab-fg: #666666;
-    --nav-tab-fg-hover: #181818;
-    --nav-tab-fg-active: #da291c;
-    --nav-logo-fg: #da291c;
-    --nav-drawer-bg: #ffffff;
-    --nav-section-fg: #8f8f8f;
-    --nav-item-fg: #666666;
-    --nav-item-active-bg: rgba(218, 41, 28, 0.10);
-    --nav-item-active-fg: #9d2211;
-    --nav-item-active-border: rgba(218, 41, 28, 0.25);
-    --card-bg: #ffffff;
-    --card-fg: #181818;
-    --card-border: #d2d2d2;
-    --input-bg: #ffffff;
-    --input-fg: #181818;
-    --input-border: #d2d2d2;
-    --input-bg-focus: #ffffff;
-    --muted-fg: #666666;
-    --hero-bg: #f7f7f7;
-    --plaque-bg: hsla(0, 0%, 100%, 0.92);
-    --plaque-bg-hover: hsla(0, 0%, 100%, 0.98);
-    --shadow-card: 0 4px 16px hsla(240, 18%, 4%, 0.10);
-    --overlay-bg: rgba(24, 24, 24, 0.45);
-    --overlay-scrim: rgba(247, 247, 247, 0.92);
-    --on-primary-fg: #ffffff;
-    --on-accent-fg: #181818;
-    --surface-subtle: rgba(24, 24, 24, 0.04);
-    --surface-hover-subtle: rgba(24, 24, 24, 0.06);
-    --surface-inset: #ebebeb;
-    --surface-sunken: #e8e8e8;
-    --surface-select: #ffffff;
-    --progress-track: rgba(24, 24, 24, 0.08);
-    --progress-fill-alt: rgba(24, 24, 24, 0.15);
-    --chip-active-bg: rgba(218, 41, 28, 0.14);
-    --chip-active-fg: #181818;
-    --chip-active-border: rgba(218, 41, 28, 0.55);
-    --chip-dot-inactive: rgba(24, 24, 24, 0.2);
-    --gold-soft-bg: rgba(218, 41, 28, 0.12);
-    --gold-text: #da291c;
-    --gold-text-soft: #9d2211;
-    --accent-gold-border: rgba(218, 41, 28, 0.35);
-    --accent-gold-border-strong: rgba(218, 41, 28, 0.55);
-    --primary-hover-bg: #9d2211;
-    --primary-pressed-bg: #b01e0a;
-    --danger-fg: #c53030;
-    --danger-fg-strong: #b91c1c;
-    --danger-bg: rgba(197, 48, 48, 0.08);
-    --danger-border: rgba(197, 48, 48, 0.25);
-    --danger-bg-solid: #c53030;
-    --danger-on-fg: #ffffff;
-    --success: #03904a;
-    --success-fg: #03904a;
-    --success-bg: rgba(3, 144, 74, 0.1);
-    --success-border: rgba(3, 144, 74, 0.28);
-    --warning-fg: #b45309;
-    --warning-bg: rgba(180, 83, 9, 0.08);
-    --warning-border: rgba(180, 83, 9, 0.25);
-    --error-fg: #c53030;
-    --error-fg-soft: #9b2c2c;
-    --error-bg: rgba(197, 48, 48, 0.08);
-    --error-border: rgba(197, 48, 48, 0.25);
-    --info-fg: #4c98b9;
-    --info-bg: rgba(76, 152, 185, 0.08);
-    --status-to-watch-bg: rgba(37, 99, 235, 0.1);
-    --status-to-watch-fg: #2563eb;
-    --status-to-watch-border: rgba(37, 99, 235, 0.2);
-    --status-watching-bg: rgba(180, 83, 9, 0.1);
-    --status-watching-fg: #b45309;
-    --status-watching-border: rgba(180, 83, 9, 0.2);
-    --status-watched-bg: rgba(22, 163, 74, 0.1);
-    --status-watched-fg: #16a34a;
-    --status-watched-border: rgba(22, 163, 74, 0.2);
-    --status-abandoned-bg: rgba(120, 113, 108, 0.1);
-    --status-abandoned-fg: #78716c;
-    --status-abandoned-border: rgba(120, 113, 108, 0.2);
-    --status-active: #16a34a;
-    --status-active-glow: rgba(22, 163, 74, 0.35);
-    --status-rating-fg: #b45309;
-    --status-dot-default: #8f8f8f;
-    --status-dot-watching: #2563eb;
-    --intent-memory-fg: #da291c;
-    --intent-memory-border: rgba(218, 41, 28, 0.35);
-    --intent-revisit-fg: #2563eb;
-    --intent-revisit-border: rgba(37, 99, 235, 0.3);
-    --badge-overlay-bg: rgba(255, 255, 255, 0.92);
-    --badge-on-gold-fg: #ffffff;
-    --spinner-track: rgba(24, 24, 24, 0.12);
-    --selection-bg: rgba(218, 41, 28, 0.25);
-    --shadow-poster: 0 8px 24px hsla(240, 18%, 4%, 0.12);
-    --shadow-nav: 0 4px 20px hsla(240, 18%, 4%, 0.08);
-    --shadow-drawer: -8px 0 32px hsla(240, 18%, 4%, 0.12);
-    --shadow-hero-poster: 0 20px 48px hsla(240, 18%, 4%, 0.16);
-    --shadow-plaque: 0 12px 28px hsla(240, 18%, 4%, 0.10);
-    --shadow-card-hover: 0 8px 24px hsla(240, 18%, 4%, 0.10);
-    --ambient-glow-cool: hsla(240, 30%, 70%, 0.15);
-    --ambient-glow-warm: rgba(218, 41, 28, 0.10);
-    --onboarding-bg: #f7f7f7;
-    --onboarding-monogram: #da291c;
-    --onboarding-headline: #181818;
-    --onboarding-body: #666666;
-    --onboarding-pillar-desc: #666666;
-    --onboarding-cta: #da291c;
-    --onboarding-cta-border: rgba(218, 41, 28, 0.45);
-    --onboarding-cta-hover-bg: rgba(218, 41, 28, 0.08);
-    --onboarding-cta-hover-border: rgba(218, 41, 28, 0.7);
-    --onboarding-divider: rgba(24, 24, 24, 0.08);
-    --onboarding-divider-subtle: rgba(24, 24, 24, 0.05);
-    --onboarding-rule: rgba(24, 24, 24, 0.12);
-    --onboarding-rule-bottom: rgba(24, 24, 24, 0.08);
-    --lobby-status-bg: hsla(0, 0%, 100%, 0.7);
-    --lobby-act-fg: #da291c;
-    --plaque-quote-fg: #3d3a36;
-    --page-title-fg: #181818;
-    --page-subtitle-fg: #666666;
-    --status-text-fg: #666666;
-    --filter-hover-border: rgba(24, 24, 24, 0.18);
-    --poetic-film-title-fg: #3d3a36;
-    --poetic-film-director-fg: #666666;
-    --poetic-input-bg: rgba(255, 255, 255, 0.85);
-    --filmography-poster-bg: #ebebeb;
-    --search-dept-bg: rgba(24, 24, 24, 0.06);
-    --search-input-border: #d2d2d2;
-    --platform-chip-bg: rgba(218, 41, 28, 0.10);
-    --platform-chip-border: rgba(218, 41, 28, 0.22);
-    --btn-primary-fg: #ffffff;
-    --digest-badge-ai-bg: rgba(218, 41, 28, 0.12);
-    --digest-badge-ai-fg: #9d2211;
+[data-atmosphere='emerald'] {
+  --h: 165;
+  --c: 0.01;
+  --accent: oklch(0.52 0.11 160);
+  --accent-2: oklch(0.46 0.1 160);
 }
 
-/* ─── System theme follows OS when data-theme is unset ─────────── */
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]):not([data-theme="light"]) {
-    --bg-base: #f7f7f7;
-    --bg-elevated: #ffffff;
-    --bg-overlay: #ebebeb;
-    --bg-hover: #e8e8e8;
-    --bg-sunken: #ebebeb;
-    --fg-base: #181818;
-    --fg-muted: #666666;
-    --fg-subtle: #595959;
-    --primary: #da291c;
-    --primary-soft: rgba(218, 41, 28, 0.12);
-    --primary-hover: #9d2211;
-    --primary-pressed: #b01e0a;
-    --border: #d2d2d2;
-    --border-subtle: #ebebeb;
-    --bg-sanctuary: #f7f7f7;
-    --border-hero: rgba(218, 41, 28, 0.40);
-    --text-reflection: #181818;
-    --text-artwork: #3d3a36;
-    --text-title: #666666;
-    --text-meta: #666666;
-    --background: #f7f7f7;
-    --foreground: #181818;
-    --card: #ffffff;
-    --card-foreground: #181818;
-    --ring: #da291c;
+[data-atmosphere='french'] {
+  --h: 290;
+  --c: 0.013;
+  --accent: oklch(0.55 0.2 345);
+  --accent-2: oklch(0.49 0.18 345);
+}
 
-    --app-bg: #f7f7f7;
-    --app-fg: #181818;
-    --nav-bg: hsla(0, 0%, 100%, 0.92);
-    --nav-fg: #181818;
-    --nav-border: #d2d2d2;
-    --nav-tab-fg: #666666;
-    --nav-tab-fg-hover: #181818;
-    --nav-tab-fg-active: #da291c;
-    --nav-logo-fg: #da291c;
-    --nav-drawer-bg: #ffffff;
-    --card-bg: #ffffff;
-    --card-fg: #181818;
-    --card-border: #d2d2d2;
-    --input-bg: #ffffff;
-    --input-fg: #181818;
-    --input-border: #d2d2d2;
-    --muted-fg: #666666;
-    --hero-bg: #f7f7f7;
-    --plaque-bg: hsla(0, 0%, 100%, 0.92);
-    --shadow-card: 0 4px 16px hsla(240, 18%, 4%, 0.10);
-    --on-primary-fg: #ffffff;
-    --gold-text: #da291c;
-    --gold-text-soft: #9d2211;
-    --badge-on-gold-fg: #ffffff;
-    --btn-primary-fg: #ffffff;
-    --surface-subtle: rgba(24, 24, 24, 0.04);
-    --surface-hover-subtle: rgba(24, 24, 24, 0.06);
-    --surface-inset: #ebebeb;
-    --surface-sunken: #e8e8e8;
-    --surface-select: #ffffff;
-    --progress-track: rgba(24, 24, 24, 0.08);
-    --progress-fill-alt: rgba(24, 24, 24, 0.15);
-    --spinner-track: rgba(24, 24, 24, 0.12);
-    --overlay-bg: rgba(24, 24, 24, 0.45);
-    --onboarding-bg: #f7f7f7;
-    --onboarding-headline: #181818;
-    --onboarding-body: #666666;
-    --page-title-fg: #181818;
-    --page-subtitle-fg: #666666;
-    --status-to-watch-fg: #2563eb;
-    --status-watching-fg: #b45309;
-    --status-watched-fg: #16a34a;
-    --status-abandoned-fg: #78716c;
-    --status-rating-fg: #b45309;
+@media (prefers-contrast: more) {
+  :root,
+  :host {
+    --hair: var(--hair-2);
+    --hair-2: var(--ink-2);
+    --ink-2: var(--ink);
+    --ink-3: var(--ink);
   }
-}
-
-/* ─── Cinema Atmosphere Presets (accent only in light; full tint in dark) ─ */
-html[data-theme='dark'][data-atmosphere='sunset'] {
-  --app-bg: oklch(12% 0.015 45);
-  --card-bg: oklch(16% 0.02 45);
-  --card-border: rgba(255, 180, 100, 0.08);
-  --primary: oklch(74% 0.16 55);
-  --gold: var(--primary);
-  --primary-hover: oklch(80% 0.18 55);
-  --hero-bg: var(--app-bg);
-  --nav-bg: oklch(14% 0.018 45 / 0.92);
-  --bg-base: var(--app-bg);
-  --fg-base: oklch(96% 0.01 45);
-}
-
-@media (prefers-color-scheme: dark) {
-  html:not([data-theme='light'])[data-atmosphere='sunset'] {
-    --app-bg: oklch(12% 0.015 45);
-    --card-bg: oklch(16% 0.02 45);
-    --card-border: rgba(255, 180, 100, 0.08);
-    --primary: oklch(74% 0.16 55);
-    --gold: var(--primary);
-    --primary-hover: oklch(80% 0.18 55);
-    --hero-bg: var(--app-bg);
-    --nav-bg: oklch(14% 0.018 45 / 0.92);
-    --bg-base: var(--app-bg);
-    --fg-base: oklch(96% 0.01 45);
-  }
-}
-
-html[data-theme='dark'][data-atmosphere='emerald'] {
-  --app-bg: oklch(9% 0.008 165);
-  --card-bg: oklch(13% 0.012 165);
-  --card-border: rgba(100, 255, 180, 0.08);
-  --primary: oklch(76% 0.12 160);
-  --gold: var(--primary);
-  --primary-hover: oklch(82% 0.14 160);
-  --hero-bg: var(--app-bg);
-  --nav-bg: oklch(11% 0.01 165 / 0.92);
-  --bg-base: var(--app-bg);
-  --fg-base: oklch(96% 0.01 165);
-}
-
-@media (prefers-color-scheme: dark) {
-  html:not([data-theme='light'])[data-atmosphere='emerald'] {
-    --app-bg: oklch(9% 0.008 165);
-    --card-bg: oklch(13% 0.012 165);
-    --card-border: rgba(100, 255, 180, 0.08);
-    --primary: oklch(76% 0.12 160);
-    --gold: var(--primary);
-    --primary-hover: oklch(82% 0.14 160);
-    --hero-bg: var(--app-bg);
-    --nav-bg: oklch(11% 0.01 165 / 0.92);
-    --bg-base: var(--app-bg);
-    --fg-base: oklch(96% 0.01 165);
-  }
-}
-
-html[data-theme='dark'][data-atmosphere='french'] {
-  --app-bg: oklch(10% 0.01 285);
-  --card-bg: oklch(14% 0.015 285);
-  --card-border: rgba(180, 150, 255, 0.08);
-  --primary: oklch(70% 0.22 340);
-  --gold: var(--primary);
-  --primary-hover: oklch(75% 0.24 340);
-  --hero-bg: var(--app-bg);
-  --nav-bg: oklch(12% 0.012 285 / 0.92);
-  --bg-base: var(--app-bg);
-  --fg-base: oklch(96% 0.01 285);
-}
-
-@media (prefers-color-scheme: dark) {
-  html:not([data-theme='light'])[data-atmosphere='french'] {
-    --app-bg: oklch(10% 0.01 285);
-    --card-bg: oklch(14% 0.015 285);
-    --card-border: rgba(180, 150, 255, 0.08);
-    --primary: oklch(70% 0.22 340);
-    --gold: var(--primary);
-    --primary-hover: oklch(75% 0.24 340);
-    --hero-bg: var(--app-bg);
-    --nav-bg: oklch(12% 0.012 285 / 0.92);
-    --bg-base: var(--app-bg);
-    --fg-base: oklch(96% 0.01 285);
-  }
-}
-
-[data-theme='light'][data-atmosphere='sunset'] {
-  --primary: oklch(52% 0.16 55);
-  --primary-hover: oklch(48% 0.17 55);
-  --card-border: rgba(180, 120, 60, 0.22);
-  --border-hero: hsla(35, 70%, 42%, 0.45);
-  --nav-bg: hsla(0, 0%, 100%, 0.92);
-  --app-bg: #f7f7f7;
-  --bg-base: #f7f7f7;
-  --fg-base: #181818;
-}
-
-[data-theme='light'][data-atmosphere='emerald'] {
-  --primary: oklch(48% 0.12 160);
-  --primary-hover: oklch(44% 0.13 160);
-  --card-border: rgba(60, 140, 100, 0.2);
-  --nav-bg: hsla(0, 0%, 100%, 0.92);
-  --app-bg: #f7f7f7;
-  --bg-base: #f7f7f7;
-  --fg-base: #181818;
-}
-
-[data-theme='light'][data-atmosphere='french'] {
-  --primary: oklch(48% 0.2 340);
-  --primary-hover: oklch(44% 0.21 340);
-  --card-border: rgba(120, 80, 160, 0.2);
-  --nav-bg: hsla(0, 0%, 100%, 0.92);
-  --app-bg: #f7f7f7;
-  --bg-base: #f7f7f7;
-  --fg-base: #181818;
 }

@@ -151,7 +151,7 @@ READY_JS = """() => {
   const main = document.querySelector('main, .main-content, #app') || document.body;
   const busy = main.querySelector('.skeleton, .subsume-spinner, [aria-busy="true"]');
   const txt = main.innerText || '';
-  const loadingText = /(Loading|Fetching|Searching catalogue|Syncing|Generating)/.test(txt);
+  const loadingText = /(Loading|Fetching|Searching|Syncing|Generating)/.test(txt);
   const imgs = Array.from(document.images);
   const pending = imgs.filter(i => !i.complete && i.getBoundingClientRect().top < innerHeight * 1.5).length;
   return {busy: !!busy, loadingText, pending, now: performance.now(), len: txt.trim().length};
@@ -341,8 +341,8 @@ def main():
 
             # Library: cards + detail modal
             goto_page(ui, base, "library")
-            ready = wait_ready(ui, ".hardcover-spine-card")
-            settle_images(ui); cards = ui.evaluate(CARDS_JS, [".hardcover-spine-card", ".media-card-title"])
+            ready = wait_ready(ui, ".archive-card")
+            settle_images(ui); cards = ui.evaluate(CARDS_JS, [".archive-card", ".media-card-title"])
             by_title = {c["title"]: c for c in cards}
             lib_cards_n = len(cards)
             lib_t = {"movie": [], "tv": [], "book": []}
@@ -362,11 +362,11 @@ def main():
                 # detail
                 dt0 = time.time()
                 idx = cards.index(c)
-                ui.locator(".hardcover-spine-card").nth(idx).locator(".hardcover-spine-open").click()
+                ui.locator(".archive-card").nth(idx).locator(".media-card-open").click()
                 try:
-                    ui.wait_for_selector(".sanctuary-modal-content", timeout=5000)
-                    dready = wait_ready(ui, ".sanctuary-modal-content", cap=8)
-                    settle_images(ui); dcard = ui.evaluate(CARDS_JS, [".sanctuary-modal-content", ".sanctuary-detail-title"])[0]
+                    ui.wait_for_selector(".detail", timeout=5000)
+                    dready = wait_ready(ui, ".detail", cap=8)
+                    settle_images(ui); dcard = ui.evaluate(CARDS_JS, [".detail", ".detail-title"])[0]
                     dmiss, dwrong, dimf = check("library-detail", rec, dcard, "detail")
                     per_title(key, "library-detail", shown=True, missing=dmiss, wrong=dwrong, images_failed=dimf, ready_ms=round((time.time() - dt0) * 1000))
                 except Exception as e:  # noqa: BLE001
@@ -391,9 +391,9 @@ def main():
                 t_search = ui.evaluate("performance.now()")
                 ui.keyboard.press("Enter")
                 ui.wait_for_timeout(100)
-                ms = wait_ready(ui, ".sanctuary-media-card, .sanctuary-plaque-index", cap=20,
-                                extra="() => !/Searching catalogue/.test(document.body.innerText)")
-                settle_images(ui); cards = ui.evaluate(CARDS_JS, [".sanctuary-media-card", ".sanctuary-card-title"])
+                ms = wait_ready(ui, ".media-card, .empty-state", cap=20,
+                                extra="() => !/Searching/.test(document.body.innerText)")
+                settle_images(ui); cards = ui.evaluate(CARDS_JS, [".media-card", ".media-card-title"])
                 c = next((x for x in cards if x["title"] == rec["canonicalTitle"]), None)
                 if not c:
                     per_title(key, "search", saved=True, shown=False, results=len(cards), ready_ms=None if ms is None else round(ms - t_search))
@@ -403,7 +403,7 @@ def main():
                           ready_ms=None if ms is None else round(ms - t_search))
 
             # Home / Recommendations: whatever title cards are shown
-            for page_name, sel, tsel, spec in (("home", ".sanctuary-media-card, .recently-reflected-card", ".sanctuary-card-title, .recently-reflected-title", "home-card"),
+            for page_name, sel, tsel, spec in (("home", ".media-card", ".media-card-title", "home-card"),
                                                ("recommendations", ".recommendation-media-card", ".media-card-title", "recs-card")):
                 goto_page(ui, base, page_name)
                 ms = wait_ready(ui)
@@ -418,12 +418,12 @@ def main():
                     miss, wrong, imf = check(spec, rec, c, "card")
                     key = next((k for k, v in saved.items() if v.get("mediaId") == rec["id"]), rec["id"])
                     per_title(key, page_name, shown=True, missing=miss, wrong=wrong, images_failed=imf)
-                hero = ui.evaluate("() => { const e = document.querySelector('.catalogue-plaque-card'); return e ? e.innerText : null }") if page_name == "home" else None
+                hero = ui.evaluate("() => { const e = document.querySelector('[data-testid=discovery-lead]'); return e ? e.innerText : null }") if page_name == "home" else None
                 record(page_name, "all", cards=len(cards), shown_by_medium=shown, hero=hero, **page_generic(page_name, ms))
 
             # Stats
             goto_page(ui, base, "stats")
-            ms = wait_ready(ui, ".stats-stack, .sanctuary-empty-plaque")
+            ms = wait_ready(ui, ".stats, .empty-state")
             stats_text = ui.inner_text("body")
             meta = ui.evaluate("() => Array.from(document.querySelectorAll('.stats-meta-item')).map(e => e.innerText.replace(/\\n/g,' '))")
             pages_shown = ui.evaluate("() => Array.from(document.querySelectorAll('.stats-book-stat')).map(e => e.innerText.replace(/\\n/g,' '))")
@@ -434,8 +434,8 @@ def main():
 
             # People
             goto_page(ui, base, "people")
-            ms = wait_ready(ui, ".people-sanctuary-name, .sanctuary-empty-plaque")
-            settle_images(ui); people_cards = ui.evaluate(CARDS_JS, [".people-sanctuary-card-open", ".people-sanctuary-name"])
+            ms = wait_ready(ui, ".person-name, .empty-state")
+            settle_images(ui); people_cards = ui.evaluate(CARDS_JS, [".person-open", ".person-name"])
             record("people", "all", cards=people_cards, **page_generic("people", ms))
 
             # Alerts

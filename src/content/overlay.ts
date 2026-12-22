@@ -11,6 +11,7 @@ import { MessageType, MediaRating, PosterMatch } from '@/shared/types';
 import { logger } from '@/shared/logger';
 import { setupShadowStyles } from '@/shared/shadowTokens';
 import { attachClosedShadow, isTrustedGesture } from '@/content/closedShadow';
+import PLAQUE_STYLES from './styles/plaque.css?inline';
 
 const BADGE_ATTR = 'data-subsume-badge';
 const WRAP_CLASS = 'subsume-poster-wrap';
@@ -70,117 +71,6 @@ function MuseumPlaqueOverlay({ match, onReflect }: PlaqueProps) {
     )
   );
 }
-
-const PLAQUE_STYLES = `
-  :host {
-    all: initial;
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 2147483646;
-    font-family: var(--font-ui);
-  }
-
-  .subsume-plaque-root {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-
-  .museum-plaque {
-    position: absolute;
-    bottom: var(--spacing-sm);
-    right: var(--spacing-sm);
-    display: inline-flex;
-    align-items: center;
-    gap: var(--spacing-sm);
-    min-height: 44px;
-    min-width: 44px;
-    padding: var(--spacing-sm) var(--spacing-md);
-    border-radius: var(--radius-md);
-    background: var(--bg-plaque);
-    color: var(--text-artwork);
-    border: 1px solid var(--border-restraint);
-    backdrop-filter: blur(8px);
-    box-shadow: var(--shadow-md);
-    font-family: var(--font-ui);
-    font-size: 12px;
-    font-weight: 500;
-    line-height: 1;
-    letter-spacing: 0.02em;
-    cursor: pointer;
-    pointer-events: auto;
-    box-sizing: border-box;
-    transition: background var(--duration-curtain) var(--ease-out),
-      border-color var(--duration-curtain) var(--ease-out),
-      box-shadow var(--duration-curtain) var(--ease-out),
-      color var(--duration-curtain) var(--ease-out),
-      transform var(--duration-curtain) var(--ease-out);
-    overflow: hidden;
-    white-space: nowrap;
-  }
-
-  .museum-plaque:hover {
-    background: var(--bg-plaque-hover);
-    color: var(--text-reflection);
-    border-color: var(--border);
-    box-shadow: var(--shadow-lg);
-    transform: translateY(-1px);
-  }
-
-  .museum-plaque:focus-visible {
-    outline: 2px solid var(--accent-gold, var(--primary));
-    outline-offset: 2px;
-  }
-
-  .plaque-score {
-    display: inline-block;
-    color: var(--text-reflection);
-    font-weight: 600;
-  }
-
-  .plaque-reveal {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--spacing-sm);
-    /* Wave 4: opacity/transform only — avoid max-width thrash */
-    max-width: 120px;
-    opacity: 0;
-    transform: translateX(-6px);
-    pointer-events: none;
-    transition:
-      opacity var(--duration-fast, 130ms) var(--ease-out),
-      transform var(--duration-fast, 130ms) var(--ease-out);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .museum-plaque:hover .plaque-reveal {
-      opacity: 1;
-      transform: translateX(0);
-      pointer-events: auto;
-    }
-  }
-
-  .plaque-separator {
-    opacity: 0.4;
-  }
-
-  .plaque-action {
-    font-family: var(--font-editorial);
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-reflection);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .museum-plaque, .plaque-reveal {
-      transition: none;
-    }
-    .museum-plaque:hover {
-      transform: none;
-    }
-  }
-`;
 
 interface BadgeState {
   match: PosterMatch;

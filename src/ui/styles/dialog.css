@@ -1,0 +1,71 @@
+/* The browser's modal, faded in and out. `allow-discrete` keeps it on screen
+   while it leaves. */
+
+.dialog {
+  max-width: calc(100vw - 2 * var(--spacing-lg));
+  max-height: calc(100dvh - 2 * var(--spacing-lg));
+  margin: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--bg-2);
+  border: 1px solid var(--hair);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-2);
+  color: var(--ink);
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity var(--t-move) var(--ease-out),
+    transform var(--t-move) var(--ease-out),
+    overlay var(--t-move) allow-discrete,
+    display var(--t-move) allow-discrete;
+}
+
+.dialog[open] {
+  opacity: 1;
+  transform: none;
+}
+
+.dialog::backdrop {
+  background: var(--scrim);
+  opacity: 0;
+  transition:
+    opacity var(--t-move) var(--ease-out),
+    overlay var(--t-move) allow-discrete,
+    display var(--t-move) allow-discrete;
+}
+
+.dialog[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .dialog[open] {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  .dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.dialog--full {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  background: var(--bg);
+  border: none;
+  border-radius: 0;
+}
+
+/* Stays in the corner while the rest scrolls, without taking a row of its own. */
+.dialog-close {
+  position: sticky;
+  top: var(--spacing-md);
+  z-index: 1;
+  float: right;
+  margin: var(--spacing-md) var(--spacing-md) 0 0;
+  background: var(--bg-2);
+}

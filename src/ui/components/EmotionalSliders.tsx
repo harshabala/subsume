@@ -5,7 +5,6 @@ import { EMOTION_KEYS, EMOTION_LABELS } from '@/shared/emotions';
 export interface EmotionalSlidersProps {
   values: EmotionalSpectrum;
   onChange: (key: keyof EmotionalSpectrum, value: number) => void;
-  variant?: 'popup' | 'sanctuary';
   idPrefix?: string;
   className?: string;
 }
@@ -13,21 +12,14 @@ export interface EmotionalSlidersProps {
 export function EmotionalSliders({
   values,
   onChange,
-  variant = 'sanctuary',
   idPrefix,
   className = '',
 }: EmotionalSlidersProps) {
   const baseId = useId();
   const prefix = idPrefix ?? baseId.replace(/:/g, '');
-  const containerClass = [
-    variant === 'popup' ? 'sliders-container' : 'emotional-sliders-sanctuary',
-    className,
-  ]
-    .filter(Boolean)
-    .join(' ');
 
   return (
-    <div className={containerClass} data-testid="emotional-sliders">
+    <div className={`emotion-sliders ${className}`.trim()} data-testid="emotional-sliders">
       {EMOTION_KEYS.map((key) => {
         const sliderId = `${prefix}-slider-${key}`;
         const labelId = `${prefix}-label-${key}`;
@@ -36,18 +28,17 @@ export function EmotionalSliders({
         return (
           <div
             key={key}
-            className={variant === 'popup' ? 'slider-group' : 'emotional-slider-group'}
+            className="emotion-slider"
+            data-emotion={key}
           >
-            <div className={variant === 'popup' ? 'slider-header' : 'emotional-slider-header'}>
+            <div className="emotion-slider-label">
               <span id={labelId}>{EMOTION_LABELS[key]}</span>
-              <span className={variant === 'popup' ? 'slider-value' : 'emotional-slider-value'}>
+              <span className="emotion-slider-value">
                 {value}
               </span>
             </div>
-            <div className={variant === 'popup' ? 'slider-row' : 'emotional-slider-row'}>
               <input
                 type="range"
-                className={variant === 'popup' ? 'slider-input' : 'emotional-slider-input'}
                 id={sliderId}
                 min={0}
                 max={100}
@@ -61,7 +52,6 @@ export function EmotionalSliders({
                   onChange(key, parseInt((e.currentTarget as HTMLInputElement).value, 10))
                 }
               />
-            </div>
           </div>
         );
       })}

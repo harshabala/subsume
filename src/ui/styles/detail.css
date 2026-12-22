@@ -1,0 +1,149 @@
+/* One title: the poster holds still while its story scrolls. */
+
+.detail[open] {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  width: 960px;
+}
+
+.detail > .dialog-close {
+  grid-area: 1 / 2;
+  align-self: start;
+  justify-self: end;
+}
+
+.detail-poster {
+  grid-area: 1 / 1;
+  position: sticky;
+  top: 0;
+  align-self: start;
+  padding: var(--spacing-xl) 0 var(--spacing-xl) var(--spacing-xl);
+}
+
+.detail-poster > * {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: var(--r-md);
+}
+
+.detail-poster > .poster-placeholder {
+  display: grid;
+  background: var(--bg-3);
+}
+
+.detail-body {
+  grid-area: 1 / 2;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--spacing-2xl);
+  padding: var(--spacing-xl);
+}
+
+.detail-body > :not(.btn) {
+  width: 100%;
+}
+
+.detail-title {
+  padding-right: var(--spacing-3xl);
+  font-size: var(--fs-3xl);
+}
+
+.detail-creator {
+  margin: var(--spacing-xs) 0 var(--spacing-sm);
+  color: var(--ink-2);
+}
+
+.detail-overview {
+  max-width: 65ch;
+  color: var(--ink-2);
+}
+
+.detail-standing,
+.detail-section {
+  display: grid;
+  justify-items: start;
+  gap: var(--spacing-md);
+}
+
+.detail-standing > :not(.btn),
+.detail-section > :not(.btn) {
+  width: 100%;
+}
+
+.detail-section {
+  padding-top: var(--spacing-xl);
+  border-top: 1px solid var(--hair);
+}
+
+.detail-section h3 {
+  font-size: var(--fs-lg);
+}
+
+.detail-section > .section-header {
+  margin: 0;
+}
+
+.detail-list {
+  display: grid;
+  gap: var(--spacing-md);
+  list-style: none;
+}
+
+.detail-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm) var(--spacing-lg);
+}
+
+.detail-choice > span:first-child {
+  flex: 1 1 220px;
+}
+
+.detail-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm) var(--spacing-lg);
+}
+
+.reading-progress {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  font-weight: var(--w-regular);
+}
+
+.field .reading-progress input {
+  width: 96px;
+}
+
+@media (max-width: 720px) {
+  .detail[open] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .detail > .dialog-close {
+    grid-area: 1 / 1;
+  }
+
+  .detail-poster {
+    position: static;
+    width: 160px;
+    padding: var(--spacing-lg) 0 0 var(--spacing-lg);
+  }
+
+  .detail-body {
+    grid-area: 2 / 1;
+    padding: var(--spacing-lg);
+  }
+
+  .detail-title {
+    padding-right: 0;
+    font-size: var(--fs-2xl);
+  }
+}

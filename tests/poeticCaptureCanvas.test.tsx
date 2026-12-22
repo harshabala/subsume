@@ -112,8 +112,8 @@ describe('PoeticCaptureCanvas', () => {
     const ratingControl = container.querySelector('[data-testid="rating-control"]');
     expect(intentSelectors).toBeTruthy();
     expect(ratingControl).toBeTruthy();
-    expect(container.textContent).toContain('Keep This Memory');
-    expect(container.textContent).toContain('Return Soon');
+    expect(container.textContent).toContain('Keep this memory');
+    expect(container.textContent).toContain('Return soon');
     expect(container.textContent).toContain('Wishlist');
   });
 
@@ -191,7 +191,7 @@ describe('PoeticCaptureCanvas', () => {
     const ratingCall = sendMessageCalls.find(c => (c[0] as any).type === MessageType.SET_USER_RATING);
     expect((ratingCall?.[0] as any).payload).toEqual({ mediaId: 'media_123', rating: 9 });
 
-    // Ceremony holds dismiss for ~280ms when PRM is off; exit curtain adds ~350ms fallback
+    // The aura settles for 280ms before the window closes
     expect(onSave).not.toHaveBeenCalled();
     expect(onClose).not.toHaveBeenCalled();
     expect(container.querySelector('.save-ceremony')).toBeTruthy();
@@ -201,13 +201,6 @@ describe('PoeticCaptureCanvas', () => {
     });
 
     expect(onSave).toHaveBeenCalled();
-    // Curtain close runs after ceremony before onClose
-    expect(onClose).not.toHaveBeenCalled();
-
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 400));
-    });
-
     expect(onClose).toHaveBeenCalled();
   });
 });

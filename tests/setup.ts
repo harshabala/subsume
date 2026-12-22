@@ -135,6 +135,22 @@ const chromeMock = {
 // @ts-ignore — intentional global override for test env
 global.chrome = chromeMock;
 
+// jsdom has <dialog> but not its methods. `close` fires on a later task, as in a browser.
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+  this.open = true;
+  this.querySelector<HTMLElement>('[autofocus], button, input, textarea, select, a[href]')?.focus();
+};
+HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+  if (!this.open) return;
+  this.open = false;
+  queueMicrotask(() => this.dispatchEvent(new Event('close')));
+};
+Element.prototype.getAnimations ??= () => [];
+// Preact only listens for `pointerup` where the element knows of it.
+if (!('onpointerup' in HTMLElement.prototype)) {
+  Object.defineProperty(HTMLElement.prototype, 'onpointerup', { value: null, writable: true });
+}
+
 beforeEach(() => {
   storageBackingStore.clear();
   // @ts-ignore

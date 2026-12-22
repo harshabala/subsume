@@ -1,9 +1,66 @@
-import { useState, useEffect, useCallback, useMemo } from 'preact/hooks';
+import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
 import { sendMessage } from '@/shared/messages';
-import { MessageType, PersonItem, MediaItem, LibraryItem, LibraryStatus } from '@/shared/types';
+import {
+  CREATORS_LABEL,
+  FILMS_TAB_LABEL,
+  IN_ARCHIVE_LABEL,
+  SERIES_TAB_LABEL,
+} from '@/shared/productCopy';
+import {
+  MessageType,
+  type LibraryItem,
+  type LibraryStatus,
+  type MediaItem,
+  type PersonItem,
+} from '@/shared/types';
+import { roleLabel } from '../lib/people';
+import { ConfirmButton } from './ConfirmButton';
 import { DetailModal } from './DetailModal';
-import { IN_ARCHIVE_LABEL, CREATORS_LABEL } from '@/shared/productCopy';
-import { PosterImage } from './PosterImage';
+import { EmptyState } from './EmptyState';
+import { ExpandableText } from './ExpandableText';
+import { FilterTabs, type FilterOption } from './FilterTabs';
+import { MediaCard } from './MediaCard';
+import { Loading } from './Page';
+import { Portrait } from './Portrait';
+import { statusChipLabel } from './archive/constants';
+
+type Filter = 'all' | 'movie' | 'tv' | 'library' | 'unwatched';
+type Sort = 'year-desc' | 'year-asc' | 'rating' | 'title';
+
+const FILTERS: FilterOption<Filter>[] = [
+  { id: 'all', label: 'All' },
+  { id: 'movie', label: FILMS_TAB_LABEL },
+  { id: 'tv', label: SERIES_TAB_LABEL },
+  { id: 'library', label: IN_ARCHIVE_LABEL },
+  { id: 'unwatched', label: 'Not finished' },
+];
+
+const SORTS: Record<Sort, string> = {
+  'year-desc': 'Newest first',
+  'year-asc': 'Oldest first',
+  rating: 'Rating',
+  title: 'Title',
+};
+
+const DAY_MS = 1000 * 60 * 60 * 24;
+const RESYNC_AFTER_MS = 7 * DAY_MS;
+
+const tmdbScore = (item: MediaItem) => item.ratings.find((r) => r.provider === 'tmdb')?.score ?? 0;
+
+const ORDER: Record<Sort, (a: MediaItem, b: MediaItem) => number> = {
+  'year-desc': (a, b) => (b.year ?? 0) - (a.year ?? 0),
+  'year-asc': (a, b) => (a.year ?? 0) - (b.year ?? 0),
+  rating: (a, b) => tmdbScore(b) - tmdbScore(a),
+  title: (a, b) =>
+    a.canonicalTitle.localeCompare(b.canonicalTitle, undefined, { sensitivity: 'base' }),
+};
+
+function syncedLabel(lastSyncedAt: number): string {
+  if (lastSyncedAt === 0) return 'Updating…';
+  const days = Math.floor((Date.now() - lastSyncedAt) / DAY_MS);
+  if (days === 0) return 'Updated today';
+  return days === 1 ? 'Updated yesterday' : `Updated ${days} days ago`;
+}
 
 export interface FilmographyProps {
   person: PersonItem;
@@ -16,19 +73,13 @@ export function FilmographyView({ person: initialPerson, onBack, onUnfollow }: F
   const [person, setPerson] = useState<PersonItem>(initialPerson);
   const [loading, setLoading] = useState(false);
   const [libraryMap, setLibraryMap] = useState<Record<string, LibraryItem>>({});
-  const [bioExpanded, setBioExpanded] = useState(false);
-  const [confirmUnfollow, setConfirmUnfollow] = useState(false);
-
-  // Modal selected item
   const [selectedMedia, setSelectedMedia] = useState<MediaItem | null>(null);
 
-  // Add all watchlist states
   const [addingAll, setAddingAll] = useState(false);
   const [addedAll, setAddedAll] = useState(false);
 
-  // Filters and sorts
-  const [filter, setFilter] = useState<'all' | 'movie' | 'tv' | 'library' | 'unwatched'>('all');
-  const [sortBy, setSortBy] = useState<'year-desc' | 'year-asc' | 'rating' | 'title'>('year-desc');
+  const [filter, setFilter] = useState<Filter>('all');
+  const [sortBy, setSortBy] = useState<Sort>('year-desc');
 
   const loadFilmography = useCallback(async () => {
     setLoading(true);
@@ -77,9 +128,7 @@ export function FilmographyView({ person: initialPerson, onBack, onUnfollow }: F
   useEffect(() => {
     loadFilmography();
 
-    // Silently sync if lastSyncedAt is 0 or older than 7 days
-    const sevenDaysMs = 1000 * 60 * 60 * 24 * 7;
-    if (initialPerson.lastSyncedAt === 0 || Date.now() - initialPerson.lastSyncedAt > sevenDaysMs) {
+    if (Date.now() - initialPerson.lastSyncedAt > RESYNC_AFTER_MS) {
       sendMessage<{ personId: string }, { synced: number }>(MessageType.SYNC_FILMOGRAPHY, {
         personId: initialPerson.id,
       }).then((res) => {
@@ -132,55 +181,16 @@ export function FilmographyView({ person: initialPerson, onBack, onUnfollow }: F
     }
   };
 
-  // Filter items
-  const filteredItems = useMemo(() => {
-    return filmography.filter((item) => {
-      const inLibrary = !!libraryMap[item.id];
-      if (filter === 'movie') return item.type === 'movie';
-      if (filter === 'tv') return item.type === 'tv';
-      if (filter === 'library') return inLibrary;
-      if (filter === 'unwatched') {
-        const isWatched = libraryMap[item.id]?.status === 'watched';
-        return !isWatched;
-      }
-      return true;
-    });
-  }, [filmography, filter, libraryMap]);
+  const shown = useMemo(() => {
+    const keep = (item: MediaItem) => {
+      if (filter === 'all') return true;
+      if (filter === 'library') return Boolean(libraryMap[item.id]);
+      if (filter === 'unwatched') return libraryMap[item.id]?.status !== 'watched';
+      return item.type === filter;
+    };
+    return filmography.filter(keep).sort(ORDER[sortBy]);
+  }, [filmography, filter, libraryMap, sortBy]);
 
-  // Sort items
-  const sortedItems = useMemo(() => {
-    const items = [...filteredItems];
-    items.sort((a, b) => {
-      if (sortBy === 'year-desc') {
-        return (b.year ?? 0) - (a.year ?? 0);
-      }
-      if (sortBy === 'year-asc') {
-        return (a.year ?? 0) - (b.year ?? 0);
-      }
-      if (sortBy === 'rating') {
-        const aScore = a.ratings.find((r) => r.provider === 'tmdb')?.score || 0;
-        const bScore = b.ratings.find((r) => r.provider === 'tmdb')?.score || 0;
-        return bScore - aScore;
-      }
-      if (sortBy === 'title') {
-        return a.canonicalTitle.localeCompare(b.canonicalTitle, undefined, { sensitivity: 'base' });
-      }
-      return 0;
-    });
-    return items;
-  }, [filteredItems, sortBy]);
-
-  // Formatted last synced time string
-  const syncString = useMemo(() => {
-    if (person.lastSyncedAt === 0) return 'Syncing...';
-    const deltaMs = Date.now() - person.lastSyncedAt;
-    const deltaDays = Math.floor(deltaMs / (1000 * 60 * 60 * 24));
-    if (deltaDays === 0) return 'Synced today';
-    if (deltaDays === 1) return 'Synced 1 day ago';
-    return `Synced ${deltaDays} days ago`;
-  }, [person.lastSyncedAt]);
-
-  // DetailModal status/rating helpers
   const handleUpdateStatus = async (mediaId: string, status: LibraryStatus) => {
     const res = await sendMessage(MessageType.UPDATE_STATUS, { mediaId, status });
     if (res.success) {
@@ -212,248 +222,113 @@ export function FilmographyView({ person: initialPerson, onBack, onUnfollow }: F
   };
 
   return (
-    <div className="page-container filmography-container">
-      {/* Topbar */}
+    <div className="page-container">
       <div className="filmography-topbar">
-        <button type="button" onClick={onBack} className="filmography-filter-btn">
-          ← Back to {CREATORS_LABEL.toLowerCase()}
+        <button type="button" className="btn btn--text" onClick={onBack}>
+          Back to {CREATORS_LABEL.toLowerCase()}
         </button>
-
-        {confirmUnfollow ? (
-          <div
-            className="filmography-unfollow-confirm"
-            role="group"
-            aria-labelledby="filmography-unfollow-label"
-            aria-describedby="filmography-unfollow-desc"
-          >
-            <span id="filmography-unfollow-label" className="filmography-unfollow-label">
-              Unfollow {person.name}?
-            </span>
-            <span id="filmography-unfollow-desc" className="sr-only">
-              Stop following this creator and remove them from your registry
-            </span>
-            <button
-              type="button"
-              className="filmography-filter-btn rescind"
-              onClick={() => {
-                onUnfollow();
-                onBack();
-              }}
-            >
-              Unfollow
-            </button>
-            <button
-              type="button"
-              className="filmography-filter-btn"
-              onClick={() => setConfirmUnfollow(false)}
-            >
-              Cancel
-            </button>
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setConfirmUnfollow(true)}
-            className="filmography-filter-btn rescind"
-          >
-            Unfollow
-          </button>
-        )}
+        <ConfirmButton
+          className="btn btn--text"
+          label={`Unfollow ${person.name}`}
+          onConfirm={() => {
+            onUnfollow();
+            onBack();
+          }}
+        >
+          Unfollow
+        </ConfirmButton>
       </div>
 
-      {/* Person Bio Card */}
-      <div className="filmography-bio-card">
-        <div className="filmography-avatar-wrap">
-          <PosterImage
-            src={person.profileImageUrl ? `https://image.tmdb.org/t/p/w185${person.profileImageUrl}` : undefined}
-            alt={person.name}
-            className="filmography-avatar-img"
-            fallback={
-              <div className="filmography-avatar-fallback">
-                {person.name
-                  .split(' ')
-                  .map((n) => n[0])
-                  .slice(0, 2)
-                  .join('')
-                  .toUpperCase()}
-              </div>
-            }
-          />
-        </div>
-
-        <div className="filmography-bio-main">
-          <div className="filmography-bio-header">
-            <div>
-              <span className="filmography-bio-role">
-                {person.role || 'Filmmaker'}
-              </span>
-              <h2 className="filmography-bio-name">{person.name}</h2>
-            </div>
-            <div className="filmography-sync-row">
-              <span>{syncString}</span>
-              <span>·</span>
-              <button
-                onClick={handleRefresh}
-                disabled={loading}
-                className="filmography-text-btn"
-              >
-                Refresh filmography
-              </button>
-            </div>
-          </div>
-
-          {person.biography ? (
-            <div className="filmography-bio-text-wrap">
-              <p className={`filmography-bio-p ${bioExpanded ? 'expanded' : ''}`}>
-                {person.biography}
-              </p>
-              <button
-                onClick={() => setBioExpanded(!bioExpanded)}
-                className="filmography-text-btn"
-              >
-                {bioExpanded ? 'Show less' : 'Read more'}
-              </button>
-            </div>
-          ) : (
-            <p className="filmography-bio-empty">
-              No biography on file yet.
-            </p>
-          )}
-
+      <header className="filmography-header">
+        <Portrait name={person.name} path={person.profileImageUrl} />
+        <div>
+          <h1 className="page-title">{person.name}</h1>
+          <p className="facts">
+            {roleLabel(person)}. {syncedLabel(person.lastSyncedAt)}.{' '}
+            <button
+              type="button"
+              className="btn btn--text"
+              disabled={loading}
+              onClick={() => void handleRefresh()}
+            >
+              Update now
+            </button>
+          </p>
+          {person.biography && <ExpandableText text={person.biography} />}
           {notInLibraryCount > 0 && (
-            <div className="filmography-add-all-wrap">
-              <button
-                onClick={handleAddAll}
-                disabled={addingAll || addedAll}
-                className="filmography-add-all-btn"
-              >
-                {addingAll ? 'Adding to archive…' : addedAll ? 'All added to archive' : `Add all ${notInLibraryCount} to archive`}
-              </button>
-            </div>
+            <button
+              type="button"
+              className="btn"
+              disabled={addingAll || addedAll}
+              onClick={() => void handleAddAll()}
+            >
+              {addingAll
+                ? 'Adding…'
+                : addedAll
+                  ? 'All in archive'
+                  : `Add all ${notInLibraryCount} to archive`}
+            </button>
           )}
         </div>
+      </header>
+
+      <div className="filmography-filters">
+        <FilterTabs
+          look="chips"
+          label="Filter titles"
+          options={FILTERS}
+          value={filter}
+          onChange={setFilter}
+        />
+        <select
+          aria-label="Sort titles"
+          value={sortBy}
+          onChange={(e) => setSortBy(e.currentTarget.value as Sort)}
+        >
+          {Object.entries(SORTS).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
       </div>
 
-      {/* Filters and sorting Row */}
-      <div className="filmography-filter-bar">
-        <div className="filmography-filter-group">
-          {(['all', 'movie', 'tv', 'library', 'unwatched'] as const).map((opt) => {
-            const active = filter === opt;
-            return (
-              <button
-                key={opt}
-                onClick={() => setFilter(opt)}
-                className={`filmography-filter-btn ${active ? 'active' : ''}`}
-              >
-                {opt === 'all' ? 'Entire Strip' : opt === 'movie' ? 'Films' : opt === 'tv' ? 'Series' : opt === 'library' ? IN_ARCHIVE_LABEL : 'Unviewed'}
-              </button>
-            );
-          })}
-        </div>
+      {loading && shown.length === 0 && <Loading>Loading titles…</Loading>}
 
-        <div className="filmography-sort-group">
-          <label htmlFor="filmography-sort">Sort by:</label>
-          <select
-            id="filmography-sort"
-            value={sortBy}
-            onChange={(e) => setSortBy((e.target as HTMLSelectElement).value as typeof sortBy)}
-            className="filmography-sort-select"
-          >
-            <option value="year-desc">Chronological (Latest)</option>
-            <option value="year-asc">Chronological (Earliest)</option>
-            <option value="rating">Rating</option>
-            <option value="title">Title A–Z</option>
-          </select>
-        </div>
-      </div>
-
-      {/* Film Strip Presentation Grid */}
-      {loading && sortedItems.length === 0 ? (
-        <div className="filmography-grid-empty">Loading filmography…</div>
-      ) : sortedItems.length === 0 ? (
-        <div className="filmography-grid-empty">
-          No titles match these filters.
-        </div>
-      ) : (
-        <div className="filmography-grid">
-          {sortedItems.map((item) => {
-            const libItem = libraryMap[item.id];
-            const tmdbRating = item.ratings.find((r) => r.provider === 'tmdb');
-            const imdbRating = item.ratings.find((r) => r.provider === 'imdb');
-
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setSelectedMedia(item)}
-                className="filmography-card"
-                aria-label={`Open ${item.canonicalTitle}${item.year ? `, ${item.year}` : ''}`}
-              >
-                {/* Sprocket / Tick marks simulation border */}
-                <div className="filmography-sprockets" aria-hidden="true">
-                  <span className="filmography-sprocket-hole" />
-                  <span className="filmography-sprocket-hole" />
-                  <span className="filmography-sprocket-hole" />
-                  <span className="filmography-sprocket-hole" />
-                </div>
-
-                <div className="filmography-poster-wrap">
-                  {imdbRating && (
-                    <div className="filmography-badge-imdb">
-                      IMDb {imdbRating.score.toFixed(1)}
-                    </div>
-                  )}
-
-                  {tmdbRating && (
-                    <div className="filmography-badge-tmdb">
-                      {tmdbRating.score.toFixed(1)}
-                    </div>
-                  )}
-
-                  <PosterImage
-                    src={item.posterUrl}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    className="filmography-poster-img"
-                    fallback={
-                      <div className="filmography-poster-fallback">
-                        {item.canonicalTitle}
-                      </div>
-                    }
-                  />
-
-                  {libItem && (
-                    <div className={`filmography-status-dot ${libItem.status}`} />
-                  )}
-                </div>
-
-                {/* Sprocket / Tick marks bottom simulation */}
-                <div className="filmography-sprockets bottom" aria-hidden="true">
-                  <span className="filmography-sprocket-hole" />
-                  <span className="filmography-sprocket-hole" />
-                  <span className="filmography-sprocket-hole" />
-                  <span className="filmography-sprocket-hole" />
-                </div>
-
-                <div className="filmography-card-meta">
-                  <span className="filmography-card-title">
-                    {item.canonicalTitle}
-                  </span>
-                  <div className="filmography-card-info">
-                    <span>{item.year || '—'}</span>
-                    {libItem && libItem.status === 'watched' && libItem.userRating && (
-                      <span className="filmography-card-rating">
-                        {libItem.userRating}/10
-                      </span>
-                    )}
-                  </div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
+      {!loading && shown.length === 0 && (
+        <EmptyState
+          title="No titles here"
+          actions={
+            filter === 'all'
+              ? []
+              : [{ label: 'Show all', onClick: () => setFilter('all') }]
+          }
+        />
       )}
+
+      <div className="card-grid">
+        {shown.map((item, index) => {
+          const kept = libraryMap[item.id];
+          return (
+            <MediaCard
+              key={item.id}
+              media={item}
+              index={index}
+              onOpen={setSelectedMedia}
+              details={
+                kept && (
+                  <p className="media-card-creator">
+                    {statusChipLabel(kept.status, item.type)}
+                    {kept.status === 'watched' &&
+                      kept.userRating &&
+                      `, you gave it ${kept.userRating} / 10`}
+                  </p>
+                )
+              }
+            />
+          );
+        })}
+      </div>
 
       {selectedMedia && (
         <DetailModal

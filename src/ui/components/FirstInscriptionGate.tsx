@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import {
   FIRST_REFLECTION_HEADLINE,
   FIRST_REFLECTION_BODY,
@@ -6,13 +6,10 @@ import {
   FIRST_GATE_PRACTICE_CTA,
   FIRST_GATE_SKIP_CTA,
 } from '@/shared/productCopy';
+import { Dialog } from './Dialog';
 import '../styles/onboarding.css';
-import '../styles/first-inscription-gate.css';
 
 export const FIRST_INSCRIPTION_GATE_SESSION_KEY = 'subsume_first_inscription_gate_skipped';
-
-const FOCUSABLE_SELECTOR =
-  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /** Pure: Discovery first-inscription banner when incomplete and library empty. */
 export function shouldShowDiscoveryFirstInscriptionBanner(
@@ -36,8 +33,8 @@ interface FirstInscriptionGateProps {
 }
 
 /**
- * Blocking-but-skippable full-screen gate after onboarding until first archive inscription.
- * Soft skip hides only this overlay for the session; Discovery banner remains until complete.
+ * After onboarding, until something is in the archive. Skipping hides it for this session;
+ * the reminder on Discovery stays.
  */
 export function FirstInscriptionGate({
   onNavigate,
@@ -45,46 +42,7 @@ export function FirstInscriptionGate({
   onPracticeTitle,
 }: FirstInscriptionGateProps) {
   const [practiceBusy, setPracticeBusy] = useState(false);
-  const dialogRef = useRef<HTMLDivElement>(null);
-  const primaryCtaRef = useRef<HTMLButtonElement>(null);
-
-  // Focus primary CTA on mount; trap Tab; Escape soft-skips (matches drawer / capture modals)
-  useEffect(() => {
-    const focusTimer = window.setTimeout(() => {
-      primaryCtaRef.current?.focus();
-    }, 0);
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onSkipLater();
-        return;
-      }
-      if (e.key !== 'Tab' || !dialogRef.current) return;
-
-      const focusable = Array.from(
-        dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-      );
-      if (focusable.length === 0) return;
-
-      const first = focusable[0]!;
-      const last = focusable[focusable.length - 1]!;
-
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.clearTimeout(focusTimer);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [onSkipLater]);
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
   const handlePractice = async () => {
     if (!onPracticeTitle || practiceBusy) return;
@@ -97,30 +55,26 @@ export function FirstInscriptionGate({
   };
 
   return (
-    <div
-      ref={dialogRef}
-      className="first-inscription-gate"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="first-inscription-gate-title"
-      data-testid="first-inscription-gate"
+    <Dialog
+      dialogRef={dialogRef}
+      labelledBy="first-inscription-gate-title"
+      className="dialog--full onboarding"
+      testId="first-inscription-gate"
+      onClose={onSkipLater}
     >
-      <div className="onboarding-glow-cool" />
-      <div className="onboarding-glow-warm" />
-      <div className="first-inscription-gate-content">
-        <div className="onboarding-monogram">SUBSUME</div>
-        <h1 id="first-inscription-gate-title" className="onboarding-headline first-inscription-gate-headline">
+      <div className="onboarding-step">
+        <p className="wordmark">Subsume</p>
+        <h1 id="first-inscription-gate-title" className="onboarding-headline">
           {FIRST_REFLECTION_HEADLINE}
         </h1>
-        <div className="onboarding-divider" />
-        <p className="onboarding-body">
+        <p>
           {FIRST_REFLECTION_BODY}
         </p>
-        <div className="first-inscription-gate-actions">
+        <div className="form-actions">
           <button
-            ref={primaryCtaRef}
+            autoFocus
             type="button"
-            className="onboarding-cta"
+            className="btn btn--primary"
             onClick={() => onNavigate('search')}
           >
             {FIRST_GATE_SEARCH_CTA}
@@ -128,7 +82,7 @@ export function FirstInscriptionGate({
           {onPracticeTitle && (
             <button
               type="button"
-              className="first-inscription-gate-practice"
+              className="btn"
               data-testid="practice-title-cta"
               disabled={practiceBusy}
               onClick={() => {
@@ -140,13 +94,13 @@ export function FirstInscriptionGate({
           )}
           <button
             type="button"
-            className="first-inscription-gate-skip"
-            onClick={onSkipLater}
+            className="btn btn--text"
+            onClick={() => dialogRef.current?.close()}
           >
             {FIRST_GATE_SKIP_CTA}
           </button>
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 }

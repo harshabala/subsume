@@ -2,11 +2,13 @@ import { useCallback, useEffect, useState } from 'preact/hooks';
 import { sendMessage } from '@/shared/messages';
 import { MessageType } from '@/shared/types';
 import type { Reflection, ReflectionKind } from '@/shared/catalogTypes';
+import { formatDate } from '../lib/formatDate';
+import { ErrorNote } from './Page';
 
 export interface ReflectionTimelineProps {
   workId: string;
   medium?: 'movie' | 'tv' | 'book';
-  /** When true, show abandonment prompt chips that prefill the textarea. */
+  /** Offer questions to start from when the title was given up on. */
   showAbandonPrompts?: boolean;
 }
 
@@ -25,25 +27,12 @@ const ABANDON_CHIPS = [
   'Was it pacing, voice, subject, or length?',
 ];
 
-function formatReflectionDate(ts: number): string {
-  try {
-    return new Date(ts).toLocaleDateString(undefined, {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-    });
-  } catch {
-    return '';
-  }
-}
-
 export function ReflectionTimeline({
   workId,
   medium = 'movie',
   showAbandonPrompts = false,
 }: ReflectionTimelineProps) {
   const [reflections, setReflections] = useState<Reflection[]>([]);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [body, setBody] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -53,7 +42,6 @@ export function ReflectionTimeline({
 
   const load = useCallback(async () => {
     if (!workId) return;
-    setLoading(true);
     setError(null);
     try {
       const res = await sendMessage<{ workId: string }, Reflection[]>(
@@ -64,8 +52,6 @@ export function ReflectionTimeline({
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not load reflections');
       setReflections([]);
-    } finally {
-      setLoading(false);
     }
   }, [workId]);
 
@@ -108,9 +94,7 @@ export function ReflectionTimeline({
           locationLabel: locationLabel.trim() || undefined,
         },
       });
-      setQuoteText('');
-      setLocationLabel('');
-      setShowQuoteForm(false);
+      finishQuote();
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save quotation');
@@ -119,48 +103,37 @@ export function ReflectionTimeline({
     }
   };
 
-  const promptPlaceholder =
-    medium === 'book'
-      ? 'What has changed since you first wrote about it?'
-      : 'What has changed since you first wrote about it?';
+  const finishQuote = () => {
+    setShowQuoteForm(false);
+    setQuoteText('');
+    setLocationLabel('');
+  };
 
   return (
-    <div className="reflection-timeline" data-testid="reflection-timeline">
-      <span className="sanctuary-detail-control-label">Reflection timeline</span>
+    <section className="detail-section" data-testid="reflection-timeline">
+      <h3>
+        <label for="reflection-timeline-input">Later thoughts</label>
+      </h3>
 
-      {loading && (
-        <p className="reflection-timeline-empty" data-testid="reflection-timeline-loading">
-          Loading inscriptions…
-        </p>
-      )}
-
-      {!loading && reflections.length === 0 && (
-        <p className="reflection-timeline-empty">No later reflections yet.</p>
-      )}
-
-      {!loading && reflections.length > 0 && (
-        <ul className="reflection-timeline-list" data-testid="reflection-timeline-list">
+      {reflections.length > 0 && (
+        <ul className="detail-list" data-testid="reflection-timeline-list">
           {reflections.map((r) => (
-            <li key={r.id} className="reflection-timeline-item" data-kind={r.kind}>
-              <div className="reflection-timeline-meta">
-                <span className={`reflection-timeline-badge kind-${r.kind}`}>
-                  {KIND_LABELS[r.kind] ?? r.kind}
-                </span>
-                <time className="reflection-timeline-date" dateTime={new Date(r.createdAt).toISOString()}>
-                  {formatReflectionDate(r.createdAt)}
+            <li key={r.id} data-kind={r.kind}>
+              <p className="facts">
+                {KIND_LABELS[r.kind] ?? r.kind},{' '}
+                <time dateTime={new Date(r.createdAt).toISOString()}>
+                  {formatDate(r.createdAt)}
                 </time>
-                {r.spoiler && <span className="reflection-timeline-spoiler">Spoiler</span>}
-              </div>
-              {r.title && <div className="reflection-timeline-title">{r.title}</div>}
-              <p className="reflection-timeline-body">
+                {r.spoiler && ', spoiler'}
+              </p>
+              {r.title && <h4>{r.title}</h4>}
+              <p className="own-words">
                 {r.kind === 'quotation' && r.userEnteredQuote
                   ? `“${r.userEnteredQuote.text}”`
                   : r.body}
               </p>
-              {r.kind === 'quotation' && r.userEnteredQuote?.locationLabel && (
-                <div className="reflection-timeline-location">
-                  — {r.userEnteredQuote.locationLabel}
-                </div>
+              {r.userEnteredQuote?.locationLabel && (
+                <p className="facts">{r.userEnteredQuote.locationLabel}</p>
               )}
             </li>
           ))}
@@ -168,117 +141,91 @@ export function ReflectionTimeline({
       )}
 
       {showAbandonPrompts && (
-        <div className="reflection-timeline-abandon" data-testid="reflection-abandon-prompts">
-          <span className="sanctuary-detail-control-label sanctuary-detail-control-label-sm">
-            Did not finish
-          </span>
-          <div className="reflection-timeline-chips">
-            {ABANDON_CHIPS.map((chip) => (
-              <button
-                type="button"
-                key={chip}
-                className="reflection-timeline-chip"
-                onClick={() => setBody((prev) => (prev.trim() ? `${prev.trim()}\n${chip} ` : `${chip} `))}
-              >
-                {chip}
-              </button>
-            ))}
-          </div>
+        <div className="chips" data-testid="reflection-abandon-prompts">
+          {ABANDON_CHIPS.map((chip) => (
+            <button
+              type="button"
+              key={chip}
+              className="chip"
+              onClick={() => setBody((prev) => `${prev.trim() ? `${prev.trim()}\n` : ''}${chip} `)}
+            >
+              {chip}
+            </button>
+          ))}
         </div>
       )}
 
-      <div className="reflection-timeline-form">
-        <textarea
-          id="reflection-timeline-input"
-          aria-label="Reflection text"
-          className="sanctuary-detail-input sanctuary-detail-textarea"
-          rows={3}
-          value={body}
-          placeholder={promptPlaceholder}
-          onInput={(e) => setBody((e.target as HTMLTextAreaElement).value)}
-          data-testid="reflection-timeline-input"
-        />
+      <textarea
+        id="reflection-timeline-input"
+        aria-label="Reflection text"
+        className="own-words"
+        rows={2}
+        value={body}
+        placeholder="What has changed since?"
+        onInput={(e) => setBody(e.currentTarget.value)}
+        data-testid="reflection-timeline-input"
+      />
+      <div className="form-actions">
         <button
           type="button"
-          className="sanctuary-btn-restraint"
+          className="btn"
           disabled={!body.trim() || submitting}
           onClick={() => void handleAdd()}
           data-testid="reflection-timeline-add"
         >
-          {submitting ? 'Saving…' : 'Add reflection'}
+          {submitting ? 'Saving…' : 'Add thought'}
         </button>
+        {medium === 'book' && !showQuoteForm && (
+          <button
+            type="button"
+            className="btn btn--text"
+            data-testid="reflection-quote-open"
+            onClick={() => setShowQuoteForm(true)}
+          >
+            Add quotation
+          </button>
+        )}
       </div>
 
-      {medium === 'book' && (
-        <div className="reflection-timeline-quote" data-testid="reflection-quote-section">
-          {!showQuoteForm ? (
+      {showQuoteForm && (
+        <div className="form" data-testid="reflection-quote-section">
+          <textarea
+            id="reflection-quote-text"
+            aria-label="Quotation text"
+            className="own-words"
+            rows={2}
+            value={quoteText}
+            placeholder="A passage to keep"
+            onInput={(e) => setQuoteText(e.currentTarget.value)}
+            data-testid="reflection-quote-text"
+          />
+          <input
+            id="reflection-quote-location"
+            type="text"
+            aria-label="Quotation location"
+            value={locationLabel}
+            placeholder="Chapter 4, page 112"
+            onInput={(e) => setLocationLabel(e.currentTarget.value)}
+            data-testid="reflection-quote-location"
+          />
+          <div className="form-actions">
             <button
               type="button"
-              className="reflection-timeline-quote-toggle"
-              onClick={() => setShowQuoteForm(true)}
+              className="btn"
+              disabled={!quoteText.trim() || submitting}
+              onClick={() => void handleAddQuote()}
+              data-testid="reflection-quote-save"
             >
-              Add quotation
+              Save quotation
             </button>
-          ) : (
-            <div className="reflection-timeline-quote-form">
-              <span className="sanctuary-detail-control-label sanctuary-detail-control-label-sm">
-                Quotation (user-entered only)
-              </span>
-              <textarea
-                id="reflection-quote-text"
-                aria-label="Quotation text"
-                className="sanctuary-detail-input sanctuary-detail-textarea"
-                rows={2}
-                value={quoteText}
-                placeholder="A passage you want to carry with you…"
-                onInput={(e) => setQuoteText((e.target as HTMLTextAreaElement).value)}
-                data-testid="reflection-quote-text"
-              />
-              <input
-                id="reflection-quote-location"
-                type="text"
-                aria-label="Quotation location"
-                className="sanctuary-detail-input"
-                value={locationLabel}
-                placeholder="Location (e.g. ch. 4, p. 112)"
-                onInput={(e) => setLocationLabel((e.target as HTMLInputElement).value)}
-                data-testid="reflection-quote-location"
-              />
-              <p className="reflection-timeline-privacy-note">
-                Only text you type is saved. Subsume does not scrape ebooks.
-              </p>
-              <div className="reflection-timeline-quote-actions">
-                <button
-                  type="button"
-                  className="sanctuary-btn-restraint"
-                  disabled={!quoteText.trim() || submitting}
-                  onClick={() => void handleAddQuote()}
-                  data-testid="reflection-quote-save"
-                >
-                  Save quotation
-                </button>
-                <button
-                  type="button"
-                  className="reflection-timeline-quote-cancel"
-                  onClick={() => {
-                    setShowQuoteForm(false);
-                    setQuoteText('');
-                    setLocationLabel('');
-                  }}
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
-          )}
+            <button type="button" className="btn btn--text" onClick={finishQuote}>
+              Cancel
+            </button>
+          </div>
         </div>
       )}
 
-      {error && (
-        <p className="reflection-timeline-error" role="alert">
-          {error}
-        </p>
-      )}
-    </div>
+      <ErrorNote>{error}</ErrorNote>
+    </section>
   );
 }

@@ -23,7 +23,7 @@ describe('Now Showing without a TMDb key', () => {
     render(<NewReleases onOpenSettings={onOpenSettings} />);
 
     const button = await screen.findByRole('button', { name: /open settings/i });
-    expect(screen.getByText(/free TMDb key/i)).toBeTruthy();
+    expect(screen.getByText(/needs a TMDb key/i)).toBeTruthy();
     expect(screen.queryByText(/503/)).toBeNull();
     expect(screen.queryByRole('button', { name: /try again/i })).toBeNull();
     fireEvent.click(button);

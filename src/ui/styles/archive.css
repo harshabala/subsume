@@ -1,0 +1,66 @@
+.archive-filters {
+  display: grid;
+  gap: var(--spacing-lg);
+  margin-bottom: var(--spacing-2xl);
+}
+
+.archive-filters-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+}
+
+.archive-filters-row input {
+  flex: 1 1 200px;
+}
+
+.archive-more-filters > summary {
+  width: fit-content;
+  padding-block: var(--spacing-sm);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.archive-more-filters > .chips {
+  margin-top: var(--spacing-md);
+}
+
+.archive-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-lg);
+  min-height: var(--control-h);
+  margin-bottom: var(--spacing-lg);
+  color: var(--ink-3);
+  font-size: var(--fs-sm);
+}
+
+.archive-more {
+  margin-top: var(--spacing-3xl);
+}
+
+/* The owner's own words, so they get the typewriter. */
+.archive-card-quote {
+  display: -webkit-box;
+  margin-top: var(--spacing-xs);
+  overflow: hidden;
+  font-family: var(--font-display);
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.archive-card-status {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--spacing-md);
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+
+.archive-card-edit {
+  display: grid;
+  gap: var(--spacing-sm);
+  width: 100%;
+}

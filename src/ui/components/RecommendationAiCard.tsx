@@ -1,111 +1,69 @@
-import { PersonalizedRecommendation, MediaItem } from '@/shared/types';
-import { mediumLabel, ADD_TO_ARCHIVE_LABEL, IN_ARCHIVE_LABEL } from '@/shared/productCopy';
-import '../styles/recommendations.css';
-import { PosterImage } from './PosterImage';
+import type { MediaItem, PersonalizedRecommendation } from '@/shared/types';
+import { AddToArchiveButton, MediaCard } from './MediaCard';
+
+/** The curator names titles, not library records; this gives one the shape the app uses. */
+export function mediaFromRecommendation(rec: PersonalizedRecommendation): MediaItem {
+  return {
+    id: rec.tmdbId,
+    canonicalTitle: rec.title,
+    type: rec.type,
+    year: rec.year,
+    genres: [],
+    ratings: rec.ratings,
+    providers: [],
+    posterUrl: rec.posterUrl || '',
+  };
+}
 
 interface RecommendationAiCardProps {
   rec: PersonalizedRecommendation;
-  showSeedPill: boolean;
+  /** Name the archive title this pick grew from. */
+  showSeed: boolean;
+  index?: number;
   isAdded: boolean;
-  onCardClick: (media: MediaItem) => void;
-  onAddClick: (rec: PersonalizedRecommendation) => void;
-  onDismiss?: (workId: string) => void;
+  onOpen: (media: MediaItem) => void;
+  onAdd: (media: MediaItem) => void;
+  onDismiss: (workId: string) => void;
 }
 
+/** A pick made by the AI curator. Without a catalogue id it can be read but not opened or kept. */
 export function RecommendationAiCard({
   rec,
-  showSeedPill,
+  showSeed,
+  index,
   isAdded,
-  onCardClick,
-  onAddClick,
+  onOpen,
+  onAdd,
   onDismiss,
 }: RecommendationAiCardProps) {
-  const tmdbRating = rec.ratings.find((r) => r.provider === 'tmdb');
-  const openable = Boolean(rec.tmdbId);
-
-  const openAsMedia = () => {
-    if (!rec.tmdbId) return;
-    const media: MediaItem = {
-      id: rec.tmdbId,
-      canonicalTitle: rec.title,
-      type: rec.type,
-      year: rec.year,
-      genres: [],
-      ratings: rec.ratings,
-      providers: [],
-      posterUrl: rec.posterUrl || '',
-    };
-    onCardClick(media);
-  };
-
-  const posterBlock = (
-    <div className="recommendation-ai-card-poster-wrapper">
-      <PosterImage
-        src={rec.posterUrl}
-        alt=""
-        className="recommendation-ai-card-poster-img"
-        loading="lazy"
-        decoding="async"
-        aria-hidden="true"
-        fallback={<div className="recommendation-ai-card-poster-empty">{rec.title}</div>}
-      />
-      {tmdbRating && <div className="recommendation-ai-card-rating">SCORE {tmdbRating.score.toFixed(1)}</div>}
-    </div>
-  );
-
-  const textBlock = (
-    <>
-      <div className="recommendation-ai-card-title">{rec.title}</div>
-      <div className="recommendation-ai-card-meta">
-        {rec.year} · {mediumLabel(rec.type)}
-      </div>
-      <div className="recommendation-ai-card-reason">{rec.reason}</div>
-      {showSeedPill && rec.seedTitle && (
-        <div className="recommendation-ai-card-seed-pill">Because you screened {rec.seedTitle}</div>
-      )}
-    </>
-  );
+  const media = mediaFromRecommendation(rec);
+  const known = Boolean(rec.tmdbId);
 
   return (
-    <article className={`recommendation-ai-card ${openable ? 'recommendation-ai-card--openable' : ''}`}>
-      {openable ? (
-        <button
-          type="button"
-          className="recommendation-ai-card-open"
-          onClick={openAsMedia}
-          aria-label={`View details for ${rec.title}`}
-        >
-          {posterBlock}
-          <div className="recommendation-ai-card-body">{textBlock}</div>
-        </button>
-      ) : (
+    <MediaCard
+      media={media}
+      note={rec.reason}
+      index={index}
+      onOpen={known ? onOpen : undefined}
+      details={
+        showSeed && rec.seedTitle ? (
+          <p className="media-card-creator">Because you kept {rec.seedTitle}</p>
+        ) : null
+      }
+    >
+      {known && (
         <>
-          {posterBlock}
-          <div className="recommendation-ai-card-body">{textBlock}</div>
-        </>
-      )}
-      {rec.tmdbId && (
-        <div className="recommendation-ai-card-footer">
+          <AddToArchiveButton added={isAdded} onAdd={() => onAdd(media)} />
           <button
             type="button"
-            disabled={isAdded}
-            onClick={() => onAddClick(rec)}
-            className={`sanctuary-acquire-btn recommendation-ai-card-acquire-btn ${isAdded ? 'recommendation-ai-card-add-button-added' : 'recommendation-ai-card-add-button-unadded'}`}
+            className="btn btn--text"
+            onClick={() => onDismiss(rec.tmdbId)}
+            aria-label={`Dismiss ${rec.title}`}
           >
-            {isAdded ? IN_ARCHIVE_LABEL : ADD_TO_ARCHIVE_LABEL}
+            Dismiss
           </button>
-          {onDismiss && (
-            <button
-              type="button"
-              className="recommendation-dismiss-btn"
-              onClick={() => onDismiss(rec.tmdbId)}
-              aria-label={`Dismiss ${rec.title}`}
-            >
-              Dismiss
-            </button>
-          )}
-        </div>
+        </>
       )}
-    </article>
+    </MediaCard>
   );
 }

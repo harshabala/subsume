@@ -62,6 +62,9 @@ export default defineConfig(({ command }) => ({
     },
   },
   build: {
+    // The manifest's minimum_chrome_version. An older target rewrites light-dark() into a form
+    // that ignores the colour scheme set at runtime, and the light theme stops working.
+    target: 'chrome123',
     outDir: 'dist',
     emptyOutDir: true,
     modulePreload: false,

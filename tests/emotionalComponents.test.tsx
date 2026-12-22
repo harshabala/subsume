@@ -3,7 +3,7 @@ import { render } from 'preact';
 import { describe, it, expect, vi } from 'vitest';
 import { EmotionalSliders } from '@/ui/components/EmotionalSliders';
 import { EmotionalWeatherChart } from '@/ui/components/EmotionalWeatherChart';
-import { EmptyStateProjection } from '@/ui/components/EmptyStateProjection';
+import { EmptyState } from '@/ui/components/EmptyState';
 import { DEFAULT_EMOTIONS } from '@/shared/emotions';
 import type { LibraryItem } from '@/shared/types';
 
@@ -36,7 +36,7 @@ describe('EmotionalWeatherChart', () => {
     };
 
     render(<EmotionalWeatherChart items={[item]} />, container);
-    expect(container.textContent).toContain('afterglow across your archive');
+    expect(container.textContent).toContain('Say how a title felt');
   });
 
   it('renders chart legend when emotional data exists', () => {
@@ -53,29 +53,27 @@ describe('EmotionalWeatherChart', () => {
     };
 
     render(<EmotionalWeatherChart items={[item]} />, container);
-    expect(container.querySelector('.emotional-weather-svg')).toBeTruthy();
-    expect(container.textContent).toContain('Afterglow over time');
+    expect(container.querySelector('svg')).toBeTruthy();
+    expect(container.textContent).toContain('70 on average');
   });
 });
 
-describe('EmptyStateProjection', () => {
-  it('renders the archive inscription empty-state copy', () => {
+describe('EmptyState', () => {
+  it('says what is missing and why', () => {
     const container = document.createElement('div');
-    render(<EmptyStateProjection />, container);
-    expect(container.textContent).toContain('Nothing inscribed yet');
-    expect(container.textContent).toContain('first inscription');
+    render(<EmptyState title="Nothing here yet">Save a title to begin.</EmptyState>, container);
+    expect(container.querySelector('h2')?.textContent).toBe('Nothing here yet');
+    expect(container.textContent).toContain('Save a title to begin.');
+    expect(container.querySelector('button')).toBeNull();
   });
 
   it('renders a clear-filters action when provided', () => {
     const container = document.createElement('div');
     let clicked = false;
     render(
-      <EmptyStateProjection
-        title="No inscriptions match"
-        actionLabel="Clear filters"
-        onAction={() => {
-          clicked = true;
-        }}
+      <EmptyState
+        title="No titles match"
+        actions={[{ label: 'Clear filters', onClick: () => (clicked = true) }]}
       />,
       container,
     );

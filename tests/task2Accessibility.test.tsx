@@ -3,7 +3,7 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { ReflectionTimeline } from '@/ui/components/ReflectionTimeline';
-import { IntentNavigation } from '@/ui/components/archive/IntentNavigation';
+import { FilterTabs } from '@/ui/components/FilterTabs';
 import { PoeticCaptureCanvas } from '@/ui/components/PoeticCaptureCanvas';
 import { DetailModal } from '@/ui/components/DetailModal';
 import { MessageType } from '@/shared/types';
@@ -85,7 +85,7 @@ describe('Task 2: Accessibility, UX & Motion Audits', () => {
 
       // Click "Add quotation" button to disclose the quote form
       const toggleBtn = container.querySelector(
-        '.reflection-timeline-quote-toggle',
+        '[data-testid="reflection-quote-open"]',
       ) as HTMLButtonElement;
       expect(toggleBtn).toBeTruthy();
 
@@ -110,53 +110,24 @@ describe('Task 2: Accessibility, UX & Motion Audits', () => {
     });
   });
 
-  describe('P0-DX3: Modal Background inert Isolation', () => {
-    it('applies inert and aria-hidden to app-nav-shell and main-content siblings on open, restores on close', async () => {
-      // Setup DOM tree resembling Subsume App layout
-      const appNavShell = document.createElement('nav');
-      appNavShell.className = 'app-nav-shell';
-      document.body.appendChild(appNavShell);
-
-      const mainContent = document.createElement('main');
-      mainContent.className = 'main-content';
-      document.body.appendChild(mainContent);
-
-      const siblingContent = document.createElement('section');
-      siblingContent.className = 'sibling-content';
-      mainContent.appendChild(siblingContent);
-
-      const modalHost = document.createElement('div');
-      mainContent.appendChild(modalHost);
-
-      expect(appNavShell.hasAttribute('inert')).toBe(false);
-      expect(siblingContent.hasAttribute('inert')).toBe(false);
+  describe('P0-DX3: Modal Background Isolation', () => {
+    it('opens as a modal, so the browser makes everything behind it inert', async () => {
+      const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal');
+      const container = document.createElement('div');
+      document.body.appendChild(container);
 
       await act(async () => {
         render(
-          <DetailModal
-            media={TEST_MEDIA}
-            libraryItem={TEST_LIBRARY_ITEM}
-            onClose={vi.fn()}
-          />,
-          modalHost,
+          <DetailModal media={TEST_MEDIA} libraryItem={TEST_LIBRARY_ITEM} onClose={vi.fn()} />,
+          container,
         );
       });
 
-      // While modal is mounted:
-      expect(appNavShell.hasAttribute('inert')).toBe(true);
-      expect(appNavShell.getAttribute('aria-hidden')).toBe('true');
-      expect(siblingContent.hasAttribute('inert')).toBe(true);
-      expect(siblingContent.getAttribute('aria-hidden')).toBe('true');
-
-      // Unmount modal:
-      await act(async () => {
-        render(null, modalHost);
-      });
-
-      expect(appNavShell.hasAttribute('inert')).toBe(false);
-      expect(appNavShell.getAttribute('aria-hidden')).toBeNull();
-      expect(siblingContent.hasAttribute('inert')).toBe(false);
-      expect(siblingContent.getAttribute('aria-hidden')).toBeNull();
+      const dialog = container.querySelector('dialog')!;
+      expect(showModal).toHaveBeenCalledOnce();
+      expect(dialog.open).toBe(true);
+      const heading = document.getElementById(dialog.getAttribute('aria-labelledby')!);
+      expect(heading?.textContent).toBe(TEST_MEDIA.canonicalTitle);
     });
   });
 
@@ -259,86 +230,42 @@ describe('Task 2: Accessibility, UX & Motion Audits', () => {
     });
   });
 
-  describe('P1-DX8: IntentNavigation Keyboard & Tab Semantics', () => {
-    it('manages roving tabIndex on medium tabs', async () => {
+  describe('P1-DX8: FilterTabs Keyboard & Tab Semantics', () => {
+    const OPTIONS = [
+      { id: 'all', label: 'All' },
+      { id: 'movie', label: 'Films' },
+      { id: 'book', label: 'Books' },
+    ] as const;
+
+    async function renderTabs(value: (typeof OPTIONS)[number]['id'], onChange = vi.fn()) {
       const container = document.createElement('div');
       document.body.appendChild(container);
-      const setActiveTab = vi.fn();
-
       await act(async () => {
         render(
-          <IntentNavigation
-            activeTab="screen"
-            setActiveTab={setActiveTab}
-            intentFilter="all"
-            setIntentFilter={vi.fn()}
-            collectionFilter="all"
-            setCollectionFilter={vi.fn()}
-          />,
+          <FilterTabs label="Medium" options={OPTIONS} value={value} onChange={onChange} />,
           container,
         );
       });
+      const tabs = [...container.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+      return { tabs, onChange };
+    }
 
-      const mediumTabs = container.querySelectorAll(
-        '.tab-bar[aria-label="Medium"] [role="tab"]',
-      );
-      expect(mediumTabs.length).toBe(3);
-
-      const [allTab, screenTab, booksTab] = Array.from(mediumTabs) as HTMLButtonElement[];
-      expect(allTab.getAttribute('tabindex')).toBe('-1');
-      expect(screenTab.getAttribute('tabindex')).toBe('0');
-      expect(booksTab.getAttribute('tabindex')).toBe('-1');
+    it('keeps only the chosen tab in the tab order', async () => {
+      const { tabs } = await renderTabs('movie');
+      expect(tabs.map((tab) => tab.getAttribute('tabindex'))).toEqual(['-1', '0', '-1']);
+      expect(tabs.map((tab) => tab.getAttribute('aria-selected'))).toEqual(['false', 'true', 'false']);
     });
 
-    it('navigates across tabs using ArrowRight and ArrowLeft', async () => {
-      const container = document.createElement('div');
-      document.body.appendChild(container);
-      let currentTab: any = 'all';
-      const setActiveTab = vi.fn().mockImplementation((t) => {
-        currentTab = t;
-      });
+    it('moves with the arrow keys and wraps at the ends', async () => {
+      const { tabs, onChange } = await renderTabs('all');
+      const press = (key: string) =>
+        tabs[0]!.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
 
-      const { rerender } = {
-        rerender: () => {
-          render(
-            <IntentNavigation
-              activeTab={currentTab}
-              setActiveTab={setActiveTab}
-              intentFilter="all"
-              setIntentFilter={vi.fn()}
-              collectionFilter="all"
-              setCollectionFilter={vi.fn()}
-            />,
-            container,
-          );
-        },
-      };
-
-      await act(async () => {
-        rerender();
-      });
-
-      const allTab = container.querySelector(
-        '.tab-bar[aria-label="Medium"] [role="tab"]',
-      ) as HTMLButtonElement;
-
-      // Press ArrowRight on "All" tab
-      await act(async () => {
-        allTab.dispatchEvent(
-          new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }),
-        );
-      });
-
-      expect(setActiveTab).toHaveBeenCalledWith('screen');
-
-      // Press ArrowLeft on "All" tab (should wrap to "books")
-      await act(async () => {
-        allTab.dispatchEvent(
-          new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }),
-        );
-      });
-
-      expect(setActiveTab).toHaveBeenCalledWith('books');
+      press('ArrowRight');
+      expect(onChange).toHaveBeenLastCalledWith('movie');
+      press('ArrowLeft');
+      expect(onChange).toHaveBeenLastCalledWith('book');
+      expect(document.activeElement).toBe(tabs[2]);
     });
   });
 });

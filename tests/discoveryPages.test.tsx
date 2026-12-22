@@ -5,14 +5,14 @@ import { Search } from '@/ui/pages/Search';
 import { NewReleases } from '@/ui/pages/NewReleases';
 
 vi.mock('@/ui/components/RecommendationMediaCard', () => ({
-  RecommendationMediaCard: () => <div class="sanctuary-media-card">Mock Card</div>
+  RecommendationMediaCard: () => <div class="media-card">Mock Card</div>
 }));
 
 vi.mock('@/ui/components/RecommendationAiCard', () => ({
   RecommendationAiCard: () => <div class="sanctuary-ai-card">Mock AI Card</div>
 }));
 
-describe('Discovery Pages Sanctuary Overhaul', () => {
+describe('Discovery pages', () => {
   let container: HTMLDivElement;
 
   beforeEach(() => {
@@ -20,18 +20,18 @@ describe('Discovery Pages Sanctuary Overhaul', () => {
     document.body.appendChild(container);
   });
 
-  it('renders Recommendations page with Velvet Obscura header', () => {
+  it('titles Recommendations', () => {
     render(<Recommendations />, container);
-    expect(container.querySelector('.sanctuary-title')?.textContent).toContain('Recommendations');
+    expect(container.querySelector('.page-title')?.textContent).toContain('Recommendations');
   });
 
-  it('renders Search page with archival search bar', () => {
+  it('titles Search', () => {
     render(<Search />, container);
-    expect(container.querySelector('.sanctuary-title')?.textContent).toContain('Search Archive');
+    expect(container.querySelector('.page-title')?.textContent).toContain('Search');
   });
 
-  it('renders NewReleases page with programme typography', () => {
+  it('titles Now Showing', () => {
     render(<NewReleases />, container);
-    expect(container.querySelector('.sanctuary-title')?.textContent).toContain('Now Showing');
+    expect(container.querySelector('.page-title')?.textContent).toContain('Now Showing');
   });
 });

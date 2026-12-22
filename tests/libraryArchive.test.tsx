@@ -65,7 +65,7 @@ const mockItems = [
   },
 ];
 
-describe('Act III Hardcover Library Archive', () => {
+describe('Archive', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(chrome.runtime.sendMessage).mockImplementation((message: any, callback: any) => {
@@ -92,10 +92,10 @@ describe('Act III Hardcover Library Archive', () => {
     expect(container.textContent).toContain('Fallen Angels');
 
     // Filter tabs exist
-    const keepTab = container.querySelector('[data-intent="keep_memory"]') as HTMLElement;
-    const revisitTab = container.querySelector('[data-intent="revisit_this_month"]') as HTMLElement;
-    const wishlistTab = container.querySelector('[data-intent="wishlist"]') as HTMLElement;
-    const allTab = container.querySelector('[data-intent="all"]') as HTMLElement;
+    const keepTab = container.querySelector('[data-filter="keep_memory"]') as HTMLElement;
+    const revisitTab = container.querySelector('[data-filter="revisit_this_month"]') as HTMLElement;
+    const wishlistTab = container.querySelector('[data-filter="wishlist"]') as HTMLElement;
+    const allTab = container.querySelector('[aria-label="Why you kept it"] [data-filter="all"]') as HTMLElement;
 
     expect(keepTab).toBeTruthy();
     expect(revisitTab).toBeTruthy();
@@ -136,7 +136,7 @@ describe('Act III Hardcover Library Archive', () => {
     document.body.removeChild(container);
   });
 
-  it('verifies hardcover snippet rendering and luxury serif typography', async () => {
+  it('shows the reflection, poster and title on a card', async () => {
     const container = document.createElement('div');
     document.body.appendChild(container);
 
@@ -145,7 +145,7 @@ describe('Act III Hardcover Library Archive', () => {
       await new Promise((r) => setTimeout(r, 40));
     });
 
-    const snippet = container.querySelector('.hardcover-snippet') as HTMLElement;
+    const snippet = container.querySelector('.archive-card-quote') as HTMLElement;
     expect(snippet).toBeTruthy();
     expect(snippet.textContent).toContain('The haunting waltz theme.');
 
@@ -153,11 +153,9 @@ describe('Act III Hardcover Library Archive', () => {
     const posterImg = container.querySelector('.media-card-poster img') as HTMLElement;
     expect(posterImg).toBeTruthy();
 
-    // Check the poster wrapper carries the sanctuary class (styling via CSS)
     const posterWrap = container.querySelector('.media-card-poster') as HTMLElement;
     expect(posterWrap).toBeTruthy();
 
-    // Check serif title exists via class
     const titleEl = container.querySelector('.media-card-title') as HTMLElement;
     expect(titleEl).toBeTruthy();
 
@@ -249,9 +247,9 @@ describe('Act III Hardcover Library Archive', () => {
       ]),
     );
 
-    // No nested interactive: open control is a button, dossier is sibling
-    expect(container.querySelectorAll('button.hardcover-spine-open').length).toBe(2);
-    expect(container.querySelector('.hardcover-spine-open .hardcover-details-toggle')).toBeNull();
+    // No nested interactive: the part that opens it holds no other button
+    expect(container.querySelectorAll('button.media-card-open').length).toBe(2);
+    expect(container.querySelector('.media-card-open button')).toBeNull();
 
     document.body.removeChild(container);
   });
@@ -264,7 +262,7 @@ describe('Act III Hardcover Library Archive', () => {
       await new Promise((r) => setTimeout(r, 40));
     });
 
-    const keepTab = container.querySelector('[data-intent="keep_memory"]') as HTMLElement;
+    const keepTab = container.querySelector('[data-filter="keep_memory"]') as HTMLElement;
     await act(async () => {
       keepTab.click();
     });
@@ -276,7 +274,7 @@ describe('Act III Hardcover Library Archive', () => {
       search.dispatchEvent(new Event('input', { bubbles: true }));
     });
 
-    expect(container.textContent).toContain('No inscriptions match');
+    expect(container.textContent).toContain('No titles match');
     const clearBtn = Array.from(container.querySelectorAll('button')).find((b) =>
       b.textContent?.includes('Clear filters'),
     );
@@ -285,7 +283,7 @@ describe('Act III Hardcover Library Archive', () => {
       clearBtn!.click();
     });
     expect(container.textContent).toContain('In the Mood for Love');
-    expect(container.textContent).not.toContain('No inscriptions match');
+    expect(container.textContent).not.toContain('No titles match');
 
     document.body.removeChild(container);
   });

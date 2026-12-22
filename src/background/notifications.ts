@@ -1,14 +1,17 @@
+/** `--accent` from tokens.css. The toolbar takes a hex colour, not a CSS variable. */
+const ROSSO = '#d6271d';
+
 export type NotificationBadgeKind = 'new-releases' | 'watch-alert' | 'weekly-digest';
 
 const NOTIFICATION_BADGE_TEXT: Record<NotificationBadgeKind, string> = {
   'new-releases': 'NEW',
   'watch-alert': '!',
-  'weekly-digest': '✦',
+  'weekly-digest': '1',
 };
 
 export function setNotificationBadge(kind: NotificationBadgeKind): void {
   chrome.action.setBadgeText({ text: NOTIFICATION_BADGE_TEXT[kind] });
-  chrome.action.setBadgeBackgroundColor({ color: '#a78bfa' });
+  chrome.action.setBadgeBackgroundColor({ color: ROSSO });
 }
 
 export function clearNotificationBadge(): void {

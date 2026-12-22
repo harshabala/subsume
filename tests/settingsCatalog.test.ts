@@ -2,8 +2,6 @@ import { describe, it, expect } from 'vitest';
 import {
   SETTINGS_SECTIONS,
   shouldShowSettingsStartHere,
-  getSettingsNavSections,
-  SETTINGS_ADVANCED_SECTION_IDS,
 } from '@/shared/settingsCatalog';
 
 describe('settings progressive disclosure helpers', () => {
@@ -16,9 +14,8 @@ describe('settings progressive disclosure helpers', () => {
     expect(shouldShowSettingsStartHere(true)).toBe(false);
   });
 
-  it('keeps full catalog available in nav regardless of inscription state', () => {
-    expect(getSettingsNavSections(false)).toEqual(SETTINGS_SECTIONS);
-    expect(getSettingsNavSections(true)).toEqual(SETTINGS_SECTIONS);
-    expect(SETTINGS_ADVANCED_SECTION_IDS.length).toBe(SETTINGS_SECTIONS.length);
+  it('gives every section its own id and a description', () => {
+    expect(new Set(SETTINGS_SECTIONS.map((s) => s.id)).size).toBe(SETTINGS_SECTIONS.length);
+    expect(SETTINGS_SECTIONS.every((s) => s.description.length > 0)).toBe(true);
   });
 });

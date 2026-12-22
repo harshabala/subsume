@@ -1,7 +1,7 @@
 import { h, render } from 'preact';
 import { describe, it, expect } from 'vitest';
 import type { MediaItem } from '@/shared/types';
-import { SanctuaryMediaCard } from '@/ui/components/SanctuaryMediaCard';
+import { MediaCard } from '@/ui/components/MediaCard';
 import { RecommendationMediaCard } from '@/ui/components/RecommendationMediaCard';
 import { yearOrUnknown } from '@/shared/year';
 
@@ -13,10 +13,10 @@ describe('unknown year is a designed gap', () => {
     expect(yearOrUnknown(0)).toBe('Year unknown');
     expect(yearOrUnknown(1488)).toBe('1488');
   });
-  it('sanctuary card and recommendation card show "Year unknown", never 0', () => {
+  it('media card and recommendation card show "Year unknown", never 0', () => {
     const c = document.createElement('div');
     document.body.appendChild(c);
-    render(<div><SanctuaryMediaCard media={base} /><RecommendationMediaCard media={base} explanation="x" onClick={() => {}} /></div>, c);
+    render(<div><MediaCard media={base} /><RecommendationMediaCard media={base} explanation="x" onClick={() => {}} /></div>, c);
     expect(c.textContent).toContain('Year unknown');
     expect(c.querySelectorAll('[data-year-unknown="true"]').length).toBe(2);
     expect(c.textContent).not.toMatch(/(^|\s)0(\s|$)/);

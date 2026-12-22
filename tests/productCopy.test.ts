@@ -31,9 +31,6 @@ import {
   POPUP_EMPTY_PITCH,
   POPUP_EMPTY_FLAVOR,
   POPUP_LOAD_SAMPLE_CTA,
-  EMPTY_HOME_HERO_TITLE,
-  EMPTY_HOME_HERO_PROMPT,
-  EMPTY_HOME_HERO_QUOTE,
   DISCOVERY_FIRST_BANNER_TITLE,
   DISCOVERY_FIRST_BANNER_BODY,
   mediumLabel,
@@ -60,7 +57,6 @@ import {
   STATS_BOOK_READING_LABEL,
   STATS_BOOK_ABANDONED_LABEL,
   STATS_BOOK_PAGES_LABEL,
-  STATS_BOOK_PAGES_PARTIAL_NOTE,
   failedToAddToArchiveMessage,
   failedToRemoveFromArchiveMessage,
   ARCHIVE_UPDATE_ERROR,
@@ -71,7 +67,7 @@ import {
   PRIVACY_STANCE,
 } from '@/shared/productCopy';
 import { legacyStatusLabel } from '@/shared/statusLabels';
-import { INTENT_LABELS_V2 } from '@/shared/statusLabels';
+import { INTENT_LABELS } from '@/shared/statusLabels';
 
 describe('productCopy lexicon', () => {
   it('exports plain-English pitch and weekly selection label', () => {
@@ -114,8 +110,7 @@ describe('productCopy lexicon', () => {
     expect(EDITIONS_SECTION_TITLE).toBe('Editions');
     expect(USE_AS_PREFERRED_EDITION_LABEL).toBe('Use as preferred');
     expect(PREFERRED_EDITION_BADGE).toBe('Preferred');
-    expect(EDITIONS_SHARE_ARCHIVE_NOTE).toMatch(/archive relationship/i);
-    expect(EDITIONS_SHARE_ARCHIVE_NOTE).toMatch(/does not merge/i);
+    expect(EDITIONS_SHARE_ARCHIVE_NOTE).toMatch(/share one status, rating, and reflection/i);
   });
 
   it('stats book reading copy stays literary (not To Watch / DNF jargon)', () => {
@@ -124,7 +119,6 @@ describe('productCopy lexicon', () => {
     expect(STATS_BOOK_READING_LABEL).toBe('currently reading');
     expect(STATS_BOOK_ABANDONED_LABEL).toBe('did not finish');
     expect(STATS_BOOK_PAGES_LABEL).toMatch(/pages/i);
-    expect(STATS_BOOK_PAGES_PARTIAL_NOTE).toMatch(/page totals/i);
     expect(STATS_BOOK_ABANDONED_LABEL).not.toMatch(/stopped|to watch/i);
   });
 
@@ -158,8 +152,8 @@ describe('productCopy lexicon', () => {
     expect(legacyStatusLabel('abandoned', 'book')).toBe('Did not finish');
   });
 
-  it('intent V2 uses Return Soon', () => {
-    expect(INTENT_LABELS_V2.return_soon).toBe('Return Soon');
+  it('calls the middle intent Return soon', () => {
+    expect(INTENT_LABELS.revisit_this_month).toBe('Return soon');
   });
 });
 
@@ -174,8 +168,7 @@ describe('first-session plain-English layering (first 60 seconds)', () => {
       FIRST_REFLECTION_HEADLINE,
       ONBOARDING_STEP2_HEADLINE,
       DISCOVERY_FIRST_BANNER_TITLE,
-      EMPTY_HOME_HERO_TITLE,
-      POPUP_SEARCH_HEADER,
+          POPUP_SEARCH_HEADER,
       POPUP_RECENT_ENTRIES_LABEL,
     ];
 

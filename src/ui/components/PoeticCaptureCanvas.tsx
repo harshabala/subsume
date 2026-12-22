@@ -1,23 +1,22 @@
 import { useState, useEffect, useRef, useId, useCallback } from 'preact/hooks';
 import {
-  MediaItem,
   MessageType,
-  SanctuaryIntent,
-  LibraryStatus,
-  AddToListRequest,
-  UpdateStatusRequest,
-  SetUserNotesRequest,
-  SetUserRatingRequest,
-  GetMediaItemsRequest,
-  LibraryItem,
+  type GetMediaItemsRequest,
+  type MediaItem,
+  type SanctuaryIntent,
 } from '@/shared/types';
 import { sendMessage } from '@/shared/messages';
 import { DEFAULT_EMOTIONS, type EmotionalSpectrum } from '@/shared/emotions';
-import { INTENT_CHIP_LABELS } from './archive/constants';
+import { INTENT_LABELS } from '@/shared/statusLabels';
 import { EmotionalSliders } from './EmotionalSliders';
 import { AuraVisualizer } from './AuraVisualizer';
-import '../styles/poetic-sanctuary.css';
+import { Dialog } from './Dialog';
+import { ErrorNote, Loading } from './Page';
 import { PosterImage } from './PosterImage';
+import { creatorLine } from '@/shared/creator';
+import { saveReflection } from '../lib/saveReflection';
+import '../styles/forms.css';
+import '../styles/capture.css';
 
 export interface PoeticCaptureCanvasProps {
   mediaId: string;
@@ -25,12 +24,11 @@ export interface PoeticCaptureCanvasProps {
   onSave?: () => void;
 }
 
-const FOCUSABLE_SELECTOR =
-  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
-const SAVE_CEREMONY_MS = 280; /* matches --duration-soft-settle; ≤300ms UI wiki */
-const EXIT_FALLBACK_MS = 350; /* curtain-close + buffer; matches DetailModal */
-/** Progressive disclosure: intent + rating after short recall, not a full essay. */
+/** Long enough to see the aura settle. */
+const SAVE_CEREMONY_MS = 280;
+const INTENTS: SanctuaryIntent[] = ['keep_memory', 'revisit_this_month', 'wishlist'];
+const RATINGS = Array.from({ length: 10 }, (_, i) => i + 1);
+/** The rest of the form waits for a sentence, not an essay. */
 const RECALL_DISCLOSURE_CHARS = 40;
 
 function prefersReducedMotion(): boolean {
@@ -56,30 +54,11 @@ export function PoeticCaptureCanvas({ mediaId, onClose, onSave }: PoeticCaptureC
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saveCeremony, setSaveCeremony] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [closing, setClosing] = useState(false);
 
-  const dialogRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const previousFocusRef = useRef<HTMLElement | null>(null);
   const ceremonyTimerRef = useRef<ReturnType<typeof setTimeout>>();
-  const closedRef = useRef(false);
   const headingId = useId();
-  const textareaId = useId();
-
-  const finishClose = useCallback(() => {
-    if (closedRef.current) return;
-    closedRef.current = true;
-    onClose();
-  }, [onClose]);
-
-  const requestClose = useCallback(() => {
-    if (closedRef.current || closing) return;
-    if (prefersReducedMotion()) {
-      finishClose();
-      return;
-    }
-    setClosing(true);
-  }, [closing, finishClose]);
 
   const fetchMedia = useCallback(async (isMounted: () => boolean) => {
     setLoading(true);
@@ -125,102 +104,6 @@ export function PoeticCaptureCanvas({ mediaId, onClose, onSave }: PoeticCaptureC
   }, [loading, loadError, media]);
 
   useEffect(() => {
-    previousFocusRef.current = document.activeElement as HTMLElement | null;
-
-    const inertedElements: Array<{ el: Element; hadInert: boolean; prevAriaHidden: string | null }> = [];
-    const applyInert = (el: Element) => {
-      inertedElements.push({
-        el,
-        hadInert: el.hasAttribute('inert'),
-        prevAriaHidden: el.getAttribute('aria-hidden'),
-      });
-      el.setAttribute('inert', '');
-      el.setAttribute('aria-hidden', 'true');
-    };
-
-    const shell = document.querySelector('.app-nav-shell');
-    if (shell && (!dialogRef.current || !shell.contains(dialogRef.current))) {
-      applyInert(shell);
-    }
-
-    const modalEl = dialogRef.current;
-    if (modalEl) {
-      const mainContent = document.querySelector('.main-content') || document.body;
-      let curr: Element | null = modalEl;
-      while (curr && curr !== mainContent && curr.parentElement) {
-        const parentEl: HTMLElement | null = curr.parentElement;
-        if (!parentEl) break;
-        const children: Element[] = Array.from(parentEl.children);
-        for (const sibling of children) {
-          if (sibling !== curr && !sibling.contains(modalEl)) {
-            applyInert(sibling);
-          }
-        }
-        if (parentEl === mainContent) break;
-        curr = parentEl;
-      }
-    }
-
-    const focusInitial = () => {
-      if (textareaRef.current) {
-        textareaRef.current.focus();
-      } else {
-        dialogRef.current?.focus();
-      }
-    };
-    const focusTimer = window.setTimeout(focusInitial, 0);
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        requestClose();
-        return;
-      }
-
-      if (e.key !== 'Tab' || !dialogRef.current) return;
-
-      const focusable = Array.from(
-        dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-      ).filter((el) => {
-        if (el.getAttribute('tabindex') === '-1') return false;
-        if (el.closest('[aria-hidden="true"], [inert]')) return false;
-        return el.offsetWidth > 0 || el.offsetHeight > 0 || el.getClientRects().length > 0;
-      });
-      if (focusable.length === 0) return;
-
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.clearTimeout(focusTimer);
-      document.removeEventListener('keydown', handleKeyDown);
-      for (const { el, hadInert, prevAriaHidden } of inertedElements) {
-        if (hadInert) {
-          el.setAttribute('inert', '');
-        } else {
-          el.removeAttribute('inert');
-        }
-        if (prevAriaHidden !== null) {
-          el.setAttribute('aria-hidden', prevAriaHidden);
-        } else {
-          el.removeAttribute('aria-hidden');
-        }
-      }
-      previousFocusRef.current?.focus();
-    };
-  }, [requestClose]);
-
-  useEffect(() => {
     if (!loading && !loadError && textareaRef.current) {
       textareaRef.current.focus();
     }
@@ -234,32 +117,13 @@ export function PoeticCaptureCanvas({ mediaId, onClose, onSave }: PoeticCaptureC
     };
   }, []);
 
-  // Wait for curtain-close animationend, with timeout fallback if it never fires
-  useEffect(() => {
-    if (!closing) return;
-
-    const el = dialogRef.current;
-    const onEnd = (e: AnimationEvent) => {
-      if (el && e.target !== el) return;
-      if (e.animationName && !String(e.animationName).includes('exit')) return;
-      finishClose();
-    };
-
-    el?.addEventListener('animationend', onEnd as EventListener);
-    const timer = window.setTimeout(finishClose, EXIT_FALLBACK_MS);
-    return () => {
-      el?.removeEventListener('animationend', onEnd as EventListener);
-      window.clearTimeout(timer);
-    };
-  }, [closing, finishClose]);
-
   const handleRetry = () => {
     fetchMedia(() => true);
   };
 
   const finishAfterSave = () => {
     onSave?.();
-    requestClose();
+    dialogRef.current?.close();
   };
 
   const handleSave = async () => {
@@ -267,46 +131,14 @@ export function PoeticCaptureCanvas({ mediaId, onClose, onSave }: PoeticCaptureC
     setSaveError(null);
     setSaving(true);
     try {
-      await sendMessage<AddToListRequest, LibraryItem>(MessageType.ADD_TO_LIST, {
-        mediaItem: media,
-        type: media.type,
+      await saveReflection(media, {
+        recall: emotionalRecall,
+        intent,
+        emotions,
+        atmosphere,
+        lingeringThought,
+        rating,
       });
-      const statusMap: Record<SanctuaryIntent, LibraryStatus> = {
-        keep_memory: 'watched',
-        revisit_this_month: 'watching',
-        wishlist: 'to-watch',
-      };
-      await sendMessage<UpdateStatusRequest, Record<string, unknown>>(MessageType.UPDATE_STATUS, {
-        mediaId,
-        status: statusMap[intent],
-      });
-      const hasNotes =
-        emotionalRecall.trim() ||
-        atmosphere.trim() ||
-        lingeringThought.trim() ||
-        emotions.awe !== DEFAULT_EMOTIONS.awe ||
-        emotions.melancholy !== DEFAULT_EMOTIONS.melancholy ||
-        emotions.tension !== DEFAULT_EMOTIONS.tension ||
-        emotions.warmth !== DEFAULT_EMOTIONS.warmth;
-      if (hasNotes) {
-        await sendMessage<SetUserNotesRequest, Record<string, unknown>>(MessageType.SET_USER_NOTES, {
-          mediaId,
-          notes: '',
-          emotionalRecall: emotionalRecall.trim() || undefined,
-          atmosphere: atmosphere.trim() || undefined,
-          lingeringThought: lingeringThought.trim() || undefined,
-          awe: emotions.awe,
-          melancholy: emotions.melancholy,
-          tension: emotions.tension,
-          warmth: emotions.warmth,
-        });
-      }
-      if (rating > 0) {
-        await sendMessage<SetUserRatingRequest, Record<string, unknown>>(MessageType.SET_USER_RATING, {
-          mediaId,
-          rating,
-        });
-      }
 
       // One-shot micro-ceremony before dismiss; PRM skips motion and closes immediately
       if (prefersReducedMotion()) {
@@ -325,191 +157,172 @@ export function PoeticCaptureCanvas({ mediaId, onClose, onSave }: PoeticCaptureC
     }
   };
 
-  const director =
-    media?.type === 'book'
-      ? (media?.authors?.length ? media.authors.join(', ') : media?.wikidataDirectorBio)
-      : media?.wikidataDirectorBio;
-  const showProgressiveControls =
+  const showMore =
     emotionalRecall.length >= RECALL_DISCLOSURE_CHARS || recallBlurredWithContent;
-  const modalClass = `poetic-sanctuary-modal${isWriting ? ' staging-one-focal-point' : ''}${saveCeremony ? ' save-ceremony' : ''}${closing ? ' closing' : ''}`;
 
   return (
-    <div
-      class={modalClass}
-      ref={dialogRef}
-      role="dialog"
-      aria-modal="true"
-      tabIndex={-1}
-      aria-labelledby={headingId}
+    <Dialog
+      dialogRef={dialogRef}
+      labelledBy={headingId}
+      className="dialog--full capture"
+      onClose={onClose}
     >
-      <div class="poetic-backdrop">
-        <PosterImage
-          src={media?.posterUrl}
-          alt={media?.canonicalTitle ?? ''}
-          class={`poetic-poster ${isWriting ? 'writing' : ''}`}
-          fallback={null}
-        />
-      </div>
+      <PosterImage
+        src={media?.posterUrl}
+        alt=""
+        className={`poetic-poster ${isWriting ? 'writing' : ''}`}
+        fallback={null}
+      />
 
-      <div class="poetic-content">
-        {loading ? (
-          <div class="poetic-loading" data-testid="poetic-loading">
-            <div class="poetic-loading-pulse" />
-            <p class="poetic-loading-text">Opening canvas…</p>
+      <div className="capture-content">
+        {/* One heading throughout, so the dialog always has its name. */}
+        <h1 id={headingId} className="capture-heading">
+          What stayed with you?
+        </h1>
+        {loading && <Loading>Opening…</Loading>}
+
+        {loadError && (
+          <div data-testid="poetic-error">
+            <ErrorNote>This title could not be opened.</ErrorNote>
+            <div className="form-actions">
+              <button
+                type="button"
+                className="btn"
+                data-testid="poetic-retry-btn"
+                onClick={handleRetry}
+              >
+                Try again
+              </button>
+              <button
+                type="button"
+                className="btn btn--text"
+                onClick={() => dialogRef.current?.close()}
+              >
+                Close
+              </button>
+            </div>
           </div>
-        ) : loadError ? (
-          <div class="poetic-error" data-testid="poetic-error">
-            <p class="poetic-error-text">Could not load title details. Please try again.</p>
-            <button type="button" class="poetic-retry-btn" data-testid="poetic-retry-btn" onClick={handleRetry}>
-              Try Again
-            </button>
-          </div>
-        ) : (
+        )}
+
+        {media && !loading && !loadError && (
           <>
-            {media && (
-              <div class="poetic-media-header" data-testid="poetic-media-header">
-                <h2 class="poetic-film-title">
-                  {media.canonicalTitle}
-                  {media.year ? ` (${media.year})` : ''}
-                </h2>
-                {director && (
-                  <p class="poetic-film-director">
-                    {media?.type === 'book' ? `By ${director}` : `Directed by ${director}`}
-                  </p>
-                )}
-              </div>
-            )}
+            <p data-testid="poetic-media-header">
+              <cite>{media.canonicalTitle}</cite>
+              <span className="facts">
+                {' '}
+                {[media.year, creatorLine(media)].filter(Boolean).join(', ')}
+              </span>
+            </p>
 
-            <h1 id={headingId} class="poetic-heading">What stayed with you?</h1>
-
-            <label for={textareaId} class="sr-only">Emotional recall</label>
             <textarea
-              id={textareaId}
               ref={textareaRef}
-              class="poetic-textarea"
-              placeholder="Reflect on the silence after..."
+              className="own-words capture-recall"
+              aria-label="What stayed with you"
+              placeholder="A line, a scene, a feeling"
               value={emotionalRecall}
-              onInput={(e) => setEmotionalRecall((e.currentTarget as HTMLTextAreaElement).value)}
+              onInput={(e) => setEmotionalRecall(e.currentTarget.value)}
               onFocus={() => setIsWriting(true)}
-              onBlur={() => {
+              onBlur={(e) => {
                 setIsWriting(false);
-                const value = textareaRef.current?.value ?? emotionalRecall;
-                if (value.trim().length > 0) {
-                  setRecallBlurredWithContent(true);
-                }
+                if (e.currentTarget.value.trim()) setRecallBlurredWithContent(true);
               }}
             />
 
-            <div
-              class={`poetic-emotions-panel save-ceremony-surface${saveCeremony ? ' save-ceremony' : ''}`}
-              data-testid="poetic-emotions-panel"
-            >
+            <div className="mood-editor" data-testid="poetic-emotions-panel">
               <EmotionalSliders
                 values={emotions}
                 onChange={(key, value) => setEmotions((prev) => ({ ...prev, [key]: value }))}
-                variant="sanctuary"
                 idPrefix="poetic"
               />
-              <AuraVisualizer values={emotions} variant="sanctuary" ceremony={saveCeremony} />
+              <AuraVisualizer values={emotions} ceremony={saveCeremony} />
             </div>
 
-            {showProgressiveControls && (
-              <div class="progressive-controls">
-                <div class="intent-selectors" data-testid="intent-selectors">
-                  <button
-                    type="button"
-                    data-intent="keep_memory"
-                    class={intent === 'keep_memory' ? 'active' : ''}
-                    onClick={() => setIntent('keep_memory')}
-                  >
-                    {INTENT_CHIP_LABELS.keep_memory}
-                  </button>
-                  <button
-                    type="button"
-                    data-intent="revisit_this_month"
-                    class={intent === 'revisit_this_month' ? 'active' : ''}
-                    onClick={() => setIntent('revisit_this_month')}
-                  >
-                    {INTENT_CHIP_LABELS.revisit_this_month}
-                  </button>
-                  <button
-                    type="button"
-                    data-intent="wishlist"
-                    class={intent === 'wishlist' ? 'active' : ''}
-                    onClick={() => setIntent('wishlist')}
-                  >
-                    {INTENT_CHIP_LABELS.wishlist}
-                  </button>
-                </div>
-
-                <div class="rating-control" data-testid="rating-control" role="group" aria-label="Rating scale (1 to 10)">
-                  {Array.from({ length: 10 }, (_, i) => i + 1).map((num) => (
+            {showMore && (
+              <div className="form capture-more">
+                <div
+                  className="segmented"
+                  data-testid="intent-selectors"
+                  role="group"
+                  aria-label="Keep it as"
+                >
+                  {INTENTS.map((option) => (
                     <button
-                      key={num}
+                      key={option}
                       type="button"
-                      data-rating={`${num}`}
-                      class={rating === num ? 'active' : ''}
-                      aria-label={`Rate ${num} of 10`}
-                      title={`Rate ${num} of 10`}
-                      aria-pressed={rating === num}
-                      onClick={() => setRating(num)}
+                      data-intent={option}
+                      className="segment"
+                      aria-pressed={intent === option}
+                      onClick={() => setIntent(option)}
                     >
-                      {['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'][num - 1]}
+                      {INTENT_LABELS[option]}
                     </button>
                   ))}
                 </div>
 
-                <div class="metadata-fields-group">
-                  <div class="metadata-input-group">
-                    <label class="metadata-label" for="poetic-atmosphere">Atmosphere</label>
+                <div
+                  className="chips"
+                  data-testid="rating-control"
+                  role="group"
+                  aria-label="Rating scale (1 to 10)"
+                >
+                  {RATINGS.map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      data-rating={n}
+                      className="chip"
+                      aria-label={`Rate ${n} of 10`}
+                      aria-pressed={rating === n}
+                      onClick={() => setRating(rating === n ? 0 : n)}
+                    >
+                      {n}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="field-pair">
+                  <label className="field">
+                    Atmosphere
                     <input
-                      id="poetic-atmosphere"
                       type="text"
-                      class="poetic-input"
-                      placeholder="e.g. Melancholic, Neon-drenched, Warm Amber"
+                      placeholder="Rain, neon, a long walk home"
                       value={atmosphere}
-                      onInput={(e) => setAtmosphere((e.currentTarget as HTMLInputElement).value)}
+                      onInput={(e) => setAtmosphere(e.currentTarget.value)}
                       data-testid="atmosphere-input"
                     />
-                  </div>
-
-                  <div class="metadata-input-group">
-                    <label class="metadata-label" for="poetic-lingering">Lingering Thought</label>
+                  </label>
+                  <label className="field">
+                    Lingering thought
                     <input
-                      id="poetic-lingering"
                       type="text"
-                      class="poetic-input"
-                      placeholder="e.g. The cost of love / A memory frozen in time..."
+                      placeholder="What it cost them"
                       value={lingeringThought}
-                      onInput={(e) => setLingeringThought((e.currentTarget as HTMLInputElement).value)}
+                      onInput={(e) => setLingeringThought(e.currentTarget.value)}
                       data-testid="lingering-thought-input"
                     />
-                  </div>
+                  </label>
                 </div>
               </div>
             )}
 
-            {saveError && (
-              <p class="poetic-save-error">{saveError}</p>
-            )}
-
-            <div class="poetic-actions">
-              <button type="button" class="close-btn" onClick={requestClose}>
-                Close
-              </button>
+            <ErrorNote>{saveError}</ErrorNote>
+            <div className="form-actions">
               <button
                 type="button"
-                class="save-btn"
+                className="btn btn--primary"
                 data-testid="save-btn"
-                onClick={handleSave}
-                disabled={!media || saving}
+                onClick={() => void handleSave()}
+                disabled={saving}
               >
                 Save reflection
+              </button>
+              <button type="button" className="btn" onClick={() => dialogRef.current?.close()}>
+                Close
               </button>
             </div>
           </>
         )}
       </div>
-    </div>
+    </Dialog>
   );
 }

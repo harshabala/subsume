@@ -1,0 +1,172 @@
+/* The four moods. Each has one colour, and always its name beside it. */
+
+@property --aura-awe {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
+@property --aura-melancholy {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
+@property --aura-tension {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
+@property --aura-warmth {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 0%;
+}
+
+[data-emotion='awe'] {
+  --mood: var(--color-awe);
+}
+
+[data-emotion='melancholy'] {
+  --mood: var(--color-melancholy);
+}
+
+[data-emotion='tension'] {
+  --mood: var(--color-tension);
+}
+
+[data-emotion='warmth'] {
+  --mood: var(--color-warmth);
+}
+
+/* ── Setting them ── */
+.mood-editor {
+  display: grid;
+  gap: var(--spacing-md);
+}
+
+.emotion-sliders {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-xs) var(--spacing-xl);
+}
+
+.emotion-slider {
+  --thumb: var(--mood);
+}
+
+.emotion-slider-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--fs-sm);
+}
+
+.emotion-slider-value {
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Seeing them at once ── */
+.aura {
+  position: relative;
+  height: 88px;
+  overflow: hidden;
+  background: var(--bg-3);
+  border-radius: var(--r-md);
+}
+
+.aura-glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 10% 20%, var(--color-awe), transparent var(--aura-awe)),
+    radial-gradient(circle at 90% 10%, var(--color-melancholy), transparent var(--aura-melancholy)),
+    radial-gradient(circle at 20% 90%, var(--color-tension), transparent var(--aura-tension)),
+    radial-gradient(circle at 80% 80%, var(--color-warmth), transparent var(--aura-warmth));
+  transition:
+    --aura-awe var(--t-enter) var(--ease-out),
+    --aura-melancholy var(--t-enter) var(--ease-out),
+    --aura-tension var(--t-enter) var(--ease-out),
+    --aura-warmth var(--t-enter) var(--ease-out);
+}
+
+.aura-label {
+  position: absolute;
+  bottom: var(--spacing-sm);
+  left: var(--spacing-sm);
+  padding: 0 var(--spacing-sm);
+  background: var(--bg-2);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-xs);
+}
+
+/* Once, when a reflection is kept. */
+.save-ceremony > .aura-glow {
+  animation: settle var(--t-enter) var(--ease-out);
+}
+
+@keyframes settle {
+  from {
+    opacity: 0.6;
+    transform: scale(1.08);
+  }
+}
+
+.mood-bar {
+  display: flex;
+  height: 3px;
+  overflow: hidden;
+  border-radius: var(--r-full);
+}
+
+.mood-bar > [data-emotion] {
+  background: var(--mood);
+}
+
+/* ── Over time ── */
+.weather {
+  display: grid;
+  gap: var(--spacing-md);
+}
+
+.weather-lines {
+  display: block;
+  width: 100%;
+  height: 160px;
+}
+
+.weather-lines path {
+  fill: none;
+  stroke: var(--mood);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.weather-lines line {
+  stroke: var(--hair);
+  vector-effect: non-scaling-stroke;
+}
+
+.weather-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm) var(--spacing-xl);
+  list-style: none;
+  font-size: var(--fs-sm);
+}
+
+.weather-legend > li {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.weather-legend > li::before {
+  content: '';
+  width: 12px;
+  height: 3px;
+  background: var(--mood);
+  border-radius: var(--r-full);
+}

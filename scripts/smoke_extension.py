@@ -92,11 +92,11 @@ def main() -> int:
             ui.get_by_role("button", name="Begin").click()
             ui.get_by_role("button", name="Enter without keys").click()
             ui.locator('[data-testid="practice-title-cta"]').first.click()
-            ui.wait_for_selector(".poetic-textarea", timeout=10000)
-            ui.fill(".poetic-textarea", "The quiet ending stayed with me for days.")
+            ui.wait_for_selector(".capture-recall", timeout=10000)
+            ui.fill(".capture-recall", "The quiet ending stayed with me for days.")
             snap(ui, "capture")
             ui.click('[data-testid="save-btn"]')
-            ui.wait_for_selector(".poetic-sanctuary-modal", state="detached", timeout=10000)
+            ui.wait_for_selector(".capture", state="detached", timeout=10000)
             first_save_s = round(time.time() - t0, 2)
             checks["first_save_seconds"] = first_save_s
             checks["first_save_within_budget"] = first_save_s <= FIRST_SAVE_BUDGET_S
@@ -110,6 +110,15 @@ def main() -> int:
                 snap(ui, f"page-{name}")
             checks["pages_rendered"] = all(rendered.values())
             checks["pages"] = rendered
+
+            # 2b. Escape closes a title's window and gives focus back to the card that opened it
+            ui.goto(f"{base}/index.html?page=library")
+            opener = ui.locator(".media-card-open").first
+            opener.click()
+            ui.wait_for_selector("dialog.detail[open]")
+            ui.keyboard.press("Escape")
+            ui.wait_for_selector("dialog.detail", state="detached", timeout=3000)
+            checks["escape_returns_focus"] = opener.evaluate("e => e === document.activeElement")
 
             # 3. Reflect twice from a web page reuses the open journal tab
             web = watch(ctx.new_page(), "web")
@@ -144,6 +153,7 @@ def main() -> int:
         checks["first_save_within_budget"]
         and checks["pages_rendered"]
         and checks["reflect_reuses_tab"]
+        and checks["escape_returns_focus"]
         and checks["popup_no_broken_images"]
         and not page_errors
         and not sw_errors

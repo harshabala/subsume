@@ -53,20 +53,21 @@ describe('FirstInscriptionGate', () => {
     });
   });
 
-  it('secondary CTA soft-skips', () => {
+  it('secondary CTA soft-skips', async () => {
     const onSkipLater = vi.fn();
     render(<FirstInscriptionGate onNavigate={vi.fn()} onSkipLater={onSkipLater} />);
 
     fireEvent.click(screen.getByRole('button', { name: /i'll do this later/i }));
-    expect(onSkipLater).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(onSkipLater).toHaveBeenCalledTimes(1));
   });
 
-  it('Escape soft-skips via onSkipLater', () => {
+  // Escape reaches the page as the dialog closing itself; scripts/smoke_extension.py presses the key.
+  it('soft-skips when the browser closes the dialog', async () => {
     const onSkipLater = vi.fn();
     render(<FirstInscriptionGate onNavigate={vi.fn()} onSkipLater={onSkipLater} />);
 
-    fireEvent.keyDown(document, { key: 'Escape' });
-    expect(onSkipLater).toHaveBeenCalledTimes(1);
+    (screen.getByTestId('first-inscription-gate') as HTMLDialogElement).close();
+    await waitFor(() => expect(onSkipLater).toHaveBeenCalledTimes(1));
   });
 
   it('focuses primary CTA on mount', async () => {
