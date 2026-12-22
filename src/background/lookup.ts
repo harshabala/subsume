@@ -69,7 +69,7 @@ export async function searchEverywhere(query: string): Promise<MediaItem[]> {
 }
 
 /** The one work a page or the AI is talking about, or null rather than a guess. */
-export async function resolveTitle({ title, year, type, isbn }: SpottedTitle): Promise<MediaItem | null> {
+export async function resolveTitle({ title, year, type, isbn, author }: SpottedTitle): Promise<MediaItem | null> {
   if (isbn && isValidIsbn(isbn)) {
     const byIsbn = await resolveOpenLibraryIsbn(isbn).catch(() => null);
     if (byIsbn?.work) return { ...catalogWorkToMediaItem(byIsbn.work), type: 'book' };
@@ -84,9 +84,15 @@ export async function resolveTitle({ title, year, type, isbn }: SpottedTitle): P
     (tmdbApiKey ? pick(await orNone(searchTitles(title, kind, year))) : undefined) ??
     pick(await orNone(searchWikipedia(year ? `${title} ${year}` : title, kind)));
 
-  if (type === 'book') return pick(await orNone(searchBooks(title))) ?? null;
+  if (type === 'book') {
+    const books = await orNone(searchBooks(author ? `${title} ${author}` : title));
+    const surname = author?.split(' ').pop()!.toLowerCase();
+    return pick(surname ? books.filter(({ authors }) => authors?.some((name) => name.toLowerCase().includes(surname))) : books) ?? null;
+  }
   if (type === 'tv') return pick(await orNone(searchTvMazeMulti(title))) ?? (await screen('tv')) ?? null;
-  return (await screen(type)) ?? (type ? null : (pick(await orNone(searchTvMazeMulti(title))) ?? null));
+  const found = (await screen(type)) ?? (type && !year ? undefined : pick(await orNone(searchTvMazeMulti(title))));
+  // With the year to go by, a site that calls a documentary series a film can be put right.
+  return found ?? (type && year ? await screen() : undefined) ?? null;
 }
 
 const FRESH_FOR = 30 * 24 * 60 * 60 * 1000;

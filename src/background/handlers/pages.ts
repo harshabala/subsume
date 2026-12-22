@@ -31,13 +31,14 @@ const UNDO_FOR = 60_000;
 
 /** Pages can send anything, so only a plain title gets through. */
 export function readSpotted(raw: unknown): SpottedTitle | null {
-  const { title, year, type, isbn } = (raw ?? {}) as Partial<SpottedTitle>;
+  const { title, year, type, isbn, author } = (raw ?? {}) as Partial<SpottedTitle>;
   if (typeof title !== 'string' || !title.trim() || title.length > MAX_TITLE) return null;
   return {
     title: title.trim(),
     year: Number.isInteger(year) && year! > 1800 && year! < 2200 ? year : undefined,
     type: type === 'movie' || type === 'tv' || type === 'book' ? type : undefined,
     isbn: typeof isbn === 'string' && isbn.length <= 20 ? isbn : undefined,
+    author: typeof author === 'string' && author.length <= 80 ? author.trim() || undefined : undefined,
   };
 }
 

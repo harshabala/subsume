@@ -10,6 +10,8 @@ export interface ScreenDetectionCandidate {
   /** Refined kind for harness / UI; documentaries remain medium=movie for storage. */
   screenKind: ScreenKind;
   title: string;
+  /** The episode or season a page is headed with, when the title is that of its series. */
+  partName?: string;
   year?: number;
   imageUrl?: string;
   sourcePageUrl: string;
@@ -38,13 +40,18 @@ function isTvType(types: string[]): boolean {
       t === 'tvseries' ||
       t === 'tvseason' ||
       t === 'tvepisode' ||
-      t === 'radioseries' ||
       t === 'tvshow'
   );
 }
 
 function isMovieType(types: string[]): boolean {
-  return types.some((t) => t === 'movie' || t === 'motionpicture' || t === 'videoobject');
+  return types.some((t) => t === 'movie' || t === 'motionpicture');
+}
+
+/** A season or an episode is offered as the series it belongs to. */
+function seriesOf(node: JsonLdNode): JsonLdNode {
+  const [series] = asArray(node.partOfSeries ?? node.partOfTVSeries) as JsonLdNode[];
+  return series && typeof series === 'object' && nameOf(series) ? { ...series, '@type': 'TVSeries' } : node;
 }
 
 function nameOf(node: JsonLdNode): string {
@@ -115,7 +122,7 @@ function walkNodes(root: unknown, out: JsonLdNode[]): void {
   out.push(node);
   if (node['@graph']) walkNodes(node['@graph'], out);
   // nested itemListElement etc.
-  for (const key of ['itemListElement', 'hasPart', 'workExample']) {
+  for (const key of ['itemListElement', 'item', 'itemReviewed', 'mainEntity', 'hasPart', 'workExample']) {
     if (node[key]) walkNodes(node[key], out);
   }
 }
@@ -135,9 +142,10 @@ function parseScriptJson(text: string): unknown {
 }
 
 function candidateFromNode(
-  node: JsonLdNode,
+  found: JsonLdNode,
   sourcePageUrl: string
 ): ScreenDetectionCandidate | null {
+  const node = seriesOf(found);
   const types = typeTokens(node);
   const tv = isTvType(types);
   const movie = isMovieType(types);
@@ -164,6 +172,7 @@ function candidateFromNode(
     medium: tv ? 'tv' : 'movie',
     screenKind,
     title,
+    ...(node !== found && { partName: nameOf(found) }),
     year,
     imageUrl: imageUrl(node.image),
     sourcePageUrl,

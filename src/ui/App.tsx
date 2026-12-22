@@ -1,9 +1,8 @@
 import type { Ref } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { sendMessage } from '@/shared/messages';
 import { placesFor } from '@/shared/places';
 import { publicScores } from '@/shared/scores';
-import { MessageType, type EntryChange, type LibraryItem, type MediaItem, type TasteRead } from '@/shared/types';
+import { type EntryChange, type LibraryItem, type MediaItem, type TasteRead } from '@/shared/types';
 import { CoverFlow, type CoverFlowHandle, type FlowCover } from './components/CoverFlow';
 import { Detail } from './components/Detail';
 import { Icon } from './components/icons';
@@ -280,7 +279,8 @@ export function App() {
     );
     return (tick: number) => starts.has(tick);
   }, [covers, perTick]);
-  const syncNeedsYou = ['off', 'sign-in', 'failed'].includes(sync.status?.state ?? '');
+  // Where the shelf is saved is in settings. It is worth a word here only when saving has stopped.
+  const syncIsStuck = ['sign-in', 'failed'].includes(sync.status?.state ?? '');
 
   const openSettings = (at: Step) => {
     setStep(at);
@@ -321,8 +321,8 @@ export function App() {
             elements={tabs}
           />
           <div className="tools">
-            {sync.status && (
-              <button type="button" className="sync" data-state={sync.status.state} data-needs-you={syncNeedsYou} onClick={() => openSettings('sync')}>
+            {syncIsStuck && (
+              <button type="button" className="sync" onClick={() => openSettings('sync')}>
                 <span className="sync-light" aria-hidden="true" />
                 <span className="sync-text">{syncText(sync.status)}</span>
               </button>
@@ -465,23 +465,13 @@ export function App() {
             )}
           </div>
           <p className="floor-side floor-note facts">
-            {front?.view === 'new' && state.picks ? (
+            {front?.view === 'new' && state.picks && (
               <>
                 {state.picks.problem ?? (state.picks.from === 'ai' ? 'Picked by your AI' : 'Picked from your scores')}
                 <button type="button" className="btn btn--quiet" disabled={state.picking} onClick={state.refreshPicks}>
                   {state.picking ? 'Looking' : 'Look again'}
                 </button>
               </>
-            ) : (
-              shelf !== null &&
-              shelf.samples > 0 && (
-                <>
-                  {shelf.samples} of these are samples
-                  <button type="button" className="btn btn--quiet" onClick={() => void sendMessage(MessageType.CLEAR_SAMPLES, {})}>
-                    Clear them
-                  </button>
-                </>
-              )
             )}
           </p>
         </footer>

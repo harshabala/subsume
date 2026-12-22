@@ -2,6 +2,7 @@
  * Works out whether the thing under the pointer names a film, a series or a book. It runs only
  * when the pointer rests on something, reads only what is around it, and sends nothing anywhere.
  */
+import { isValidIsbn10, isValidIsbn13, toIsbn13 } from '@/shared/isbn';
 import type { MediaType, SpottedTitle } from '@/shared/types';
 import { detectBookCandidates } from './bookDetection';
 import { detectScreenPageCandidates } from './screenDetection';
@@ -31,12 +32,35 @@ const TITLE_PAGES: [host: RegExp, path: RegExp, type?: MediaType][] = [
   [/(^|\.)netflix\.com$/, /^\/(?:[a-z-]+\/)?(?:title|watch)\/\d+/],
   [/(^|\.)primevideo\.com$/, /\/detail\//],
   [/(^|\.)disneyplus\.com$/, /\/(?:browse\/entity|movies|series)[/-]/],
-  [/(^|\.)hotstar\.com$/, /\/(?:movies|shows)\/([^/]+)\//],
+  [/(^|\.)amazon\.[a-z.]+$/, /\/gp\/video\/detail\//],
+  [/(^|\.)hotstar\.com$/, /\/movies\/([^/]+)\//, 'movie'],
+  [/(^|\.)hotstar\.com$/, /\/shows\/([^/]+)\//, 'tv'],
+  [/(^|\.)sonyliv\.com$/, /\/movies\/(.+?)-\d{6,}/, 'movie'],
+  [/(^|\.)sonyliv\.com$/, /\/shows\/(.+?)-\d{6,}/, 'tv'],
+  [/(^|\.)zee5\.com$/, /\/movies\/details\/([^/]+)\//, 'movie'],
+  [/(^|\.)zee5\.com$/, /\/(?:web-series|tv-shows)\/details\/([^/]+)\//, 'tv'],
+  [/(^|\.)bookmyshow\.com$/, /\/movies\/(?:[a-z-]+\/)?([^/]+)\/ET\d+/, 'movie'],
+  [/(^|\.)hulu\.com$/, /^\/movie\/(.+?)(?:-[0-9a-f]{8}-[0-9a-f-]+)?\/?$/, 'movie'],
+  [/(^|\.)hulu\.com$/, /^\/series\/(.+?)(?:-[0-9a-f]{8}-[0-9a-f-]+)?\/?$/, 'tv'],
+  [/(^|\.)hbomax\.com$/, /\/movies?\/([^/]+)\//, 'movie'],
+  [/(^|\.)hbomax\.com$/, /\/(?:shows?|series)\/([^/]+)\//, 'tv'],
+  [/(^|\.)crunchyroll\.com$/, /\/series\/\w+(?:\/([^/]+))?/, 'tv'],
+  [/(^|\.)criterion\.com$/, /^\/films\/\d+-([^/]+)/, 'movie'],
+  [/(^|\.)tvmaze\.com$/, /^\/shows\/\d+(?:\/([^/]+))?/, 'tv'],
+  [/(^|\.)thetvdb\.com$/, /^\/series\/([^/]+)\/?$/, 'tv'],
+  [/(^|\.)serializd\.com$/, /^\/show\/([^/]+?)(?:-\d+)?\/?$/, 'tv'],
   [/^tv\.apple\.com$/, /\/movie\/([^/]+)\//, 'movie'],
   [/^tv\.apple\.com$/, /\/show\/([^/]+)\//, 'tv'],
   [/(^|\.)goodreads\.com$/, /^\/(?:[a-z]{2}\/)?book\/show\/\d+(?:[.-]([^/]+))?/, 'book'],
   [/(^|\.)openlibrary\.org$/, /^\/(?:works|books)\/OL\w+(?:\/([^/]+))?/, 'book'],
-  [/(^|\.)wikipedia\.org$/, /^\/wiki\/([^/:]+?)_\((?:\d{4}_)?(?:\w+_)?film\)$/, 'movie'],
+  [/(^|\.)thestorygraph\.com$/, /^\/books\/[\w-]+\/?$/, 'book'],
+  [/(^|\.)google\.[a-z.]+$/, /^\/books\/edition\/([^/]+)\//, 'book'],
+  [/(^|\.)librarything\.com$/, /^\/work\/\d+/, 'book'],
+  [/(^|\.)audible\.[a-z.]+$/, /^\/pd\/(.+?)(?:-Audiobook)?\/\w+/, 'book'],
+  [/(^|\.)gutenberg\.org$/, /^\/ebooks\/\d+\/?$/, 'book'],
+  [/(^|\.)standardebooks\.org$/, /^\/ebooks\/[^/]+\/([^/]+)/, 'book'],
+  [/(^|\.)penguinrandomhouse\.com$/, /^\/books\/\d+\/([^/]+?)(?:-by-[^/]+)?\//, 'book'],
+  [/(^|\.)wikipedia\.org$/, /^\/wiki\/([^/:]+?)_\((?:\d{4}_)?(?:\w+_)?(?:film|documentary)\)$/, 'movie'],
   [/(^|\.)wikipedia\.org$/, /^\/wiki\/([^/:]+?)_\((?:\d{4}_)?(?:\w+_)?(?:TV_series|miniseries)\)$/, 'tv'],
   [/(^|\.)wikipedia\.org$/, /^\/wiki\/([^/:]+?)_\((?:\w+_)?(?:novel|book|novella)\)$/, 'book'],
 ];
@@ -51,6 +75,10 @@ const NOT_TITLES =
   /^(?:\d+(?:[.,]\d+)?%?|(?:see|view|read|show|watch|play|buy|rent|add|more|all|next|previous|trailer|poster|cover|image|photo|reviews?|ratings?|full cast|details|episodes?|seasons?|share|reply|menu)\b.{0,18})$/i;
 
 const MAX_CLIMB = 5;
+/** What people write, and code. */
+const TYPED = 'input, textarea, select, [contenteditable=""], [contenteditable="true"], code, pre';
+/** One step out, through the edge of a component if need be. */
+const above = (element: Element): Element | null => element.parentElement ?? (element.getRootNode() as ShadowRoot).host ?? null;
 const text = (value: string | null | undefined) => (value ?? '').replace(/\s+/g, ' ').trim();
 
 function tidy(raw: string): { title: string; year?: number } | null {
@@ -94,12 +122,27 @@ function namesOf(element: Element): string[] {
   ].filter(Boolean);
 }
 
+const firstOf = (names: string[]) => names.map(tidy).find(Boolean) ?? null;
+
+/** Bookshops put the ISBN in the address, and its last digit proves that it is one. */
+function isbnIn({ hostname, pathname, search }: URL): string | undefined {
+  const amazon = /(^|\.)amazon\.[a-z.]+$/.test(hostname) && pathname.match(/\/(?:dp|gp\/product)\/(\d{9}[\dX])(?:[/?]|$)/)?.[1];
+  if (amazon && isValidIsbn10(amazon)) return amazon;
+  const long = `${pathname}${search}`.match(/(?:^|\D)(97[89]\d{10})(?!\d)/)?.[1];
+  return long && !/^97[89]0{8}/.test(long) && isValidIsbn13(long) ? long : undefined;
+}
+
 function fromLink(link: HTMLAnchorElement): SpottedTitle | null {
   let url: URL;
   try {
     url = new URL(link.href);
   } catch {
     return null;
+  }
+  const isbn = isbnIn(url);
+  if (isbn) {
+    const found = firstOf(namesOf(link));
+    return found && { ...found, type: 'book', isbn };
   }
   for (const [host, path, type] of TITLE_PAGES) {
     if (!host.test(url.hostname)) continue;
@@ -142,6 +185,68 @@ function fromWords(element: Element): SpottedTitle | null {
   if (!found) return null;
   const year = found.year ?? (element.matches('i, em, cite, a, b, strong') ? yearAfter(element) : undefined);
   return year && isAboutWorks(element) ? { title: found.title, year } : null;
+}
+
+const TRAILER = new RegExp(
+  '^(.{1,80}?)\\s*(?:[|:–—-]\\s*(?:[\\w ]{0,24}\\s)?(?:teaser|trailer)|(?:[|–—-]\\s*)?\\(?(?:the\\s+)?(?:official|final|main|first|theatrical)\\s+(?:[\\w ]{0,24}\\s)?(?:teaser|trailer))\\b(.*)$',
+  'i',
+);
+
+/** "Dune: Part Two | Official Trailer", read for the name before it. */
+function fromTrailer(element: Element): SpottedTitle | null {
+  if (!element.matches('a, h1, h2, h3, h4, [title]')) return null;
+  const words = text(element.textContent);
+  const match = words.length <= 200 && words.match(TRAILER);
+  if (!match) return null;
+  const found = tidy(match[1].replace(/[\s|:–—-]+$/, ''));
+  const year = found?.year ?? (Number(match[2].match(new RegExp(`\\(${YEAR}\\)`))?.[1]) || undefined);
+  return found && { title: found.title, ...(year && { year }) };
+}
+
+const BY = /^[\s,”"’']*by\s+((?:\p{Lu}[\p{L}.’'-]*\s?){2,4})/u;
+const ABOUT_BOOKS = /\b(novels?|novellas?|books?|bookshops?|memoirs?|paperback|hardcover|audiobook|publish(?:er|ed)|reading list|bestsell\w+|(?:non-?)?fiction)\b/i;
+
+/** "Sapiens by Yuval Noah Harari", with the title set apart from the words around it. */
+function fromByline(element: Element): SpottedTitle | null {
+  if (!element.matches('a, i, em, cite, b, strong') || element.textContent!.length > 100) return null;
+  const outer = element.parentElement?.matches('a, i, em, cite, b, strong') ? element.parentElement : element;
+  const author = text(outer.nextSibling?.textContent && ` ${outer.nextSibling.textContent}${outer.nextSibling.nextSibling?.textContent ?? ''}`).match(BY)?.[1];
+  const found = author && tidy(text(element.textContent));
+  const block = element.closest('p, li, td, figure, article, section') ?? element.parentElement;
+  const words = `${element.ownerDocument.title} ${text(block?.textContent).slice(0, 1500)}`;
+  return found && ABOUT_BOOKS.test(words) ? { title: found.title, type: 'book', author: author.replace(/[\s.]+$/, '') } : null;
+}
+
+const SMALL = 'of|the|a|an|and|in|on|to|for|with|from|at|by|de|la|le|du|del|vs\\.?|&';
+const IN_WORDS = new RegExp(`((?:[\\p{Lu}\\p{N}][^\\s()]*)(?:\\s+(?:(?:${SMALL})\\s+)*[\\p{Lu}\\p{N}][^\\s()]*){0,9})\\s*\\(${YEAR}\\)`, 'gu');
+/** What starts a sentence about a film without being part of its name. */
+const LEAD_IN = /^(?:finally|also|re-?watch(?:ed|ing)|watch(?:ed|ing)|finished|reading|loved|liked|hated)\s+(?=[\p{Lu}\p{N}])/iu;
+const SENTENCE_END = /^.*[^.\s]{2,}[.!?;:]["”’']?\s+(?=\p{Lu})/u;
+
+/** The title under the pointer in running text, by the year after it. */
+export function spotInWords(words: string, at: number, about: string): SpottedTitle | null {
+  if (!ABOUT_WORKS.test(about)) return null;
+  for (const match of words.matchAll(IN_WORDS)) {
+    if (at < match.index || at > match.index + match[0].length) continue;
+    const found = tidy(match[1].replace(SENTENCE_END, '').replace(LEAD_IN, ''));
+    return found && { title: found.title, year: Number(match[2]) };
+  }
+  return null;
+}
+
+/** Titles in plain text have no element of their own, so this asks which letter the pointer is on. */
+export function spotAt(x: number, y: number, target: Element): Spot | null {
+  if (target.closest(TYPED)) return null;
+  const range = document.caretRangeFromPoint?.(x, y);
+  const node = range?.startContainer;
+  if (!range || node?.nodeType !== Node.TEXT_NODE || !node.parentElement || !node.textContent!.includes('(')) return null;
+  const letter = document.createRange();
+  letter.setStart(node, Math.max(0, range.startOffset - 1));
+  letter.setEnd(node, Math.min(node.textContent!.length, range.startOffset + 1));
+  const box = letter.getBoundingClientRect();
+  if (x < box.left - 6 || x > box.right + 6 || y < box.top - 2 || y > box.bottom + 2) return null;
+  const title = spotInWords(node.textContent!, range.startOffset, around(node.parentElement));
+  return title && { title, element: node.parentElement };
 }
 
 const META = new RegExp(`^\\(?${YEAR}\\)?(?:\\s*[‧·•|,–-]\\s*(.+))?$`);
@@ -190,16 +295,52 @@ function fromTable(element: Element): SpottedTitle | null {
     : null;
 }
 
-let page: { key: string; works: SpottedTitle[] } | null = null;
+/** What a page is about, and the episode it may be headed with instead. */
+type PageWork = SpottedTitle & { partName?: string };
+let page: { key: string; works: PageWork[] } | null = null;
+
+const CARDS: [RegExp, MediaType][] = [
+  [/^video\.movie$/, 'movie'],
+  [/^video\.(?:tv_show|episode)$/, 'tv'],
+  [/^books?(?:\.book)?$/, 'book'],
+];
+
+/** Most sites say what a page is about for the sake of link previews. */
+function sharingCard(doc: Document): SpottedTitle[] {
+  const read = (name: string) => text(doc.querySelector(`meta[property="${name}"], meta[name="${name}"]`)?.getAttribute('content'));
+  const type = CARDS.find(([pattern]) => pattern.test(read('og:type').toLowerCase()))?.[1];
+  const found = type && tidy(read('og:title').replace(/\s+[|•·–—-]\s+.*$/, ''));
+  return found ? [{ ...found, type }] : [];
+}
+
+const MARKS: Record<string, MediaType> = { Movie: 'movie', TVSeries: 'tv', Book: 'book' };
+
+function markedUp(doc: Document): SpottedTitle[] {
+  return [...doc.querySelectorAll('[itemtype*="schema.org/"]')].slice(0, 40).flatMap((item) => {
+    const type = MARKS[item.getAttribute('itemtype')!.split('/').pop()!];
+    const name = type && item.querySelector('[itemprop="name"]');
+    const found = name && name.closest('[itemtype]') === item && tidy(name.getAttribute('content') ?? name.textContent ?? '');
+    return found ? [{ ...found, type }] : [];
+  });
+}
 
 /** The film or book the page itself is about, by its own structured data. */
-function pageWorks(doc: Document, url: URL): SpottedTitle[] {
+function pageWorks(doc: Document, url: URL): PageWork[] {
   const key = `${url.href} ${doc.title}`;
   if (page?.key === key) return page.works;
-  const works: SpottedTitle[] = [
-    ...detectScreenPageCandidates(doc, url).map(({ title, year, medium }) => ({ title, year, type: medium })),
-    ...detectBookCandidates(doc, url)
-      .filter(({ title, confidence }) => title && confidence >= 0.85)
+  const books = detectBookCandidates(doc, url);
+  const isOnlyIsbn = ({ evidence }: Pick<(typeof books)[number], 'evidence'>) => evidence.every(({ type }) => type === 'isbn');
+  // A page with several is citing books, as any encyclopedia article does, and is not about one.
+  const cited = new Set(
+    books.filter(isOnlyIsbn).flatMap(({ isbn13 = [], isbn10 = [] }) => [...isbn13, ...isbn10.map((isbn) => toIsbn13(isbn) ?? isbn)]),
+  );
+  const isOwnIsbn = cited.size === 1 && !url.hostname.endsWith('wikipedia.org');
+  const works: PageWork[] = [
+    ...sharingCard(doc),
+    ...markedUp(doc),
+    ...detectScreenPageCandidates(doc, url).map(({ title, year, medium, partName }) => ({ title, year, type: medium, partName })),
+    ...books
+      .filter(({ title, confidence, evidence }) => title && confidence >= 0.85 && (isOwnIsbn || !isOnlyIsbn({ evidence })))
       .map(({ title, year, isbn13, isbn10 }) => ({ title, year, type: 'book' as const, isbn: isbn13?.[0] ?? isbn10?.[0] })),
   ];
   page = { key, works };
@@ -213,22 +354,27 @@ function fromPage(element: Element, url: URL): SpottedTitle | null {
   if (!isHeading && !isPoster) return null;
   const said = normalizeTitleKey(isHeading ? text(element.textContent) : text(element.getAttribute('alt')));
   if (!said) return null;
-  return (
-    pageWorks(element.ownerDocument, url).find(({ title }) => {
-      const key = normalizeTitleKey(title);
+  const work = pageWorks(element.ownerDocument, url).find(({ title, partName }) =>
+    [title, partName].some((name) => {
+      const key = normalizeTitleKey(name ?? '');
       return key !== '' && said.includes(key);
-    }) ?? null
+    }),
   );
+  if (!work) return null;
+  const { partName: _, ...title } = work;
+  return title;
 }
 
 export function spotUnder(start: Element, url: URL): Spot | null {
-  if (start.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"], code, pre')) return null;
+  if (start.closest(TYPED)) return null;
   let element: Element | null = start;
-  for (let step = 0; element && step < MAX_CLIMB; step++, element = element.parentElement) {
+  for (let step = 0; element && step < MAX_CLIMB; step++, element = above(element)) {
     if (element === element.ownerDocument.body) break;
     const title =
       (element instanceof HTMLAnchorElement ? fromLink(element) : null) ??
+      fromTrailer(element) ??
       fromWords(element) ??
+      fromByline(element) ??
       fromTable(element) ??
       fromTile(element) ??
       fromPage(element, url);

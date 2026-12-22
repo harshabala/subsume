@@ -2,7 +2,7 @@
 
 For Chrome Web Store review. It matches `manifest.json`; `tests/manifestPermissions.test.ts` fails on a permission nothing uses.
 
-**Version:** 0.6.0
+**Version:** 0.7.0
 **Privacy policy:** `https://harshabala.github.io/Subsume/privacy.html` (source: `docs/privacy.html`)
 
 ## Single purpose
@@ -45,7 +45,7 @@ Posters load as ordinary images from TMDb, Wikimedia, TVmaze and Open Library.
 
 Matches `http://*/*` and `https://*/*`, at `document_idle`.
 
-> Films, series and books are mentioned everywhere: reviews, news, shops, lists, blogs. A fixed list of sites would defeat the purpose, which is adding a title from the page you are on. When the pointer rests on something, the script checks inside the browser whether it is a title, and if so shows one small button in a closed shadow root. Nothing is sent anywhere until the user presses it, and then only the title, with its year, kind or ISBN, goes to the background. The page address is not saved or sent. The user can turn this off or name sites to stay away from.
+> Films, series and books are mentioned everywhere: reviews, news, shops, lists, blogs. A fixed list of sites would defeat the purpose, which is adding a title from the page you are on. When the pointer rests on something, the script checks inside the browser whether it is a title, and if so shows one small button in a closed shadow root. Nothing is sent anywhere until the user presses it, and then only the title, with its year, kind, author or ISBN, goes to the background. The page address is not saved or sent. The user can turn this off or name sites to stay away from.
 
 | Risk | What prevents it |
 | :--- | :--- |

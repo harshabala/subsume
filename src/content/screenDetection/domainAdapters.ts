@@ -206,6 +206,33 @@ const rottenTomatoesAdapter: ScreenDomainAdapter = {
   },
 };
 
+/** An article with no "(film)" in its name says what it is in the box at its side. */
+function fromInfobox(doc: Document, url: URL): ScreenDetectionCandidate[] {
+  const box = doc.querySelector('.infobox');
+  const title = cleanTitle(firstHeading(doc));
+  if (!box || !title) return [];
+  const rows = [...box.querySelectorAll('tr')].map((row) => ({
+    name: (row.querySelector('th')?.textContent ?? '').trim().toLowerCase(),
+    value: row.querySelector('td')?.textContent ?? '',
+  }));
+  const has = (pattern: RegExp) => rows.find(({ name }) => pattern.test(name));
+  const isTv = Boolean(has(/^no\. of (?:seasons|series|episodes)/));
+  if (!isTv && !(has(/^directed by/) && has(/^(?:release dates?|starring|produced by|running time|cinematography)/))) return [];
+  return [
+    {
+      medium: isTv ? 'tv' : 'movie',
+      screenKind: isTv ? 'tv' : 'movie',
+      title,
+      year: yearFromText((has(/^release/) ?? has(/^original release/))?.value ?? ''),
+      imageUrl: metaContent(doc, 'og:image'),
+      sourcePageUrl: url.href,
+      confidence: 0.87,
+      evidence: [{ type: 'domain_adapter', value: 'wikipedia', weight: 0.85 }],
+      providerHint: 'wikipedia',
+    },
+  ];
+}
+
 const wikipediaScreenAdapter: ScreenDomainAdapter = {
   id: 'wikipedia_screen',
   hostPatterns: ['wikipedia.org'],
@@ -223,7 +250,7 @@ const wikipediaScreenAdapter: ScreenDomainAdapter = {
     const title = doc.title || firstHeading(doc);
     const filmMatch = title.match(/^(.*?)\s*\((?:\d{4} )?(?:film|movie|documentary)/i);
     const tvMatch = title.match(/^(.*?)\s*\((?:\d{4} )?(?:TV series|television series)/i);
-    if (!filmMatch && !tvMatch) return [];
+    if (!filmMatch && !tvMatch) return fromInfobox(doc, url);
 
     // textContent often concatenates cells ("GenreDocumentary") — don't rely on \b alone
     const infobox = (doc.querySelector('.infobox')?.textContent || '').replace(

@@ -148,6 +148,7 @@ function walkNodes(root: unknown, out: JsonLdNode[]): void {
   const node = root as JsonLdNode;
   out.push(node);
   if (node.mainEntity) walkNodes(node.mainEntity, out);
+  if (node.itemReviewed) walkNodes(node.itemReviewed, out);
   if (node['@graph']) walkNodes(node['@graph'], out);
   if (node.itemListElement) {
     for (const item of asArray(node.itemListElement)) {

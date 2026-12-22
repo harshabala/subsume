@@ -96,7 +96,7 @@ def main() -> int:
             ui.wait_for_timeout(1500)
             title = ui.inner_text(".caption h1")
             checks["opens_on_the_best_unseen"] = ui.get_by_text("Top of your shelf").is_visible()
-            checks["offers_samples"] = "are samples" in ui.inner_text(".floor")
+            checks["shelf_is_quiet"] = "samples" not in ui.inner_text("body") and "Only on this device" not in ui.inner_text(".bar")
             snap(ui, "1-shelf")
 
             # 2

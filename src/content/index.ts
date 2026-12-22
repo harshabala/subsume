@@ -9,7 +9,7 @@ import { MessageType } from '@/shared/types';
 import { attachClosedShadow } from './closedShadow';
 import { Pill } from './Pill';
 import css from './pill.css?inline';
-import { spotUnder, type Spot } from './spot';
+import { spotAt, spotUnder, type Spot } from './spot';
 
 const REST = 180;
 const GRACE = 420;
@@ -25,6 +25,7 @@ let current: Spot | null = null;
 let isBusy = false;
 let isOver = false;
 let resting: number | undefined;
+let still: number | undefined;
 let leaving: number | undefined;
 let pointer = { x: 0, y: 0 };
 
@@ -89,6 +90,10 @@ function show(spot: Spot): void {
   element.setAttribute('data-open', '');
 }
 
+async function offer(spot: Spot | null): Promise<void> {
+  if (spot && spot.element !== current?.element && (await mayOffer())) show(spot);
+}
+
 function hide(): void {
   if (!host || !current) return;
   current = null;
@@ -109,9 +114,10 @@ function hideSoon(after = GRACE): void {
 document.addEventListener(
   'pointerover',
   (event) => {
-    if (event.pointerType !== 'mouse' || !(event.target instanceof Element) || event.target === host) return;
+    // The first of the path is the real element, even inside a site's own components.
+    const [target] = event.composedPath();
+    if (event.pointerType !== 'mouse' || !(target instanceof Element) || event.target === host) return;
     pointer = { x: event.clientX, y: event.clientY };
-    const { target } = event;
     window.clearTimeout(resting);
     if (current && (current.element === target || current.element.contains(target))) {
       window.clearTimeout(leaving);
@@ -120,20 +126,30 @@ document.addEventListener(
     if (current) hideSoon();
     resting = window.setTimeout(async () => {
       if (isBusy || isOver) return;
-      const spot = spotUnder(target, new URL(location.href));
-      if (spot && spot.element !== current?.element && (await mayOffer())) show(spot);
+      await offer(spotUnder(target, new URL(location.href)));
     }, REST);
   },
   { passive: true, capture: true },
 );
-document.addEventListener('pointermove', (event) => (pointer = { x: event.clientX, y: event.clientY }), {
-  passive: true,
-  capture: true,
-});
+document.addEventListener(
+  'pointermove',
+  (event) => {
+    pointer = { x: event.clientX, y: event.clientY };
+    window.clearTimeout(still);
+    if (event.pointerType !== 'mouse' || event.buttons || !(event.target instanceof Element) || event.target === host) return;
+    const { target } = event;
+    // Moving along a sentence never leaves its paragraph, so this waits for the pointer to stop.
+    still = window.setTimeout(() => {
+      if (!isBusy && !isOver && !current) void offer(spotAt(pointer.x, pointer.y, target));
+    }, REST);
+  },
+  { passive: true, capture: true },
+);
 document.addEventListener(
   'scroll',
   () => {
     window.clearTimeout(resting);
+    window.clearTimeout(still);
     if (!isBusy) hide();
   },
   { passive: true, capture: true },

@@ -169,8 +169,10 @@ describe('the shelf', () => {
     expect(payloads(MessageType.DISMISS_PICK)).toEqual([{ mediaId: ali.id }]);
   });
 
-  it('says plainly that nothing is backed up, and where to fix it', async () => {
-    fireEvent.click(await screen.findByRole('button', { name: /Only on this device/ }));
+  it('keeps where things are saved, and the samples, to the settings', async () => {
+    fireEvent.click(await screen.findByRole('button', { name: 'Settings' }));
+    expect(screen.queryByText(/are samples/)).toBeNull();
+    fireEvent.click(await screen.findByRole('button', { name: /Google Drive.*Only on this device/s }));
     expect(await screen.findByRole('button', { name: 'Connect Google Drive' })).toBeVisible();
   });
 });

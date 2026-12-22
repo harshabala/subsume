@@ -29,7 +29,7 @@ Keys and the Google sign-in token are encrypted with AES-GCM. The key that unloc
 
 Subsume runs on http and https pages so that you can add a title from any of them. When you rest on something, it checks, inside your browser, whether that is the title of a film, series or book, and whether you already have it. If it is a title, a small button appears.
 
-- Nothing leaves your device until you press the button. Then only the **title, and the year, kind or ISBN if the page shows them,** are sent to look it up.
+- Nothing leaves your device until you press the button. Then only the **title, and the year, kind, author or ISBN if the page shows them,** are sent to look it up.
 - The address of the page is not saved with the title and is not sent.
 - Selecting text and choosing "Add to Subsume" from the right-click menu sends only the text you selected.
 - The page cannot see your journal or your keys.

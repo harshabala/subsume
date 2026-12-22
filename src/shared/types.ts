@@ -298,6 +298,7 @@ export interface SpottedTitle {
   year?: number;
   type?: MediaType;
   isbn?: string;
+  author?: string;
 }
 
 /** All a page's script is told about an entry. */

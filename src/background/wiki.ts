@@ -34,9 +34,9 @@ export interface WikiPage {
 }
 
 const KINDS: [RegExp, MediaType][] = [
-  [/\b(?:television|TV|web|streaming|anime) (?:mini-?)?series\b|\bminiseries\b|\bdocuseries\b|\bsitcom\b/i, 'tv'],
-  [/\b(?:film|movie|documentary)\b/i, 'movie'],
-  [/\b(?:novel|novella|book|memoir|short story collection)\b/i, 'book'],
+  [/\b(?:television|TV|web|streaming|anime) (?:mini-?)?series\b|\bminiseries\b|\bdocuseries\b|\bsitcom\b|\btelevision (?:show|program(?:me)?|serial)\b|\blimited series\b/i, 'tv'],
+  [/\b(?:film|movie|documentary|television special|stand-up special)\b/i, 'movie'],
+  [/\b(?:novel|novella|book|memoir|(?:auto)?biography|short story collection|essay collection|manga)\b/i, 'book'],
 ];
 /** Pages about films that are not one film. */
 const NOT_A_WORK = /^(?:list of|lists of)\b|\b(?:film series|franchise|actor|actress|director|filmmaker|soundtrack|company|festival|award|character|episode|screenwriter|producer|studio)\b/i;

@@ -33,7 +33,6 @@
   --on-accent: oklch(0.99 0 0);
 
   /* State. Always paired with a word, never colour alone. */
-  --ok: light-dark(oklch(0.45 0.1 155), oklch(0.78 0.11 155));
   --warn: light-dark(oklch(0.47 0.1 65), oklch(0.8 0.11 75));
   --danger: light-dark(oklch(0.49 0.16 40), oklch(0.77 0.12 45));
 

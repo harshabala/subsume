@@ -59,15 +59,7 @@
   width: 7px;
   height: 7px;
   border-radius: var(--r-full);
-  background: var(--ok);
-}
-
-.sync[data-needs-you='true'] .sync-light {
   background: var(--warn);
-}
-
-.sync[data-state='syncing'] .sync-light {
-  animation: tally 900ms var(--ease-in-out) infinite alternate;
 }
 
 /* ── Stage ── */

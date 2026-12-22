@@ -160,7 +160,7 @@
       "id": "series-imdb-episode",
       "url": "https://www.imdb.com/title/tt0636289/",
       "expectedMedium": "tv",
-      "expectedTitleIncludes": "Pilot",
+      "expectedTitleIncludes": "Lost",
       "htmlFile": "series-imdb-episode.html"
     },
     {

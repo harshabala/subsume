@@ -25,6 +25,9 @@ There are no pages to learn. There is the shelf, and things that open out of it.
 | **The tray** | Search and add, or settings | It grows out of the button that opened it. Opening the other one changes the same tray |
 | **The button on a web page** | Add this title | It appears beside a title you rest on |
 
+The shelf says nothing about itself. Where it is saved and which titles are samples live in settings. The one
+exception is saving that has stopped, which shows beside search until it is fixed.
+
 Seen is behind you, Next is where you start, New is ahead. The left and right arrow keys, the wheel, a
 drag and the ruler all walk the same line.
 
@@ -87,7 +90,7 @@ One ink ramp, written once per colour with `light-dark()`. The theme only sets `
 | `--ink`, `--ink-2`, `--ink-3` | Text, supporting text, facts. All pass 4.5:1 |
 | `--accent`, `--accent-2`, `--on-accent` | The tally light and the primary action, its hover, its label |
 | `--paper`, `--paper-2` | The back of a poster. Warm and light, whatever the room |
-| `--ok`, `--warn`, `--danger` | State, always with a word. Danger is orange so it is not mistaken for Rosso |
+| `--warn`, `--danger` | State, always with a word. Danger is orange so it is not mistaken for Rosso |
 
 The room is **Lights off**, **Lights on**, or the same as the computer. Titles, scores and feelings have no
 colours of their own.
