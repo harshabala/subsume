@@ -5,17 +5,13 @@ import '../styles/fonts.css';
 import '../shared/tokens.css';
 import './styles/base.css';
 import './styles/controls.css';
-import './styles/app.css';
-import './styles/page.css';
-import './styles/moods.css';
+import './styles/shelf.css';
+import './styles/detail.css';
+import './styles/tray.css';
 
-const root = document.getElementById('app');
-if (root) {
-  render(
-    <NoticeProvider>
-      <App />
-    </NoticeProvider>,
-    root
-  );
-}
-
+render(
+  <NoticeProvider>
+    <App />
+  </NoticeProvider>,
+  document.getElementById('app')!,
+);

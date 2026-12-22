@@ -1,149 +1,349 @@
-/* One title: the poster holds still while its story scrolls. */
+/* A title taken off the shelf. --open is the same number that is flying the poster, so the words
+   arrive with it and leave with it, at any point, in either direction. */
 
-.detail[open] {
+.detail {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
-  width: 960px;
+  grid-template-columns: auto minmax(0, 560px);
+  align-items: center;
+  justify-content: center;
+  gap: clamp(var(--spacing-2xl), 6vw, 88px);
+  padding: 0 var(--app-shell-gutter);
+  outline: none;
 }
 
-.detail > .dialog-close {
-  grid-area: 1 / 2;
-  align-self: start;
-  justify-self: end;
+.detail-back {
+  position: absolute;
+  top: var(--spacing-lg);
+  left: var(--spacing-xl);
+  opacity: calc(var(--open) * 3 - 2);
 }
 
-.detail-poster {
-  grid-area: 1 / 1;
-  position: sticky;
-  top: 0;
-  align-self: start;
-  padding: var(--spacing-xl) 0 var(--spacing-xl) var(--spacing-xl);
+/* ── The card ── */
+.card {
+  --card-h: min(100dvh - 128px, 680px);
+  position: relative;
+  z-index: 2;
+  height: var(--card-h);
+  width: calc(var(--card-h) / 1.5);
+  perspective: calc(var(--card-h) * 2.6);
+  will-change: transform;
 }
 
-.detail-poster > * {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 2 / 3;
-  object-fit: cover;
+.card-flip {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.card-front,
+.card-back {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
   border-radius: var(--r-md);
+  box-shadow: var(--shadow-2);
+  backface-visibility: hidden;
 }
 
-.detail-poster > .poster-placeholder {
-  display: grid;
-  background: var(--bg-3);
+.card-front .poster {
+  height: 100%;
+  border-radius: 0;
 }
 
-.detail-body {
-  grid-area: 1 / 2;
-  display: grid;
-  align-content: start;
-  justify-items: start;
-  gap: var(--spacing-2xl);
+.card-turn {
+  position: absolute;
+  inset: auto auto var(--spacing-md) 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  min-height: var(--control-h);
+  padding: 0 var(--spacing-lg);
+  border-radius: var(--r-full);
+  background: var(--paper);
+  box-shadow: var(--shadow-2);
+  color: var(--ink);
+  color-scheme: light;
+  font-size: var(--fs-sm);
+  font-weight: var(--w-medium);
+  white-space: nowrap;
+  opacity: calc(var(--open) * 4 - 3);
+  transform: translateX(-50%);
+  transition: transform var(--t-spring) var(--spring);
+}
+
+.card-turn:active {
+  transform: translateX(-50%) scale(0.93);
+  transition-duration: var(--t-press);
+}
+
+.card-back {
+  overflow-y: auto;
+  scrollbar-width: none;
+  color-scheme: light;
+  background: var(--paper);
+  color: var(--ink);
+  transform: rotateY(180deg);
+}
+
+.card-back .card-return {
+  position: absolute;
+  top: var(--spacing-md);
+  right: var(--spacing-md);
+}
+
+/* ── What is written on the back ── */
+.entry {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+  min-height: 100%;
   padding: var(--spacing-xl);
 }
 
-.detail-body > :not(.btn) {
-  width: 100%;
-}
-
-.detail-title {
-  padding-right: var(--spacing-3xl);
-  font-size: var(--fs-3xl);
-}
-
-.detail-creator {
-  margin: var(--spacing-xs) 0 var(--spacing-sm);
-  color: var(--ink-2);
-}
-
-.detail-overview {
-  max-width: 65ch;
-  color: var(--ink-2);
-}
-
-.detail-standing,
-.detail-section {
-  display: grid;
-  justify-items: start;
-  gap: var(--spacing-md);
-}
-
-.detail-standing > :not(.btn),
-.detail-section > :not(.btn) {
-  width: 100%;
-}
-
-.detail-section {
-  padding-top: var(--spacing-xl);
-  border-top: 1px solid var(--hair);
-}
-
-.detail-section h3 {
-  font-size: var(--fs-lg);
-}
-
-.detail-section > .section-header {
-  margin: 0;
-}
-
-.detail-list {
-  display: grid;
-  gap: var(--spacing-md);
-  list-style: none;
-}
-
-.detail-choice {
+.entry-score {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
+  gap: var(--spacing-md);
+  color: var(--ink-2);
+}
+
+.entry-number {
+  min-width: 1.2em;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--fs-4xl);
+  line-height: 1;
+  letter-spacing: var(--tr-display);
+}
+
+.entry .ruler {
+  margin: calc(-1 * var(--spacing-sm)) calc(-1 * var(--spacing-sm)) 0;
+}
+
+.entry legend,
+.entry-prompt {
+  display: flex;
   justify-content: space-between;
-  gap: var(--spacing-sm) var(--spacing-lg);
+  width: 100%;
+  margin-bottom: var(--spacing-sm);
+  color: var(--ink-2);
+  font-size: var(--fs-xs);
 }
 
-.detail-choice > span:first-child {
-  flex: 1 1 220px;
-}
-
-.detail-links {
+.parts {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--spacing-sm) var(--spacing-lg);
+  gap: 6px;
 }
 
-.reading-progress {
+.part {
+  min-height: 32px;
+  padding: 0 var(--spacing-md);
+  border-radius: var(--r-full);
+  background: var(--paper-2);
+  color: var(--ink);
+  font-size: var(--fs-xs);
+  transition:
+    background-color var(--t-hover) var(--ease-out),
+    color var(--t-hover) var(--ease-out),
+    transform var(--t-spring) var(--spring);
+}
+
+.part[data-state='loved'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.part[data-state='missed'] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--hair-2);
+  color: var(--ink-2);
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+
+.entry-words {
   display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+/* Ruled like the paper it is. */
+.entry-words textarea {
+  flex: 1;
+  min-height: 7.2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(transparent calc(100% - 1px), var(--hair-2) 0) 0 0 / 100% 1.8em local;
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  line-height: 1.8;
+}
+
+/* ── What is known about it ── */
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xl);
+  max-height: 100dvh;
+  padding-block: var(--spacing-4xl);
+  overflow-y: auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(transparent, black 56px, black calc(100% - 56px), transparent);
+}
+
+.about-part {
+  --late: 0;
+  opacity: calc((var(--open) - 0.45 - var(--late)) * 3);
+  transform: translateX(calc((1 - var(--open)) * (28px + var(--late) * 200px)));
+}
+
+.about-part:nth-child(2) {
+  --late: 0.06;
+}
+
+.about-part:nth-child(3) {
+  --late: 0.12;
+}
+
+.about-part:nth-child(n + 4) {
+  --late: 0.18;
+}
+
+.about h1 {
+  margin-bottom: var(--spacing-xs);
+  font-size: var(--fs-4xl);
+  line-height: 1.08;
+}
+
+.about h2 {
+  margin-bottom: var(--spacing-sm);
+  font-size: var(--fs-xl);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-sm);
-  font-weight: var(--w-regular);
 }
 
-.field .reading-progress input {
-  width: 96px;
+.story {
+  color: var(--ink-2);
 }
 
-@media (max-width: 720px) {
-  .detail[open] {
+.about blockquote {
+  margin-top: var(--spacing-md);
+}
+
+.credits {
+  display: grid;
+  gap: var(--spacing-sm);
+}
+
+.credits div {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+}
+
+.credits dt {
+  color: var(--ink-3);
+}
+
+.about footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  color: var(--ink-2);
+}
+
+/* ── You against everyone ── */
+.world {
+  --name-w: 8.5rem;
+  --score-w: 4rem;
+  position: relative;
+  margin-bottom: var(--spacing-md);
+}
+
+.world-row {
+  display: grid;
+  grid-template-columns: var(--name-w) minmax(0, 1fr) var(--score-w);
+  align-items: center;
+  min-height: 34px;
+}
+
+.world-row dt {
+  color: var(--ink-2);
+}
+
+.world-row dd {
+  grid-column: 3;
+  grid-row: 1;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.world-track {
+  grid-column: 2;
+  grid-row: 1;
+  height: 14px;
+  background:
+    linear-gradient(var(--ink), var(--ink)) var(--they) 50% / 3px 14px no-repeat,
+    linear-gradient(var(--hair), var(--hair)) 0 50% / 100% 1px no-repeat;
+}
+
+/* Your score, drawn through all of theirs. */
+.world::after {
+  content: '';
+  position: absolute;
+  inset: 0 var(--score-w) 0 var(--name-w);
+  background: linear-gradient(var(--accent), var(--accent)) var(--you, 50%) 0 / 2px 100% no-repeat;
+  opacity: 0;
+  transition: opacity var(--t-move) var(--ease-out);
+  pointer-events: none;
+}
+
+.world[data-line='guess']::after {
+  opacity: 0.4;
+}
+
+.world[data-line='yours']::after {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .part:hover:not([data-state='loved']) {
+    background: color-mix(in oklab, var(--paper-2), var(--ink) 8%);
+  }
+
+  .card-back .btn:hover {
+    background: var(--paper-2);
+  }
+}
+
+@media (max-width: 820px) {
+  .detail {
     grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    justify-items: center;
+    gap: var(--spacing-lg);
+    padding: 72px var(--spacing-lg) var(--spacing-3xl);
+    overflow-y: auto;
   }
 
-  .detail > .dialog-close {
-    grid-area: 1 / 1;
+  .card {
+    --card-h: min(100dvh - 140px, (100vw - var(--spacing-2xl)) * 1.5);
   }
 
-  .detail-poster {
-    position: static;
-    width: 160px;
-    padding: var(--spacing-lg) 0 0 var(--spacing-lg);
-  }
-
-  .detail-body {
-    grid-area: 2 / 1;
-    padding: var(--spacing-lg);
-  }
-
-  .detail-title {
-    padding-right: 0;
-    font-size: var(--fs-2xl);
+  .about {
+    width: 100%;
+    max-height: none;
+    padding-block: var(--spacing-md);
+    overflow: visible;
+    mask-image: none;
   }
 }

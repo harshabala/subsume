@@ -1,39 +1,14 @@
 import { decryptUserPreferences, encryptUserPreferences } from '@/shared/keyCrypto';
-import type { UserPreferences, WeeklyDigest } from '@/shared/types';
+import type { UserPreferences } from '@/shared/types';
 import { getDb } from './connection';
 
 /** Defaults for new installs — exported for unit tests. */
 export const DEFAULT_PREFS: UserPreferences = {
-  favoriteGenres: [],
-  platforms: ['8', '9'], // Netflix, Prime Video
-  region: 'US',
-  llmEnabled: false,
-  hoverCardsEnabled: true,
-  posterOverlaysEnabled: true,
-  disabledDomains: [],
-  detectionSensitivity: 'medium',
   theme: 'dark',
-  screenplayDockEnabled: false,
-  onboardingComplete: false,
-  guidedTourCompleted: false,
-  firstInscriptionComplete: false,
-  omdbApiKey: undefined,
-  // Books expansion defaults (all media on)
-  enabledMedia: { movie: true, tv: true, book: true },
-  openLibraryEnabled: true,
-  detectScreenWorks: true,
-  detectBooks: true,
-  coverOverlaysEnabled: true,
-  crossMediumRecommendationsEnabled: false,
-  recommendationPrivacyMode: 'summarized_reflections',
-  // Free weekly selection on by default (catalog-only; no API keys required)
-  dispatchEnabled: true,
-  dispatchWeekday: 4, // Thursday (0 = Sunday)
-  dispatchLocalTime: '19:00',
-  dispatchMaxSearches: 5,
-  webGroundedDispatchEnabled: false,
-  dispatchWebSearchEnabled: false,
-  paidBackupNotifyRequested: false,
+  region: 'US',
+  hoverCardsEnabled: true,
+  disabledDomains: [],
+  llmReadsNotes: false,
 };
 
 export async function getPreferences(): Promise<UserPreferences> {
@@ -76,15 +51,4 @@ export async function savePreferences(prefs: UserPreferences): Promise<void> {
   const db = await getDb();
   const encrypted = await encryptUserPreferences(prefs);
   await db.put('preferences', encrypted, 'user-prefs');
-}
-
-export async function getWeeklyDigest(): Promise<WeeklyDigest | undefined> {
-  const db = await getDb();
-  const digest = await db.get('preferences', 'digest');
-  return digest as WeeklyDigest | undefined;
-}
-
-export async function saveWeeklyDigest(digest: WeeklyDigest): Promise<void> {
-  const db = await getDb();
-  await db.put('preferences', digest, 'digest');
 }

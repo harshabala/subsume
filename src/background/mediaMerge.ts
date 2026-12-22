@@ -23,6 +23,7 @@ export function mergeMediaItems(incoming: MediaItem, existing: MediaItem): Media
     originalTitle: incoming.originalTitle || existing.originalTitle,
     authors: incoming.authors?.length ? incoming.authors : existing.authors,
     pageCount: incoming.pageCount ?? existing.pageCount,
+    credits: { ...incoming.credits, ...existing.credits },
     network: incoming.network || existing.network,
     preferredEditionId: incoming.preferredEditionId || existing.preferredEditionId,
     fieldSources: { ...existing.fieldSources, ...incoming.fieldSources },

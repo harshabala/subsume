@@ -37,17 +37,10 @@ export function sendMessage<K extends MessageType>(
 /** What a content script, which runs on someone else's page, may ask for. */
 const ALLOWED_FROM_PAGES: ReadonlySet<MessageType> = new Set([
   MessageType.GET_CONTENT_PREFS,
-  MessageType.RESOLVE_POSTER,
-  MessageType.RESOLVE_PAGE_CANDIDATE,
-  MessageType.GET_TITLE_DETAILS,
-  MessageType.GET_WORK_DETAILS,
-  MessageType.ADD_TO_LIST,
-  MessageType.ADD_TO_ARCHIVE,
-  MessageType.REMOVE_FROM_LIBRARY,
-  MessageType.CHECK_LIBRARY_STATUS,
-  MessageType.CHECK_ARCHIVE_STATUS,
-  MessageType.OPEN_DETAIL,
-  MessageType.OPEN_CAPTURE_CANVAS,
+  MessageType.CHECK_TITLE,
+  MessageType.KEEP_FROM_PAGE,
+  MessageType.UNDO_KEEP,
+  MessageType.OPEN_TITLE,
 ]);
 
 interface MessageRouterOptions {

@@ -96,10 +96,10 @@ export const validateImportData = (data: unknown): ImportLibraryData => {
         throw new Error(`media[${i}].canonicalTitle must be a string`);
       }
       if (!validTypes.includes(m.type as string)) {
-        throw new Error(`media[${i}].type must be "movie" or "tv"`);
+        throw new Error(`media[${i}].type must be "movie", "tv" or "book"`);
       }
-      if (typeof m.year !== 'number') {
-        throw new Error(`media[${i}].year must be a number`);
+      if (m.year !== null && typeof m.year !== 'number') {
+        throw new Error(`media[${i}].year must be a number, or null when it is unknown`);
       }
       if (!Array.isArray(m.genres)) {
         throw new Error(`media[${i}].genres must be an array of strings`);
@@ -218,5 +218,7 @@ export const validateImportData = (data: unknown): ImportLibraryData => {
   if (Array.isArray(d.experiences)) result.experiences = d.experiences as ImportLibraryData['experiences'];
   if (Array.isArray(d.reflections)) result.reflections = d.reflections as ImportLibraryData['reflections'];
   if (Array.isArray(d.creators)) result.creators = d.creators as ImportLibraryData['creators'];
+  if (Array.isArray(d.workRelations)) result.workRelations = d.workRelations as ImportLibraryData['workRelations'];
+  if (Array.isArray(d.removed)) result.removed = d.removed as ImportLibraryData['removed'];
   return result;
 };

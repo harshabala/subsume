@@ -1,105 +1,54 @@
+/* The toolbar popup: find something, or take the next one off the shelf. */
+
 body {
-  width: 360px;
+  width: 400px;
 }
 
-.popup-header {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-md) var(--spacing-md) 0 var(--spacing-lg);
-}
-
-.popup-header > .btn--icon:first-child {
-  margin-left: calc(-1 * var(--spacing-md));
-}
-
-.popup-settings {
-  margin-left: auto;
-}
-
-.popup-heading {
-  font-size: var(--fs-lg);
-  letter-spacing: normal;
-}
-
-.popup-body,
-.popup .reflection-form {
+#app {
   display: grid;
   gap: var(--spacing-lg);
+  padding: var(--spacing-lg);
 }
 
-.popup-body {
-  padding: var(--spacing-md) var(--spacing-lg) var(--spacing-lg);
-}
-
-.popup-body > p {
-  color: var(--ink-2);
-}
-
-.popup-recent-header {
+.popup-bar {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
 }
 
-.popup-recent {
-  margin-top: var(--spacing-xs);
-  list-style: none;
+.results {
+  max-height: 260px;
 }
 
-.popup-title {
+.tonight {
   display: flex;
   align-items: center;
-  gap: var(--spacing-md);
-  width: 100%;
-  padding-block: var(--spacing-sm);
-  text-align: left;
-}
-
-.popup-recent .popup-title {
-  border-bottom: 1px solid var(--hair);
-}
-
-.popup-poster {
-  flex-shrink: 0;
-  width: 36px;
-  aspect-ratio: 2 / 3;
-  overflow: hidden;
+  gap: var(--spacing-lg);
+  padding: var(--spacing-md);
+  border-radius: var(--r-lg);
   background: var(--bg-3);
-  border-radius: var(--r-sm);
+  text-align: start;
+  transition: transform var(--t-spring) var(--spring);
 }
 
-.popup-poster img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.tonight:active {
+  transform: scale(0.97);
+  transition-duration: var(--t-press);
 }
 
-.title-search {
-  display: grid;
-  gap: var(--spacing-sm);
-  align-content: start;
-  /* Room for five results, so the popup does not grow and shrink as you type. */
-  min-height: 360px;
+.tonight .poster {
+  flex-shrink: 0;
+  width: 84px;
 }
 
-.title-search input {
-  width: 100%;
+.tonight-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  line-height: 1.2;
 }
 
-.title-search-results {
-  list-style: none;
-}
-
-.title-search-results > li {
-  display: grid;
-  margin-inline: calc(-1 * var(--spacing-sm));
-  padding: var(--spacing-sm);
-  border-radius: var(--r-sm);
-  cursor: pointer;
-}
-
-.title-search-results > li[aria-selected='true'] {
-  background: var(--bg-4);
+.tonight .own-words {
+  margin-top: var(--spacing-xs);
+  color: var(--ink-2);
+  font-size: var(--fs-md);
 }

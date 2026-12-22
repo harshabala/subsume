@@ -9,6 +9,7 @@ import type {
   LibraryItem,
   MediaItem,
   PersonItem,
+  Removal,
   UserPreferences,
   WatchAlert,
   WeeklyDigest,
@@ -25,7 +26,7 @@ import type {
 } from '@/shared/catalogTypes';
 
 export const DB_NAME = 'subsume-db';
-export const DB_VERSION = 5;
+export const DB_VERSION = 6;
 
 export interface SubsumeDB extends DBSchema {
   media: {
@@ -126,6 +127,11 @@ export interface SubsumeDB extends DBSchema {
     key: string;
     value: CatalogIdRedirect;
   };
+  /** Titles taken out, so a sync does not bring them back. */
+  removed: {
+    key: string;
+    value: Removal;
+  };
 }
 
 export type Database = IDBPDatabase<SubsumeDB>;
@@ -163,6 +169,9 @@ export const upgradeSchema: Upgrade = async (db, oldVersion, _newVersion, transa
   if (oldVersion < 4) createV4Stores(db);
 
   if (oldVersion >= 1 && oldVersion < 5) await clearZeroYears(transaction);
+
+  if (oldVersion < 6) db.createObjectStore('removed', { keyPath: 'mediaId' });
+  if (oldVersion >= 1 && oldVersion < 6) await markSamples(transaction);
 };
 
 function createV4Stores(db: Database): void {
@@ -211,5 +220,15 @@ async function clearZeroYears(
   const works = transaction.objectStore('works');
   for (const { firstReleaseYear, ...work } of await works.getAll()) {
     if (firstReleaseYear === 0) await works.put(work);
+  }
+}
+
+/** Older installs did not say which titles came with the app. One never saved again is still ours. */
+async function markSamples(tx: IDBPTransaction<SubsumeDB, StoreName[], 'versionchange'>): Promise<void> {
+  const store = tx.objectStore('library');
+  for (const item of await store.getAll()) {
+    if (item.mediaId.startsWith('seed_') && item.updatedAt === item.addedAt) {
+      await store.put({ ...item, sample: true });
+    }
   }
 }

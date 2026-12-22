@@ -1,57 +1,36 @@
 import { useCallback, useEffect, useState } from 'preact/hooks';
-import { logDiagnostic } from '@/shared/diagnosticLog';
 import { sendMessage } from '@/shared/messages';
-import { applyCinemaAtmosphere, applyThemePreference, watchSystemTheme } from '@/shared/theme';
+import { applyThemePreference, watchSystemTheme } from '@/shared/theme';
 import { MessageType, type UserPreferences } from '@/shared/types';
-import { formatUserError } from '../utils/formatUserError';
+import { useNotice } from '../components/NoticeProvider';
 
-function applyLook({ theme = 'dark', cinemaAtmosphere = 'default' }: UserPreferences) {
-  applyThemePreference(theme);
-  watchSystemTheme(theme);
-  applyCinemaAtmosphere(cinemaAtmosphere);
-}
+export type SetPreferences = (change: Partial<UserPreferences>) => Promise<boolean>;
 
-export type SetPreference = <K extends keyof UserPreferences>(
-  key: K,
-  value: UserPreferences[K],
-) => void;
-
-/** A draft of every setting. The look changes at once; nothing is kept until `save`. */
-export function usePreferences() {
-  const [saved, setSaved] = useState<UserPreferences | null>(null);
-  const [prefs, setPrefs] = useState<UserPreferences | null>(null);
-  const [error, setError] = useState<string | null>(null);
+export function usePreferences(): [UserPreferences | null, SetPreferences] {
+  const tell = useNotice();
+  const [preferences, setShown] = useState<UserPreferences | null>(null);
 
   useEffect(() => {
-    sendMessage(MessageType.GET_FULL_PREFERENCES, {
-      revealKeys: true,
-    })
-      .then((res) => {
-        setSaved(res.data ?? null);
-        setPrefs(res.data ?? null);
-        if (res.data) applyLook(res.data);
-      })
-      .catch((err) => {
-        setError(formatUserError(err));
-        logDiagnostic('error', 'settings', formatUserError(err));
-      });
+    sendMessage(MessageType.GET_PREFERENCES, {}).then(({ data }) => setShown(data), () => {});
   }, []);
+  useEffect(() => {
+    if (!preferences) return;
+    applyThemePreference(preferences.theme);
+    watchSystemTheme(preferences.theme ?? 'dark');
+  }, [preferences?.theme]);
 
-  const set: SetPreference = useCallback((key, value) => {
-    setPrefs((current) => {
-      if (!current) return current;
-      const next = { ...current, [key]: value };
-      if (key === 'theme' || key === 'cinemaAtmosphere') applyLook(next);
-      return next;
-    });
-  }, []);
-
-  const save = async (next = prefs) => {
-    if (!next) return;
-    await sendMessage(MessageType.SET_PREFERENCES, next);
-    setSaved(next);
-    setPrefs(next);
-  };
-
-  return { prefs, set, save, error, changed: prefs !== saved };
+  const change = useCallback<SetPreferences>(
+    async (next) => {
+      try {
+        const { data } = await sendMessage(MessageType.SET_PREFERENCES, next);
+        setShown(data);
+        return true;
+      } catch {
+        tell({ message: 'That setting was not saved. Try again.', isError: true });
+        return false;
+      }
+    },
+    [tell],
+  );
+  return [preferences, change];
 }

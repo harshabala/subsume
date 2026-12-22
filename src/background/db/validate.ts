@@ -11,6 +11,7 @@ import { MEDIA_ID_PATTERN } from '@/shared/mediaIds';
 import type {
   LibraryItem,
   MediaItem,
+  Removal,
   SanctuaryIntent,
   WatchAlert,
   WeeklyDigest,
@@ -204,4 +205,9 @@ export function isValidWorkRelation(r: unknown): r is WorkRelation {
   if (typeof item.toWorkId !== 'string' || !item.toWorkId) return false;
   if (!VALID_WORK_RELATIONS.has(item.relation as string)) return false;
   return true;
+}
+
+export function isValidRemoval(r: unknown): r is Removal {
+  const row = r as Partial<Removal> | null;
+  return typeof row?.mediaId === 'string' && Number.isFinite(row.at);
 }

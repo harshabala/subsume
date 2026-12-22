@@ -14,7 +14,7 @@
 :host {
   color-scheme: dark;
 
-  /* Ink ramp. Atmospheres move the hue and chroma, nothing else. */
+  /* Ink ramp */
   --h: 45;
   --c: 0.004;
   --bg: light-dark(oklch(0.975 var(--c) var(--h)), oklch(0.17 var(--c) var(--h)));
@@ -37,14 +37,11 @@
   --warn: light-dark(oklch(0.47 0.1 65), oklch(0.8 0.11 75));
   --danger: light-dark(oklch(0.49 0.16 40), oklch(0.77 0.12 45));
 
-  /* Emotions are data, so they own the only other hues. */
-  --color-awe: oklch(0.65 0.18 290);
-  --color-melancholy: oklch(0.62 0.14 230);
-  --color-tension: oklch(0.6 0.19 20);
-  --color-warmth: oklch(0.74 0.15 65);
+  /* The back of a poster: warm stock, always light, whatever the room. */
+  --paper: oklch(0.935 0.018 85);
+  --paper-2: oklch(0.89 0.022 85);
 
   /* Layers */
-  --scrim: light-dark(oklch(0.2 0.01 var(--h) / 0.4), oklch(0.08 0.004 var(--h) / 0.72));
   --shadow-1: 0 1px 2px light-dark(oklch(0.2 0.01 60 / 0.08), oklch(0 0 0 / 0.3));
   --shadow-2: 0 16px 48px light-dark(oklch(0.2 0.01 60 / 0.18), oklch(0 0 0 / 0.5));
 
@@ -75,13 +72,13 @@
   --spacing-2xl: 32px;
   --spacing-3xl: 48px;
   --spacing-4xl: 64px;
-  --app-shell-max: 1200px;
   --app-shell-gutter: 32px;
   --control-h: 40px;
 
   /* Shape */
-  --r-sm: 4px;
-  --r-md: 8px;
+  --r-sm: 5px;
+  --r-md: 10px;
+  --r-lg: 18px;
   --r-full: 999px;
 
   /* Motion (Emil Kowalski's curves). Enter with ease-out, travel with
@@ -92,33 +89,19 @@
   --t-hover: 160ms;
   --t-move: 220ms;
   --t-enter: 280ms;
+
+  /* Let go of something and it springs: past its rest by a hair, then home. The curve is a
+     damped spring (ratio 0.6), sampled. JavaScript motion uses the same physics in spring.ts. */
+  --spring: linear(
+    0, 0.09, 0.291, 0.518, 0.722, 0.882, 0.991, 1.054, 1.082, 1.085, 1.075, 1.058, 1.04, 1.023,
+    1.011, 1.002, 0.997, 0.994, 0.993, 0.994, 0.996, 0.998, 0.999, 1
+  );
+  --t-spring: 480ms;
 }
 
 /* Inside a page overlay, rem belongs to the host site, so type is set in px. */
 :host {
   --fs-unit: 16px;
-}
-
-/* Atmospheres: a tint of the ramp and a different lamp. */
-[data-atmosphere='sunset'] {
-  --h: 55;
-  --c: 0.014;
-  --accent: oklch(0.55 0.13 50);
-  --accent-2: oklch(0.49 0.12 50);
-}
-
-[data-atmosphere='emerald'] {
-  --h: 165;
-  --c: 0.01;
-  --accent: oklch(0.52 0.11 160);
-  --accent-2: oklch(0.46 0.1 160);
-}
-
-[data-atmosphere='french'] {
-  --h: 290;
-  --c: 0.013;
-  --accent: oklch(0.55 0.2 345);
-  --accent-2: oklch(0.49 0.18 345);
 }
 
 @media (prefers-contrast: more) {

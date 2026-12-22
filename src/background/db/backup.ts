@@ -1,6 +1,8 @@
 import type { ImportLibraryData, WeeklyDigest } from '@/shared/types';
 import { isValidPersonItem } from '@/shared/validation';
+import { mergeMediaItems } from '../mediaMerge';
 import { getDb, write } from './connection';
+import { deleteEntry } from './library';
 import { writeLibrary, writeMedia, writePerson } from './mirror';
 import type { StoreName } from './schema';
 import {
@@ -12,6 +14,7 @@ import {
   isValidMediaItem,
   isValidReflection,
   isValidRelationship,
+  isValidRemoval,
   isValidWatchAlert,
   isValidWeeklyDigest,
   isValidWorkRelation,
@@ -31,6 +34,7 @@ const BACKUP_STORES: StoreName[] = [
   'reflections',
   'creators',
   'work_relations',
+  'removed',
 ];
 
 /** The whole archive as one file. Settings and API keys are never part of it. */
@@ -38,7 +42,11 @@ export async function exportLibraryData(): Promise<ImportLibraryData> {
   const db = await getDb();
   const tx = db.transaction(BACKUP_STORES, 'readonly');
 
-  const library = await tx.objectStore('library').getAll();
+  // Untouched samples are ours, not the owner's.
+  const all = await tx.objectStore('library').getAll();
+  const library = all.filter((item) => !item.sample);
+  const samples = new Set(all.filter((item) => item.sample).map((item) => item.mediaId));
+  const own = <T extends { workId: string }>(rows: T[]) => rows.filter((row) => !samples.has(row.workId));
   const kept = new Set(library.map((item) => item.mediaId));
   const data: ImportLibraryData = {
     schemaVersion: 2,
@@ -50,13 +58,14 @@ export async function exportLibraryData(): Promise<ImportLibraryData> {
 
   const extras: ImportLibraryData = {
     alerts: await tx.objectStore('alerts').getAll(),
-    works: await tx.objectStore('works').getAll(),
+    works: (await tx.objectStore('works').getAll()).filter((work) => kept.has(work.id)),
     bookEditions: await tx.objectStore('book_editions').getAll(),
-    relationships: await tx.objectStore('relationships').getAll(),
-    experiences: await tx.objectStore('experiences').getAll(),
-    reflections: await tx.objectStore('reflections').getAll(),
+    relationships: own(await tx.objectStore('relationships').getAll()),
+    experiences: own(await tx.objectStore('experiences').getAll()),
+    reflections: own(await tx.objectStore('reflections').getAll()),
     creators: await tx.objectStore('creators').getAll(),
     workRelations: await tx.objectStore('work_relations').getAll(),
+    removed: await tx.objectStore('removed').getAll(),
   };
   for (const [name, rows] of Object.entries(extras)) {
     if (rows.length > 0) Object.assign(data, { [name]: rows });
@@ -67,11 +76,20 @@ export async function exportLibraryData(): Promise<ImportLibraryData> {
   return data;
 }
 
+interface ImportOptions {
+  /** The owner picked this file, so it may bring back a title they once took out. */
+  bringBack?: boolean;
+}
+
 /**
- * Restores a backup: v2, or the older one with only library, media and people. Rows that do not
- * hold up are skipped; if the write fails, nothing changes.
+ * Brings another copy of the archive into this one: a backup file, or the one in the cloud. For
+ * each title the newer version wins, whichever side it is on. Rows that do not hold up are
+ * skipped; if the write fails, nothing changes.
  */
-export async function importLibraryData(data: ImportLibraryData): Promise<void> {
+export async function importLibraryData(
+  data: ImportLibraryData,
+  { bringBack = false }: ImportOptions = {},
+): Promise<void> {
   await write(BACKUP_STORES, async (tx) => {
     // The catalogue goes first, so mirroring the original rows adds to it.
     for (const row of valid('work', data.works, isValidCatalogWork)) {
@@ -80,25 +98,48 @@ export async function importLibraryData(data: ImportLibraryData): Promise<void> 
     for (const row of valid('book edition', data.bookEditions, isValidBookEdition)) {
       await tx.objectStore('book_editions').put(row);
     }
-    for (const row of valid('relationship', data.relationships, isValidRelationship)) {
-      await tx.objectStore('relationships').put(row);
-    }
-    for (const row of valid('experience', data.experiences, isValidExperience)) {
-      await tx.objectStore('experiences').put(row);
-    }
-    for (const row of valid('reflection', data.reflections, isValidReflection)) {
-      await tx.objectStore('reflections').put(row);
-    }
     for (const row of valid('work relation', data.workRelations, isValidWorkRelation)) {
       await tx.objectStore('work_relations').put(row);
     }
-
     for (const row of valid('media item', data.media, isValidMediaItem)) {
-      await writeMedia(tx, row);
+      const known = await tx.objectStore('media').get(row.id);
+      // The one looked up last speaks first, so two devices settle on the same record.
+      const newer = (row.enrichedAt ?? 0) > (known?.enrichedAt ?? 0);
+      await writeMedia(tx, !known ? row : newer ? mergeMediaItems(known, row) : mergeMediaItems(row, known));
     }
+
+    for (const { mediaId, at } of valid('removal', data.removed, isValidRemoval)) {
+      const mine = await tx.objectStore('library').get(mediaId);
+      if (mine && !mine.sample && mine.updatedAt > at) continue;
+      await deleteEntry(tx, mediaId);
+      await tx.objectStore('removed').put({ mediaId, at });
+    }
+
+    const relationships = valid('relationship', data.relationships, isValidRelationship);
     for (const row of valid('library item', data.library, isValidLibraryItem)) {
-      await writeLibrary(tx, normalizeLibraryItem(row));
+      const mine = await tx.objectStore('library').get(row.mediaId);
+      if (mine && !mine.sample && mine.updatedAt >= row.updatedAt) continue;
+      const gone = await tx.objectStore('removed').get(row.mediaId);
+      if (gone && gone.at >= row.updatedAt && !bringBack) continue;
+      await tx.objectStore('removed').delete(row.mediaId);
+      const relationship = relationships.find((r) => r.workId === row.mediaId);
+      if (relationship) await tx.objectStore('relationships').put(relationship);
+      await writeLibrary(
+        tx,
+        normalizeLibraryItem(gone && bringBack ? { ...row, updatedAt: Date.now() } : row),
+      );
     }
+
+    // What was written about a title only comes along if the title is here.
+    const isHere = async (workId: string) =>
+      (await tx.objectStore('removed').get(workId)) === undefined;
+    for (const row of valid('experience', data.experiences, isValidExperience)) {
+      if (await isHere(row.workId)) await tx.objectStore('experiences').put(row);
+    }
+    for (const row of valid('reflection', data.reflections, isValidReflection)) {
+      if (await isHere(row.workId)) await tx.objectStore('reflections').put(row);
+    }
+
     for (const row of valid('person item', data.people, isValidPersonItem)) {
       await writePerson(tx, row);
     }

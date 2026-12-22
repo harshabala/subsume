@@ -3,15 +3,12 @@ export { getDb, migrateV3ToV4IfNeeded, MIGRATION_V4_COMPLETE_KEY } from './db/co
 export * from './db/media';
 export * from './db/library';
 export * from './db/preferences';
-export * from './db/people';
-export * from './db/alerts';
 export * from './db/catalog';
 export * from './db/backup';
-export * from './db/seed';
+export * from './db/samples';
 export {
   intentForStatus,
   isValidLibraryItem,
   isValidMediaItem,
-  isValidWatchAlert,
   normalizeLibraryItem,
 } from './db/validate';

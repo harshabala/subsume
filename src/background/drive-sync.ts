@@ -126,6 +126,12 @@ export async function clearStoredDriveToken(): Promise<void> {
   });
 }
 
+/** Forgets that the token works, but not that this device is connected. */
+async function expireStoredToken(): Promise<void> {
+  const stored = (await chrome.storage.local.get(TOKEN_STORAGE_KEY))[TOKEN_STORAGE_KEY];
+  if (stored) await chrome.storage.local.set({ [TOKEN_STORAGE_KEY]: { ...stored, expiresAt: 0 } });
+}
+
 /** Connection state for Settings: a stored token (even if expired) means the user connected on this device. */
 export async function getDriveConnectionStatus(): Promise<{ connected: boolean; email?: string }> {
   const stored = await new Promise<Record<string, unknown>>((resolve) => {
@@ -263,15 +269,7 @@ export async function getAccessToken(options: { interactive?: boolean } = {}): P
     return stored.accessToken;
   }
 
-  if (!wantInteractive) {
-    try {
-      return await persistFromFlow(false);
-    } catch {
-      logDiagnostic('info', 'drive.oauth', 'Silent sign-in failed; will try interactive if needed');
-    }
-  }
-
-  return persistFromFlow(true);
+  return persistFromFlow(wantInteractive);
 }
 
 let connectInFlight: Promise<{ email?: string }> | null = null;
@@ -308,26 +306,33 @@ export async function connectGoogleDrive(): Promise<{ email?: string }> {
   return connectInFlight;
 }
 
-async function fetchDriveApi(url: string, init: RequestInit = {}): Promise<Response> {
-  let token: string;
+/** Google wants the owner in person. Syncing waits for them; it never opens a window by itself. */
+export class SignInNeededError extends Error {
+  constructor() {
+    super('Google needs you to sign in again.');
+    this.name = 'SignInNeededError';
+  }
+}
+
+async function silentToken(): Promise<string> {
   try {
-    token = await getAccessToken({ interactive: false });
-  } catch {
-    token = await getAccessToken({ interactive: true });
+    return await getAccessToken({ interactive: false });
+  } catch (err) {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) throw err;
+    throw new SignInNeededError();
   }
-  const headers = new Headers(init.headers);
-  headers.set('Authorization', 'Bearer ' + token);
+}
 
-  let res = await fetch(url, { ...init, headers });
-
-  if (res.status === 401) {
-    await clearStoredDriveToken();
-    token = await getAccessToken({ interactive: true });
-    headers.set('Authorization', 'Bearer ' + token);
-    res = await fetch(url, { ...init, headers });
-  }
-
-  return res;
+async function fetchDriveApi(url: string, init: RequestInit = {}): Promise<Response> {
+  const send = async () => {
+    const headers = new Headers(init.headers);
+    headers.set('Authorization', 'Bearer ' + (await silentToken()));
+    return fetch(url, { ...init, headers });
+  };
+  const res = await send();
+  if (res.status !== 401) return res;
+  await expireStoredToken();
+  return send();
 }
 
 async function getBackupFileId(): Promise<string | null> {
@@ -384,9 +389,10 @@ export async function uploadDatabaseBackup(jsonString: string): Promise<void> {
   }
 }
 
-export async function downloadDatabaseBackup(): Promise<string> {
+/** The copy in Drive, or null before the first one. */
+export async function downloadDatabaseBackup(): Promise<string | null> {
   const fileId = await getBackupFileId();
-  if (!fileId) throw new Error('No backup found on Google Drive for this account.');
+  if (!fileId) return null;
 
   const res = await fetchDriveApi(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`);
 
