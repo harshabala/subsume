@@ -40,6 +40,9 @@ const KINDS: [RegExp, MediaType][] = [
 /** Pages about films that are not one film. */
 const NOT_A_WORK = /^(?:list of|lists of)\b|\b(?:film series|franchise|actor|actress|director|filmmaker|soundtrack|company|festival|award|character|episode|screenwriter|producer|studio)\b/i;
 
+/** "( transl. Hero)", what is left of a gloss once its markup is gone. */
+const TRANSLATED = /\s*\(\s*(?:transl|trans|lit)\b[^()]*\)/g;
+
 /** The work a Wikipedia page is about, or null when it is about something else. */
 export function workFromPage(page: WikiPage): MediaItem | null {
   const about = page.description ?? '';
@@ -61,15 +64,17 @@ export function workFromPage(page: WikiPage): MediaItem | null {
       {
         provider: 'other',
         externalId: id,
-        url: `https://en.wikipedia.org/wiki/${encodeURIComponent(page.title.replace(/ /g, '_'))}`,
+        url: pageUrl(page.title),
       },
     ],
     posterUrl: page.thumbnail?.source.split('?')[0] ?? '',
-    overview: page.extract ?? '',
+    overview: (page.extract ?? '').replace(TRANSLATED, ''),
     ...(maker && type !== 'book' ? { credits: { directors: maker } } : {}),
     ...(maker && type === 'book' ? { authors: maker } : {}),
   };
 }
+
+const pageUrl = (title: string) => `https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`;
 
 const WORD: Record<MediaType, string> = { movie: 'film', tv: 'TV series', book: 'novel' };
 
@@ -296,6 +301,45 @@ export async function moreFromMakersOf(items: MediaItem[], limit = 40): Promise<
     ?f wdt:P57|wdt:P170|wdt:P50 ?maker. ?g wdt:P57|wdt:P170|wdt:P50 ?maker; wikibase:sitelinks ?fame.
     FILTER(?g != ?f) ${pageOf('?g')} } ORDER BY DESC(?fame) LIMIT ${limit}`);
   return worksByPage(titlesIn(rows));
+}
+
+// ─── Remakes ─────────────────────────────────────────────────────────
+
+const REMAKE =
+  /\bremake of [^.]*?\b((?:19|20)\d{2})\b[^.]*?\b(?:film|movie|series|miniseries)\s+(of the same (?:name|title)|\p{Lu}.*?)(?=[,.;(]|\s(?:which|that|written|directed|starring|by)\b|$)/u;
+
+/** What a remake says it was made from. Wikidata often leaves this out; the first lines rarely do. */
+export function remakeOf({ overview, canonicalTitle }: MediaItem): { title: string; year: number } | null {
+  const match = overview?.match(REMAKE);
+  if (!match) return null;
+  return { title: match[2].startsWith('of the same') ? canonicalTitle : match[2], year: Number(match[1]) };
+}
+
+/** Puts the film that came first in the place of each remake. A remake whose original is unknown goes. */
+export async function originalsOf(items: MediaItem[]): Promise<MediaItem[]> {
+  const known = items.filter((item) => item.type === 'movie' && identityOf(item));
+  const rows = known.length
+    ? await ask(`SELECT DISTINCT ?id ?title WHERE { ${theseWorks(known)}
+        ?f wdt:P144 ?g. ?g wdt:P31 wd:Q11424. ${pageOf('?g')} }`)
+    : [];
+  const sources = await worksByPage(titlesIn(rows));
+  const byPage = new Map(sources.map((source) => [source.providers[0].url, source]));
+  const recorded = new Map(rows.flatMap(({ id, title }) => {
+    const source = title && byPage.get(pageUrl(title));
+    return id && source ? [[id, source] as const] : [];
+  }));
+
+  const first = await Promise.all(
+    items.map(async (item) => {
+      const source = recorded.get(identityOf(item)?.value ?? '');
+      if (source) return source;
+      const said = remakeOf(item);
+      if (!said) return item;
+      const found = await searchWikipedia(`${said.title} ${said.year}`, item.type, 5);
+      return found.find((hit) => hit.id !== item.id && sameWork(said, hit));
+    }),
+  );
+  return first.flatMap((item) => item ?? []);
 }
 
 export async function worksByImdb(ids: string[]): Promise<MediaItem[]> {

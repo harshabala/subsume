@@ -175,7 +175,7 @@ def main() -> int:
             popup = watch(ctx.new_page(), "popup")
             popup.set_viewport_size({"width": 400, "height": 560})
             popup.goto(f"{base}/popup.html")
-            popup.wait_for_selector(".tonight")
+            popup.wait_for_selector(".caption h1")
             popup.wait_for_timeout(800)
             snap(popup, "5-popup")
             checks["popup_has_no_broken_pictures"] = popup.evaluate(

@@ -4,6 +4,8 @@ import { LIBRARY_STORES, MEDIA_STORES, writeLibrary, writeMedia } from './mirror
 import { deleteEntry, ENTRY_STORES } from './library';
 
 const OFFERED_KEY = 'subsume_samples_offered';
+/** Samples from earlier versions that are no longer offered. */
+const RETIRED = ['seed_mi_fallout'];
 
 /** Puts the samples that are missing on the shelf. Never touches a title already there. */
 export async function addSamples(): Promise<void> {
@@ -22,6 +24,15 @@ export async function clearSamples(): Promise<void> {
   await write(ENTRY_STORES, async (tx) => {
     for (const item of await tx.objectStore('library').getAll()) {
       if (item.sample) await deleteEntry(tx, item.mediaId);
+    }
+  });
+}
+
+/** Takes retired samples off shelves that already have them, unless the owner made one their own. */
+export async function retireSamples(): Promise<void> {
+  await write(ENTRY_STORES, async (tx) => {
+    for (const id of RETIRED) {
+      if ((await tx.objectStore('library').get(id))?.sample) await deleteEntry(tx, id);
     }
   });
 }

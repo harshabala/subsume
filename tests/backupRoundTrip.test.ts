@@ -11,6 +11,7 @@ import {
   getWork,
   importLibraryData,
   offerSamplesOnce,
+  retireSamples,
   putBackEntry,
   putExperience,
   putLibraryItem,
@@ -176,6 +177,17 @@ describe('the samples', () => {
     expect(await db.count('library')).toBe(0);
     await offerSamplesOnce();
     expect(await db.count('library')).toBe(0);
+  });
+
+  it('lose the ones no longer offered, but never one the owner made their own', async () => {
+    const db = await getDb();
+    const old = { mediaId: 'seed_mi_fallout', status: 'to-watch' as const, addedAt: 1, updatedAt: 1 };
+    await db.put('library', { ...old, sample: true });
+    await retireSamples();
+    expect(await db.count('library')).toBe(0);
+    await db.put('library', old);
+    await retireSamples();
+    expect(await db.count('library')).toBe(1);
   });
 
   it('never take away one the owner has written about', async () => {

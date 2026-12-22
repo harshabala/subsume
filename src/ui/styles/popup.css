@@ -1,54 +1,70 @@
-/* The toolbar popup: find something, or take the next one off the shelf. */
+/* The toolbar popup: the shelf seen through a small window. Its size never changes, so nothing
+   jumps when results take the place of the covers. */
 
 body {
   width: 400px;
+  height: 560px;
+  overflow: hidden;
 }
 
 #app {
-  display: grid;
-  gap: var(--spacing-lg);
-  padding: var(--spacing-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  height: 100%;
+  padding: var(--spacing-md) var(--spacing-lg) var(--spacing-lg);
 }
 
 .popup-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  margin-inline-end: calc(-1 * var(--spacing-md));
+}
+
+.search-field {
+  min-height: var(--control-h);
+  padding-inline: var(--spacing-md);
+  border-radius: var(--r-full);
+  background: var(--bg-3);
+}
+
+.search-field input {
+  font-size: var(--fs-md);
+}
+
+.search:has(.results) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .results {
-  max-height: 260px;
+  max-height: none;
 }
 
-.tonight {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-lg);
-  padding: var(--spacing-md);
-  border-radius: var(--r-lg);
-  background: var(--bg-3);
-  text-align: start;
-  transition: transform var(--t-spring) var(--spring);
+.search:has(.results, .search-note) ~ .stage {
+  display: none;
 }
 
-.tonight:active {
-  transform: scale(0.97);
-  transition-duration: var(--t-press);
+.stage {
+  --cover-h: 226px;
+  flex: 1;
+  margin-inline: calc(-1 * var(--spacing-lg));
 }
 
-.tonight .poster {
-  flex-shrink: 0;
-  width: 84px;
+.caption {
+  width: calc(100% - 2 * var(--spacing-lg));
+  min-height: 158px;
 }
 
-.tonight-title {
-  font-family: var(--font-display);
-  font-size: var(--fs-xl);
-  line-height: 1.2;
+.caption h1 {
+  font-size: var(--fs-2xl);
 }
 
-.tonight .own-words {
-  margin-top: var(--spacing-xs);
-  color: var(--ink-2);
-  font-size: var(--fs-md);
+.caption-why {
+  margin-top: var(--spacing-sm);
+  text-wrap: balance;
+  -webkit-line-clamp: 2;
 }

@@ -371,22 +371,6 @@ export const SEED_MEDIA: MediaItem[] = [
       'After more than thirty years of service as one of the Navy’s top aviators, and dodging the advancement in rank that would ground him, Pete “Maverick” Mitchell finds himself training a detachment of TOP GUN graduates for a specialized mission the likes of which no living pilot has ever seen.\n\n• Directed by: Joseph Kosinski\n• Written by: Ehren Kruger, Eric Warren Singer, Christopher McQuarrie\n• Starring: Tom Cruise, Miles Teller, Jennifer Connelly, Jon Hamm\n• Cinematography: Claudio Miranda\n• Music by: Harold Faltermeyer, Lady Gaga, Hans Zimmer, Lorne Balfe',
     wikidataDirectorBio: 'Joseph Kosinski',
   },
-  {
-    id: 'seed_mi_fallout',
-    canonicalTitle: 'Mission: Impossible - Fallout',
-    type: 'movie',
-    year: 2018,
-    genres: ['Action', 'Adventure'],
-    ratings: [{ score: 7.5, provider: 'tmdb' }],
-    providers: [
-      { provider: 'tmdb', externalId: '353081', url: 'https://www.themoviedb.org/movie/353081' },
-      { provider: 'imdb', externalId: 'tt4912910', url: 'https://www.imdb.com/title/tt4912910/' },
-    ],
-    posterUrl: 'https://image.tmdb.org/t/p/w500/AkJQpZp9WoNdj7pLYSj1L0RcMMN.jpg',
-    overview:
-      'When an IMF mission ends badly, the world is faced with dire consequences. As Ethan Hunt takes it upon himself to fulfill his original briefing, the CIA begin to question his loyalty and his motives. The IMF team find themselves in a race against time, hunted by assassins while trying to prevent a global catastrophe.\n\n• Directed by: Christopher McQuarrie\n• Written by: Christopher McQuarrie\n• Starring: Tom Cruise, Henry Cavill, Ving Rhames, Simon Pegg, Rebecca Ferguson\n• Cinematography: Rob Hardy\n• Music by: Lorne Balfe',
-    wikidataDirectorBio: 'Christopher McQuarrie',
-  },
 ];
 
 export const SEED_LIBRARY: LibraryItem[] = SEED_MEDIA.map((m, idx) => libraryEntryForSeed(m, idx));

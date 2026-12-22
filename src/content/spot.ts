@@ -144,6 +144,52 @@ function fromWords(element: Element): SpottedTitle | null {
   return year && isAboutWorks(element) ? { title: found.title, year } : null;
 }
 
+const META = new RegExp(`^\\(?${YEAR}\\)?(?:\\s*[‧·•|,–-]\\s*(.+))?$`);
+const TILE_LINES = 6;
+const TILE_LENGTH = 180;
+
+const linesOf = (element: Element): string[] =>
+  [element, ...element.querySelectorAll('*')].flatMap((node) =>
+    node.childElementCount === 0 && !node.matches('script, style') ? text(node.textContent) || [] : [],
+  );
+
+/** The most that can be read around an element while it is still about the same thing. */
+function around(element: Element): string {
+  let block = element;
+  while (block.parentElement && block.parentElement.textContent!.length <= 1500) block = block.parentElement;
+  return `${element.ownerDocument.title} ${linesOf(block).join(' ')}`;
+}
+
+/** A small tile with a name on one line and a year on the next, as search results lay films out. */
+function fromTile(element: Element): SpottedTitle | null {
+  if (element.textContent!.length > TILE_LENGTH) return null;
+  const lines = linesOf(element);
+  if (lines.length > TILE_LINES) return null;
+  const years = lines.flatMap((line, i) => (META.test(line) ? [i] : []));
+  if (years.length !== 1 || years[0] === 0) return null;
+  const [, year, more] = lines[years[0]].match(META)!;
+  if (!more && !element.querySelector('img')) return null; // A bare year needs a poster beside it.
+  const found = tidy(lines[years[0] - 1]);
+  return found && ABOUT_WORKS.test(around(element)) ? { title: found.title, year: Number(year) } : null;
+}
+
+/** A name in italics in a filmography, whose year is in a cell of its own, perhaps some rows up. */
+function fromTable(element: Element): SpottedTitle | null {
+  if (!element.matches('td :is(i, em, cite), th :is(i, em, cite)')) return null;
+  const table = element.closest('table')!;
+  let row = element.closest('tr') as Element | null;
+  let year: string | undefined;
+  while (row && !year) {
+    year = [...row.children].map((cell) => text(cell.textContent).match(new RegExp(`^${YEAR}\\b`))?.[1]).find(Boolean);
+    row = row.previousElementSibling;
+  }
+  const found = year && tidy(text(element.textContent));
+  const headings = [...table.querySelectorAll('th')].slice(0, 12).map((cell) => cell.textContent).join(' ');
+  return found && ABOUT_WORKS.test(`${element.ownerDocument.title} ${headings}`)
+    ? { title: found.title, year: Number(year) }
+    : null;
+}
+
 let page: { key: string; works: SpottedTitle[] } | null = null;
 
 /** The film or book the page itself is about, by its own structured data. */
@@ -181,7 +227,11 @@ export function spotUnder(start: Element, url: URL): Spot | null {
   for (let step = 0; element && step < MAX_CLIMB; step++, element = element.parentElement) {
     if (element === element.ownerDocument.body) break;
     const title =
-      (element instanceof HTMLAnchorElement ? fromLink(element) : null) ?? fromWords(element) ?? fromPage(element, url);
+      (element instanceof HTMLAnchorElement ? fromLink(element) : null) ??
+      fromWords(element) ??
+      fromTable(element) ??
+      fromTile(element) ??
+      fromPage(element, url);
     if (title) return { title, element: posterIn(element) ?? element };
   }
   return null;

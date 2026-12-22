@@ -31,7 +31,10 @@ let pointer = { x: 0, y: 0 };
 const mayOffer = () =>
   (allowed ??= sendMessage(MessageType.GET_CONTENT_PREFS, { hostname: location.hostname }).then(
     ({ data }) => data.hoverEnabled,
-    () => false,
+    () => {
+      allowed = null; // Asked again on the next title.
+      return false;
+    },
   ));
 
 function ensureHost(): HTMLElement {

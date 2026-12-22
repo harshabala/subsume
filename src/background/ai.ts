@@ -156,7 +156,7 @@ ${JSON.stringify(seen)}
 ${JSON.stringify([...journal.map(({ media }) => media.canonicalTitle), ...skip])}
 </already_have>
 
-Suggest 12 titles they do not have. Look for what connects the parts they loved: a cinematographer, a way of ending, a kind of silence. Reach past the obvious and across countries and decades. Ignore how popular a title is. Every title must be real.
+Suggest 12 titles they do not have. Look for what connects the parts they loved: a cinematographer, a way of ending, a kind of silence. Reach past the obvious and across countries and decades. Ignore how popular a title is. If a film was made more than once, suggest the one that came first. Every title must be real.
 
 For each, write "why" as one plain sentence under 110 characters, speaking to them as "you" and naming a title from their journal. No hype.
 

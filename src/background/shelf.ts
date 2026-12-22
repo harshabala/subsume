@@ -7,7 +7,7 @@ import { enrichStored, resolveTitle } from './lookup';
 import { getAllLibraryItems, getAllMediaMap, getPreferences, putMediaItems } from './storage';
 import { predict, rank, readTaste } from './taste';
 import { getTraktTrending } from './trakt';
-import { addWikidataFacts, moreFromMakersOf, sameWork, worksByImdb } from './wiki';
+import { addWikidataFacts, moreFromMakersOf, originalsOf, sameWork, worksByImdb } from './wiki';
 
 export async function readJournal(): Promise<LibraryMediaPair[]> {
   const library = await getAllLibraryItems();
@@ -68,6 +68,8 @@ async function fillGaps(journal: LibraryMediaPair[]): Promise<void> {
 // ─── New to you ──────────────────────────────────────────────────────
 
 const PICKS_KEY = 'subsume_picks';
+/** Goes up when the way picks are made changes, so that old ones are not kept. */
+const PICKS_VERSION = 2;
 const DISMISSED_KEY = 'subsume_dismissed';
 const PICKS_LAST = 24 * 60 * 60 * 1000;
 const MAX_PICKS = 24;
@@ -100,7 +102,7 @@ async function fromTaste(journal: LibraryMediaPair[]): Promise<MediaItem[]> {
     return worksByImdb(lists.flat().flatMap(({ imdb }) => imdb ?? []));
   };
   const [known, current] = await Promise.all([moreFromMakersOf(favourites), trending()]);
-  return addWikidataFacts([...known.slice(0, 28), ...current.slice(0, 12)]);
+  return addWikidataFacts(await originalsOf([...known.slice(0, 28), ...current.slice(0, 12)]));
 }
 
 export async function getPicks(fresh = false): Promise<Picks> {
@@ -113,7 +115,7 @@ export async function getPicks(fresh = false): Promise<Picks> {
     );
 
   const wantsAi = Boolean(prefs.llmApiKey);
-  const basis = `${wantsAi}:${journal.map(({ library: l }) => `${l.mediaId}${l.userRating ?? ''}`).join()}`;
+  const basis = `${PICKS_VERSION}:${wantsAi}:${journal.map(({ library: l }) => `${l.mediaId}${l.userRating ?? ''}`).join()}`;
   const stored = (await chrome.storage.local.get(PICKS_KEY))[PICKS_KEY] as StoredPicks | undefined;
   const isFresh = stored && Date.now() - stored.at < PICKS_LAST && (stored.basis === basis || wantsAi);
   if (!fresh && stored && isFresh) return { ...stored, items: stored.items.filter(({ media }) => isNew(media)) };

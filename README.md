@@ -76,7 +76,7 @@ npm run smoke          # uses the built extension in a real browser, offline
 npm run package        # the zip for the Chrome Web Store
 ```
 
-`npm run smoke` needs the Python `playwright` package. Branded Chrome ignores `--load-extension`, so it uses Playwright's Chromium; set `CHROME_PATH` to use another.
+`npm run smoke` needs the Python `playwright` package. It uses Playwright's Chromium, or your installed Chrome with an empty throwaway profile; set `CHROME_PATH` to use another.
 
 ## Privacy and security
 

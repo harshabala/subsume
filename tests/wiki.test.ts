@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyFacts, identityOf, sameWork, workFromPage, type WikiPage } from '@/background/wiki';
+import { applyFacts, identityOf, remakeOf, sameWork, workFromPage, type WikiPage } from '@/background/wiki';
 import { mergeResults } from '@/background/lookup';
 import { film } from './fixtures/media';
 
@@ -71,5 +71,21 @@ describe('one work, many sources', () => {
       [film('b', { canonicalTitle: 'Dune', year: 2021, posterUrl: 'p.jpg' }), film('c', { canonicalTitle: 'Dune', year: 1984 })],
     ]);
     expect(rows.map(({ id, posterUrl }) => [id, posterUrl])).toEqual([['a', 'p.jpg'], ['c', '']]);
+  });
+});
+
+describe('a remake', () => {
+  it.each([
+    ["A remake of Shankar's 1999 Tamil-language film Mudhalvan, it focuses on a cameraman.", 'Mudhalvan', 1999],
+    ['It is a remake of the 1993 Malayalam-language film Manichitrathazhu written by Madhu Muttam.', 'Manichitrathazhu', 1993],
+    ['It is a remake of the 1997 Spanish film Open Your Eyes, which was written by two people.', 'Open Your Eyes', 1997],
+    ['It is a remake of the 1997 Norwegian film of the same name.', 'This one', 1997],
+  ])('names the film that came first: %s', (overview, title, year) => {
+    expect(remakeOf(film('This one', { overview }))).toEqual({ title, year });
+  });
+
+  it('is not the film that was remade', () => {
+    const overview = 'The film was later remade in Hindi as Nayak: The Real Hero (2001) by the same director.';
+    expect(remakeOf(film('Mudhalvan', { overview }))).toBeNull();
   });
 });

@@ -80,8 +80,7 @@
   width: 44px;
 }
 
-.result .poster-card,
-.tonight .poster-card {
+.result .poster-card {
   display: none;
 }
 

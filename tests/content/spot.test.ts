@@ -56,6 +56,35 @@ describe('what is under the pointer', () => {
     });
   });
 
+  it.each([
+    ['<div role="link"><div><img></div><div>Vikram</div><div>2022</div></div>', 'img', 'Vikram', 2022],
+    ['<a href="/search?q=Vikram"><span>Vikram</span><span>2022 ‧ Action/Thriller ‧ 2h 55m</span></a>', 'span', 'Vikram', 2022],
+  ])('reads a tile in search results', (html, selector, title, year) => {
+    document.title = 'kamal haasan movies - Google Search';
+    expect(find(html, selector, new URL('https://www.google.com/search'))).toEqual({ title, year });
+  });
+
+  it('takes a heading beside the tiles as a sign of what they are', () => {
+    document.title = 'kamal haasan - Google Search';
+    const html = '<section><h2>Movies</h2><a href="/search?q=Nayakan"><img><div>Nayakan</div><div>1987</div></a></section>';
+    expect(find(html, 'img')).toEqual({ title: 'Nayakan', year: 1987 });
+  });
+
+  it('does not take any two lines for a film', () => {
+    document.title = 'Annual reports';
+    expect(find('<a href="/r"><img><span>Annual report</span><span>2022</span></a>', 'span')).toBeNull();
+    document.title = 'Film news';
+    expect(find('<a href="/r"><span>Our year in review</span><span>2022</span></a>', 'span')).toBeNull();
+  });
+
+  it('finds the year of a film in a filmography, even when films share it', () => {
+    const table =
+      '<table><tr><th>Year</th><th>Film</th></tr><tr><td rowspan="2">1987</td><td><i><a href="/wiki/Nayakan">Nayakan</a></i></td></tr>' +
+      '<tr><td><i id="second">Pushpaka Vimana</i></td></tr></table>';
+    expect(find(table, 'a')).toEqual({ title: 'Nayakan', year: 1987 });
+    expect(find(table, '#second')).toEqual({ title: 'Pushpaka Vimana', year: 1987 });
+  });
+
   it('stays out of what people type and of code', () => {
     const link = '<a href="https://letterboxd.com/film/heat-1995/">Heat</a>';
     expect(find(`<div contenteditable="true">${link}</div>`, 'a')).toBeNull();
