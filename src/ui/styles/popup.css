@@ -49,18 +49,19 @@ body {
 }
 
 .stage {
-  --cover-h: 226px;
+  --cover-h: 220px;
   flex: 1;
   margin-inline: calc(-1 * var(--spacing-lg));
 }
 
 .caption {
   width: calc(100% - 2 * var(--spacing-lg));
-  min-height: 158px;
+  min-height: 178px;
 }
 
 .caption h1 {
-  font-size: var(--fs-2xl);
+  font-size: var(--fs-xl);
+  -webkit-line-clamp: 2;
 }
 
 .caption-why {
