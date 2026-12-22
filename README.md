@@ -72,7 +72,7 @@ The **Hardcover Library Archive** organizes everything you've captured — each 
 
 | Feature | What It Accomplishes | Technical Implementation |
 | :--- | :--- | :--- |
-| **Museum Catalogue Plaques** | Rating badges with hover expansion on any webpage poster or cover | Closed Shadow DOM (`src/content/closedShadow.ts`), MutationObserver, spring CSS transitions |
+| **Museum Catalogue Plaques** | A quiet label on any webpage poster or cover, with details on hover | Closed Shadow DOM (`src/content/closedShadow.ts`), MutationObserver, spring CSS transitions |
 | **Poetic Capture Canvas** | Emotion-first capture with progressive disclosure | Preact, URL param routing (`?act=capture`), focus-pull blur keyframes |
 | **Hardcover Library Archive** | Editorial archive grouped by `sanctuaryIntent` with `emotionalRecall` excerpts; All / Screen / Books filters | Preact, `useMemo` intent filtering, medium filter, `isMountedRef` async safety |
 | **Book detection & catalogue** | Notice books on any page; resolve works via Open Library (no key) with optional Google Books enrichment | Content-script stages (JSON-LD, ISBN, domain adapters), Open Library + Google Books background clients |
@@ -91,7 +91,7 @@ The **Hardcover Library Archive** organizes everything you've captured — each 
 
 ## Architecture & Engineering Blueprints
 
-> **Design authority:** UI implementation follows `CINEMATIC_JOURNAL_DESIGN_SPEC.md` and `src/shared/tokens.css`. Those sources supersede `brand.md` on conflicts (typography, tokens, motion).
+> **Design authority:** [`DESIGN.md`](./DESIGN.md) and `src/shared/tokens.css`, checked by `npm run check:design`. Messages and storage: [`docs/adr/0001`](./docs/adr/0001-one-door-to-stored-data.md).
 
 ```text
   ┌────────────────────────────────────────────────────────┐
@@ -115,7 +115,8 @@ The **Hardcover Library Archive** organizes everything you've captured — each 
 ```
 
 ### Clean Code & SOLID Standards
-- **Single Responsibility (SRP):** Domain handler registries (`libraryHandlers`, `llmHandlers`, `syncHandlers`, `settingsHandlers`) replace monolithic switch statements; background `index.ts` only wires handlers, alarms and startup hydration.
+- **One contract for messages:** `src/shared/contract.ts` types every request and response. A message without a handler does not compile.
+- **One door to stored data:** `src/background/storage.ts` fronts one module per concern in `src/background/db/`, and each write is a single transaction.
 - **Open/Closed (OCP):** AI providers implement a common adapter interface — adding Ollama or DeepSeek requires zero changes to the core pipeline.
 - **Strict TypeScript:** `strict` mode, and ESLint (`npm run lint`, zero warnings allowed) rejects new `any` in `src/`. Message payloads from content scripts are validated in the background before use.
 - **Memory Safety:** Every Shadow DOM manager (`MuseumPlaqueManager`, `AuteurScreenplayDock`) implements an explicit `destroy()` lifecycle. Every async hook uses an `isMountedRef` cancellation flag.
@@ -175,7 +176,7 @@ You can blacklist domains in **Settings → Disabled Domains** to disable all co
 
 ### Prerequisites
 - Node.js 20.19+ (22 recommended) & npm
-- Google Chrome or another Chromium browser such as Brave, version 116 or newer
+- Google Chrome or another Chromium browser such as Brave, version 123 or newer
 - **TMDb API Key** (Free at [themoviedb.org/settings/api](https://www.themoviedb.org/settings/api)) — required for film/TV catalogue features
 - **Open Library** — books work out of the box with no key
 - **OMDb API Key** *(Optional)* (Free at [omdbapi.com/apikey.aspx](https://www.omdbapi.com/apikey.aspx))

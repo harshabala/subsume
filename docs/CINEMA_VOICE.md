@@ -1,16 +1,13 @@
-# Subsume Cinema Voice Guide
+# Voice
 
-**Register:** A private picture palace and archive — not a tracker, not a spreadsheet.
+Subsume sounds like a person who loves films and books and does not need to prove it: calm, warm, and brief.
 
-**Tone:** Calm, literary, humane. Words drawn from cinema's past (celluloid, reel, dossier), present (projection, screening, premiere), and future (anticipated, programme, discoveries yet unspooled).
+- **Say what happens.** "Save reflection", "Add to archive", "Remove". A button never needs a second reading.
+- **Lead with the person.** What stayed with you, how it felt, what you wrote. Not scores, counts or streaks.
+- **One sentence under a heading**, and only if it helps.
+- **Errors say what went wrong and what to do.** No jokes, no codes.
+- **Archive, reflection, programme and now showing** are the house words. Use them where they are the plain word.
+- **Leave out** vault, dossier, ledger, marquee, sanctuary, inscription and luminary. They made people translate.
+- **Sentence case**, no exclamation marks, no em-dashes.
 
-**Rules:**
-- Primary nav stays scannable (Discovery, Archive, Settings) but subtitles and empty states carry the poetry.
-- Buttons stay actionable: "Save reflection", "Add to archive" — not jargon-only.
-- Settings and errors stay plain; section leads can be cinematic.
-- Avoid military/telegraph voice (surveillance, dispatch, rescind) — prefer house-manager / curator voice (programme, enrol, marquee, projection).
-- Emotional copy centers the human: what stayed with you, afterglow, resonance, memory.
-- No em-dashes in new copy; use commas or middots.
-
-**Lexicon (rotate, do not stack):**
-projection · reel · frame · marquee · programme · premiere · auteur · luminary · celluloid · silver screen · picture palace · dossier · ledger · inscription · resonance · afterglow · screening · repertoire · vault · montage · mise-en-scène · anticipated · now showing · house lights
+Shared strings live in `src/shared/productCopy.ts` and `src/shared/statusLabels.ts`.

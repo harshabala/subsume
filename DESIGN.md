@@ -1,126 +1,92 @@
-# Subsume Design System
+# Subsume design system
 
-**Version:** 1.0 · Wave 2 identity lock (2026-08-10)  
-**Authority:** This document describes the *shipped* Subsume UI. Live values live in `src/shared/tokens.css` and `src/shared/shadowTokens.ts`.  
-**Product:** Chrome MV3 extension — private multi-medium sanctuary for films, TV, and books.
+This describes what ships. The values live in [`src/shared/tokens.css`](./src/shared/tokens.css), and
+`npm run check:design` fails when a stylesheet goes around them. If this page and the tokens
+disagree, the tokens are right.
 
----
+## The idea
 
-## 1. North star
+Subsume is a private place for what a film or a book left with you. The posters and your own words
+are the loudest things on every screen. Everything else is quiet, dark and typed.
 
-Subsume is a **private sanctuary**, not a social tracker and not a generic notes app.
+**Rosso is the tally light**, the small red lamp on a film camera that is on while it is recording. It
+marks two things: where you are, and the one thing to do next. If a screen has two red buttons, one of
+them is wrong.
 
-- **Emotion before metadata** — capture what stayed with you first.
-- **Plaque → Reflect → Archive** — discover on the open web, inscribe, keep.
-- **Local-first** — library and keys stay on device unless the user opts into backup.
+## Principles
 
-**Visual register:** Cinema Black canvas + scarce Rosso Corsa voltage + monospaced type that feels like a **screenplay and a manuscript ledger**.
+1. **The owner's words come first.** Their writing is set larger than the facts about a title.
+2. **One accent, and it means something.** Red is never text, decoration, or an error.
+3. **Weight is not hierarchy.** Size, ink and space are. There are two weights.
+4. **Say it plainly.** Buttons name what they do. No uppercase, no letter-spaced labels, no kickers.
+5. **State is never colour alone.** Every state has a word next to it.
+6. **Motion explains.** It shows where something came from, or it does not happen.
 
-This is **not** a Ferrari marketing site. Rosso Corsa is borrowed voltage only — no trademarks, no Cavallino, no automotive chrome.
+## Colour
 
----
+One ink ramp, written once per colour with `light-dark()`. The theme only sets `color-scheme`.
 
-## 2. Color
+| Token | Use |
+|---|---|
+| `--bg`, `--bg-2`, `--bg-3`, `--bg-4` | Page, raised, field, pressed or chosen |
+| `--hair`, `--hair-2` | Rules, and borders you can act on |
+| `--ink`, `--ink-2`, `--ink-3` | Text, supporting text, facts. All pass 4.5:1 |
+| `--accent`, `--accent-2`, `--on-accent` | The tally light and the primary action, its hover, its label |
+| `--ok`, `--warn`, `--danger` | State, always with a word. Danger is orange so it is not mistaken for Rosso |
+| `--color-awe`, `-melancholy`, `-tension`, `-warmth` | The four moods. They are data, so nothing else may use them |
 
-### Shell
+Themes are **Cinema Black**, **White Canvas** and **System**. An atmosphere (`data-atmosphere`) tints the
+ramp and changes the lamp, and touches nothing else.
 
-| Role | Token | Dark | Light |
-|------|--------|------|-------|
-| Canvas | `--bg-base` | `#181818` | `#f7f7f7` |
-| Elevated | `--bg-elevated` | `#242424` | `#ffffff` |
-| Card | `--card` | `#303030` | `#ffffff` |
-| Overlay | `--bg-overlay` | `#303030` | `#ebebeb` |
-| Ink | `--fg-base` | `#ffffff` | `#181818` |
-| Body | `--fg-muted` | `#969696` | `#666666` |
-| Brand primary | `--primary` | `#da291c` | `#da291c` |
-| On primary | `--on-primary-fg` | `#ffffff` | `#ffffff` |
+## Type
 
-Theme labels: **Cinema Black** / **White Canvas** / **System** (`themeLabels.ts`).
+| Face | Weight | Use |
+|---|---|---|
+| Courier Prime | 400 | Headings, titles, and the owner's own words |
+| IBM Plex Mono | 400, 500 | Everything else. 500 is for labels, buttons and names |
 
-### Red-channel policy
+Eight sizes, `--fs-xs` (12px) to `--fs-4xl` (44px). Nothing is smaller than 12px. Italic means the title
+of a work or something the owner wrote. The faces are bundled; nothing is fetched.
 
-Three red-adjacent roles must stay **visually distinct**:
+## Space and shape
 
-1. **Brand voltage** (`--primary` `#da291c`) — solid primary CTAs, focus ring, scarce accents. Not for delete. Not for abandoned chips.
-2. **Danger** (`--destructive` / `--danger-*` orange-red `#ea580c`) — destructive actions and hard errors.
-3. **Abandoned status** (`--status-abandoned-*` stone `#a8a29e`) — DNF / abandoned ledger state only.
+Space runs `--spacing-xs` (4px) to `--spacing-4xl` (64px). Controls are `--control-h` (40px) tall. Corners
+are 4px for controls and 8px for posters and windows. Depth comes from the ramp and a hairline; only
+things that float have a shadow.
 
-Success `#03904a`, info `#4c98b9`, warning amber remain non-red brand competitors.
+## Motion
 
----
+| Token | Use |
+|---|---|
+| `--t-press` 120ms | Press, `scale(0.97)` |
+| `--t-hover` 160ms | Hover and focus colour |
+| `--t-move` 220ms | Something changing place or leaving |
+| `--t-enter` 280ms | Something arriving |
 
-## 3. Typography
+Enter with `--ease-out`, travel with `--ease-in-out`, and leave faster than you arrived. Hover effects sit
+behind `@media (hover: hover)`. With reduced motion, movement goes and short fades stay.
 
-Monofont system (no dual serif/sans pairing):
+## Components
 
-| Role | Face | CSS token | Use |
-|------|------|-----------|-----|
-| Display | **Courier Prime** | `--font-editorial`, `--font-display` | Headings, plaque titles, inscription / poetic surfaces, monogram |
-| UI / body | **IBM Plex Mono** | `--font-ui`, `--font-sans`, `--font-mono` | Nav, forms, settings, dense lists, helper text |
+| Component | Rule |
+|---|---|
+| `.btn` | One `.btn--primary` per screen. `.btn--text` for quiet actions, `.btn--danger` only for deleting |
+| `ConfirmButton` | Anything that cannot be undone asks again in place |
+| `MediaCard` | Every title in every grid. Pages add to it with `details` and `children` |
+| `FilterTabs` | `segmented` for a short fixed set, `chips` when it may wrap. One tab stop, arrow keys move |
+| `Dialog` | Native `<dialog>`: focus, Escape and the inert background come from the browser |
+| `EmptyState` | What is missing, why, and what to do about it |
+| `PageHeader` | A title and at most one sentence |
 
-**Rationale:** Courier is the industry standard for screenplay pages; it also reads as typewritten manuscript — aligned with product words *inscribe, plaque, dossier, archive*. IBM Plex Mono stays in the mono family but stays legible at 11–14px UI density.
+Page overlays (hover card, dock, plaques) live in closed shadow roots and use the same tokens through
+[`src/shared/shadowTokens.ts`](./src/shared/shadowTokens.ts).
 
-**Avoid as display face:** JetBrains Mono, Fira Code, Cascadia Code (developer-tool smell). Cascadia may appear only in the Plex Mono fallback stack.
+## What the check enforces
 
-**Load:** Local `@font-face` declarations in `src/styles/fonts.css` for the app/popup, and local system/installed fallbacks in `SHADOW_TOKEN_CSS` (`src/shared/shadowTokens.ts` — content scripts never request third-party font origins).
+[`scripts/check-design.mjs`](./scripts/check-design.mjs) runs in CI. It rejects raw colours, sizes, weights,
+radii, durations and curves outside `tokens.css`, uppercase text, unknown tokens, and tokens nobody uses.
 
----
+## Retired
 
-## 4. Shape, space, motion
-
-- Radius: tight sanctuary (`--radius-sm` 2px, `--radius-md` 4px, `--radius-none` 0 for sharp CTAs where applied).
-- Spacing ladder includes `--spacing-3xl`…`--spacing-super` (48–128px) for editorial air; dense chrome may use smaller steps.
-- Shadows: soft, tinted — not harsh multi-tier SaaS stacks on every card.
-- Motion: user-facing transitions ≤ **300ms** (`--duration-instant` 100ms, `--duration-fast` 130ms, `--duration-normal` 220ms, `--duration-slow` 260ms, `--duration-curtain` 280ms, `--duration-curtain-close` 220ms, `--duration-soft-settle` 280ms); `prefers-reduced-motion` coverage across shell, popup, and content overlays (`design/motion.json`). Note: loading/ambient pulses (`poetic-pulse` 1.8s, `subsume-pulse` 1.5s, `subsume-skeleton-pulse` 1.5s, `subsume-ui-spin` 0.8s) are legacy exceptions tracked in `design/CHANGES.md`.
-- Hover lifts: gate with `@media (hover: hover) and (pointer: fine)`.
-- Atmospheres & Aura: `data-atmosphere` presets (`sunset`, `emerald`, `french`) and emotional aura tokens (`--color-awe`, `--color-melancholy`, `--color-tension`, `--color-warmth`, `--grain-opacity-popup`, `--grain-opacity-app`) live in `src/shared/tokens.css` and `design/tokens.json`.
-
----
-
-## 5. Components (principles)
-
-| Component | Principle |
-|-----------|-----------|
-| Primary button | Solid `--primary`, white label, uppercase tracking, min 44px height |
-| Secondary | Restraint outline / quiet optical button |
-| Archive cards | Hardcover spine objects, not equal SaaS grids when avoidable |
-| Capture | Poetic Capture Canvas — progressive disclosure, emotional spectrum |
-| Content plaques | Closed Shadow DOM + trusted gesture (dock is the special case under a11y work) |
-| Empty states | Always offer a next action (activation path) |
-
-**Class naming:** prefer `.sanctuary-btn-primary` / `.btn-sanctuary-primary`.  
-Deprecated aliases: `.sanctuary-btn-gold`, `.btn-sanctuary-gold`, `--gold*` tokens (still resolve to Rosso).
-
----
-
-## 6. Surfaces
-
-| Surface | Token source |
-|---------|----------------|
-| Full app | `tokens.css` via `global.css` |
-| Popup | tokens + `popup.css` |
-| Content dock / overlay / hover | `shadowTokens.ts` + content CSS |
-| Sanctuary archive / detail | tokens + `sanctuary.css` |
-
----
-
-## 7. What we explicitly retired
-
-- Gilded Night gold palette as brand
-- Newsreader + Outfit dual-type direction
-- Inter as the product typeface
-- Five-step API-key onboarding (activation is 2 steps + Discovery land)
-- Treating Ferrari.com marketing layout as product layout
-
----
-
-## 8. Related docs
-
-| Doc | Role |
-|-----|------|
-| `brand.md` | Short palette / type / red-channel checklist for agents |
-| `PRODUCT.md` | Product thesis |
-| `docs/CINEMA_VOICE.md` | Voice & copy rules |
-| `docs/design-reviews/2026-08-10/` | Multi-skill review corpus |
-
-When tokens and this file disagree, **tokens win** — then update this file.
+Gold and the `gold` class names, bold and semibold, uppercase labels, glass, grain and glow, hardcover
+spines, the settings drawer, and the 249-token file they needed.

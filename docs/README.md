@@ -18,7 +18,7 @@ Start here, then go to the code. Everything not listed under **Current** is a da
 | [`SEED_CATALOGUE.md`](./SEED_CATALOGUE.md) | Bundled seed catalogue |
 | [`../store/`](../store/) | Chrome Web Store listing, permissions, checklist, assets |
 
-Design authority for UI work: [`../CINEMATIC_JOURNAL_DESIGN_SPEC.md`](../CINEMATIC_JOURNAL_DESIGN_SPEC.md) and `src/shared/tokens.css`.
+Design authority for UI work: [`../DESIGN.md`](../DESIGN.md) and `src/shared/tokens.css`. Decisions about the code: [`adr/`](./adr/).
 
 ## Historical records
 
