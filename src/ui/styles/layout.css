@@ -62,40 +62,6 @@
   letter-spacing: 0.03em;
 }
 
-/* ─── Empty States ────────────────────────────────────────────────── */
-
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 48px 32px;
-  color: var(--muted-fg);
-}
-
-.empty-state-icon {
-  font-size: 40px;
-  margin-bottom: 12px;
-}
-
-.empty-state-title {
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--app-fg);
-  margin: 0 0 8px;
-  text-wrap: balance;
-}
-
-.empty-state-description {
-  font-size: 14px;
-  color: var(--muted-fg);
-  max-width: 400px;
-  line-height: 1.5;
-  margin: 0;
-  text-wrap: pretty;
-}
-
 /* ─── Loading Spinner ─────────────────────────────────────────────── */
 
 .subsume-spinner {
@@ -139,35 +105,6 @@
 .skeleton-card {
   aspect-ratio: 2 / 3;
   border-radius: var(--radius-md);
-}
-
-.skeleton-nav-item {
-  height: 36px;
-  border-radius: var(--radius-md);
-  margin-bottom: var(--spacing-xs);
-}
-
-/* ─── Stat Numbers ────────────────────────────────────────────────── */
-
-.stat-value {
-  font-variant-numeric: tabular-nums;
-}
-
-/* ─── Nav Sections ────────────────────────────────────────────────── */
-
-.sidebar-nav-section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-xs);
-}
-
-.sidebar-nav-section-label {
-  font-size: 10px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--muted-fg);
-  padding: var(--spacing-sm) var(--spacing-md) var(--spacing-xs);
 }
 
 /* ─── Cinematic Museum Lobby ─────────────────────────────────────── */
@@ -348,17 +285,6 @@
   margin-bottom: 1.5rem;
 }
 
-.lobby-status-panel {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  background: var(--lobby-status-bg);
-  border: 1px solid var(--card-border);
-  padding: 0.75rem 1.25rem;
-  border-radius: 4px;
-  max-width: fit-content;
-}
-
 .status-indicator {
   width: 6px;
   height: 6px;
@@ -374,29 +300,6 @@
 }
 
 /* Simulated blog backdrop — removed from Discovery (layout pass); kept for reference only */
-.simulated-blog-backdrop {
-  display: none;
-}
-
-.simulated-blog-post {
-  padding: 2.5rem;
-  border-bottom: 1px solid var(--app-fg);
-  max-width: 800px;
-  margin: 0 auto;
-}
-
-.simulated-blog-title {
-  font-family: var(--font-editorial);
-  font-size: 2rem;
-  font-style: italic;
-  margin-bottom: 1rem;
-}
-
-.simulated-blog-excerpt {
-  font-family: var(--font-editorial);
-  font-size: 1.1rem;
-  line-height: 1.6;
-}
 
 .focus-pull-active {
   position: relative;

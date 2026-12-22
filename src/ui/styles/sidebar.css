@@ -1,6 +1,3 @@
-/* ─── Sanctuary Top & Drawer Navigation ─────────────────────────────────── */
-/* House icons: src/ui/components/icons.tsx (Material Symbols removed) */
-
 /* Fixed Top Nav Bar */
 .fixed-top-nav {
   position: fixed;
@@ -251,35 +248,11 @@
   font-weight: 500;
 }
 
-.side-menu-roman {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  color: var(--nav-section-fg);
-  width: 20px;
-  text-align: center;
-}
-
-.side-menu-item.active .side-menu-roman {
-  color: var(--nav-item-active-fg);
-}
-
 .side-menu-label {
   flex: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
-}
-
-.side-menu-footer {
-  padding: 1.5rem;
-  border-top: 1px solid var(--nav-border);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-family: var(--font-ui);
-  font-size: 10px;
-  color: var(--nav-section-fg);
-  letter-spacing: 0.05em;
 }
 
 /* Inert main content while drawer is open (browsers that lack full inert support) */

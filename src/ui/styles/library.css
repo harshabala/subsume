@@ -31,14 +31,6 @@
   }
 }
 
-.library-tabs {
-  margin-bottom: var(--spacing-xl);
-}
-
-.library-section {
-  margin-bottom: var(--spacing-2xl);
-}
-
 .media-card {
   background: var(--card-bg);
   border: 1px solid var(--card-border);
@@ -78,10 +70,6 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-.media-card-body {
-  padding: var(--spacing-md);
 }
 
 .media-card-title {
@@ -158,35 +146,6 @@
 
 .library-empty-state {
   padding: 48px 32px;
-}
-
-.library-empty-state-icon {
-  color: var(--brand-text-soft, #ff6b5c);
-  margin-bottom: 1.25rem;
-}
-
-.library-empty-state-title {
-  font-family: var(--font-editorial);
-  font-style: italic;
-  font-weight: 400;
-  font-size: 1.75rem;
-  color: var(--app-fg);
-}
-
-.library-empty-state-description {
-  font-family: var(--font-ui);
-  color: var(--muted-fg);
-  font-size: 0.95rem;
-  margin-top: 0.5rem;
-  max-width: 380px;
-}
-
-.library-empty-state-hint {
-  font-family: var(--font-ui);
-  margin-top: 1rem;
-  font-size: 0.85rem;
-  color: var(--fg-subtle);
-  max-width: 400px;
 }
 
 /* ─── Library Error State ────────────────────────────────────────── */

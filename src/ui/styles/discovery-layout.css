@@ -167,90 +167,11 @@
 }
 
 /* Compact catalogue pulse — retained for any residual use */
-.discovery-catalogue-pulse {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: 0;
-  margin-top: clamp(16px, 2vw, 24px);
-  padding: 0;
-  list-style: none;
-  border: 1px solid var(--border-restraint, var(--card-border));
-  border-radius: 4px;
-  background: var(--lobby-status-bg, var(--bg-plaque));
-  backdrop-filter: blur(12px);
-  overflow: hidden;
-}
-
-.discovery-pulse-item {
-  flex: 1 1 120px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  padding: 14px 16px;
-  margin: 0;
-  border: none;
-  border-right: 1px solid var(--border-restraint, var(--card-border));
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-.discovery-pulse-item:last-child {
-  border-right: none;
-}
-
-.discovery-pulse-item:hover,
-.discovery-pulse-item:focus-visible {
-  background: var(--surface-hover-subtle, var(--bg-plaque-hover));
-  outline: none;
-}
-
-.discovery-pulse-item:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--accent-gold, var(--gold-text));
-}
-
-.discovery-pulse-value {
-  font-family: var(--font-ui);
-  font-size: 15px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-reflection, var(--app-fg));
-  letter-spacing: 0.02em;
-}
-
-.discovery-pulse-label {
-  font-family: var(--font-ui);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-meta, var(--muted-fg));
-}
-
-.discovery-pulse-item--static {
-  cursor: default;
-}
-
-.discovery-pulse-item--static:hover {
-  background: transparent;
-}
 
 .home-main-content {
   gap: var(--discovery-gap-section);
   margin-top: var(--discovery-gap-loose) !important;
   /* Horizontal inset from .page-container shell gutter only */
-  padding-inline: 0;
-}
-
-.discovery-search-section {
-  position: relative;
-  z-index: 2;
-  margin-bottom: var(--discovery-gap-section);
   padding-inline: 0;
 }
 
@@ -474,22 +395,8 @@
 }
 
 @media (max-width: 640px) {
-  .discovery-catalogue-pulse {
-    flex-direction: column;
-  }
-
-  .discovery-pulse-item {
-    border-right: none;
-    border-bottom: 1px solid var(--border-restraint, var(--card-border));
-    min-height: 44px;
-  }
-
-  .discovery-pulse-item:last-child {
-    border-bottom: none;
-  }
 
   .home-main-content,
-  .discovery-search-section,
   .discovery-feed-section {
     padding-inline: 0;
   }
@@ -497,7 +404,6 @@
 
 @media (max-width: 360px) {
   .home-main-content,
-  .discovery-search-section,
   .discovery-feed-section {
     padding-inline: 0;
   }

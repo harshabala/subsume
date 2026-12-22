@@ -1,5 +1,3 @@
-/* ─── Shared Emotional Components ─────────────────────────────── */
-
 /* Interpolatable aura stop radii (@property preferred; snaps if unsupported) */
 @property --aura-awe {
   syntax: '<percentage>';

@@ -37,7 +37,6 @@ import { logDiagnostic } from '@/shared/diagnosticLog';
 import '../styles/settings.css';
 import '../styles/curator-settings.css';
 import '../styles/settings-nav.css';
-import '../styles/settings-oauth.css';
 
 export interface SettingsProps {
   onNavigate?: (page: 'search' | 'home' | 'library') => void;
