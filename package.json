@@ -1,6 +1,6 @@
 {
   "name": "subsume",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "description": "Private movie & book journal for Chrome. Save what stayed with you while you browse.",
   "type": "module",
@@ -14,6 +14,7 @@
     "lint": "eslint src --max-warnings 0",
     "check:design": "node scripts/check-design.mjs",
     "icons": "node scripts/phosphor.mjs",
+    "titles": "node scripts/known-titles.mjs",
     "ci": "npm run typecheck && npm run lint && npm run check:design && npm test && npm run build",
     "zip": "cd dist && zip -r ../subsume.zip .",
     "package": "npm run build && node scripts/package-extension.mjs",

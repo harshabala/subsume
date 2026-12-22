@@ -38,6 +38,7 @@ export interface MessageContract {
   // From the pages the owner is browsing
   [M.GET_CONTENT_PREFS]: Exchange<{ hostname: string }, T.ContentPrefs>;
   /** Reads this device only. */
+  [M.KNOWN_TITLE]: Exchange<{ phrases: string[]; isAboutBooks: boolean }, T.SpottedTitle | null>;
   [M.CHECK_TITLE]: Exchange<T.SpottedTitle, T.PageEntry | null>;
   [M.KEEP_FROM_PAGE]: Exchange<T.SpottedTitle, (T.PageEntry & { isNew: boolean }) | null>;
   [M.UNDO_KEEP]: Exchange<{ mediaId: string }, Done>;

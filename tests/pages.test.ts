@@ -42,6 +42,17 @@ describe('what a web page may ask for', () => {
     }
   });
 
+  it('answers only with a well-known title, whatever it is sent', async () => {
+    const file = 'Taxi Driver\t1976\tm\nSapiens: A Brief History of Humankind\t2011\tb\n';
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(file)));
+    vi.stubGlobal('chrome', { ...chrome, runtime: { ...chrome.runtime, getURL: (path: string) => path } });
+    const ask = (payload: unknown) => pageHandlers[MessageType.KNOWN_TITLE](payload as never);
+    expect(await ask({ phrases: ['Saw Taxi Driver', 'Taxi Driver'] })).toEqual({ title: 'Taxi Driver', type: 'movie', year: 1976 });
+    expect(await ask({ phrases: ['Sapiens'], isAboutBooks: true })).toMatchObject({ type: 'book' });
+    for (const payload of [undefined, {}, { phrases: 'Taxi Driver' }, { phrases: [7, null] }]) expect(await ask(payload)).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
   it('checks a title without asking anyone', async () => {
     const fetching = vi.fn();
     vi.stubGlobal('fetch', fetching);

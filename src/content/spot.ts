@@ -234,19 +234,91 @@ export function spotInWords(words: string, at: number, about: string): SpottedTi
   return null;
 }
 
-/** Titles in plain text have no element of their own, so this asks which letter the pointer is on. */
-export function spotAt(x: number, y: number, target: Element): Spot | null {
-  if (target.closest(TYPED)) return null;
+/** The text under a point, and which letter of it. */
+function textAt(x: number, y: number): { node: Text; at: number } | null {
   const range = document.caretRangeFromPoint?.(x, y);
   const node = range?.startContainer;
-  if (!range || node?.nodeType !== Node.TEXT_NODE || !node.parentElement || !node.textContent!.includes('(')) return null;
+  if (!range || !(node instanceof Text) || !node.parentElement) return null;
   const letter = document.createRange();
   letter.setStart(node, Math.max(0, range.startOffset - 1));
-  letter.setEnd(node, Math.min(node.textContent!.length, range.startOffset + 1));
+  letter.setEnd(node, Math.min(node.data.length, range.startOffset + 1));
   const box = letter.getBoundingClientRect();
-  if (x < box.left - 6 || x > box.right + 6 || y < box.top - 2 || y > box.bottom + 2) return null;
-  const title = spotInWords(node.textContent!, range.startOffset, around(node.parentElement));
-  return title && { title, element: node.parentElement };
+  const isOn = x >= box.left - 6 && x <= box.right + 6 && y >= box.top - 2 && y <= box.bottom + 2;
+  return isOn ? { node, at: range.startOffset } : null;
+}
+
+const WORD = /[^\s\u2014]+/g;
+const STARTS = /^["“'‘(]*[\p{Lu}\p{N}]/u;
+const LINKS = new RegExp(`^(?:${SMALL})$`, 'i');
+/** A stop between two words, so that they cannot be one name. A colon can be inside a title. */
+const STOPS = /[.,;!?)"”]["”’')]*$/;
+const MAX_WORDS = 9;
+
+/** Runs of capitalised words around a letter, longest first, that could be a title by themselves. */
+export function phrasesAt(words: string, at: number): string[] {
+  const all = [...words.matchAll(WORD)].map((match) => ({ word: match[0], start: match.index, end: match.index + match[0].length }));
+  const under = all.findIndex(({ start, end }) => at >= start && at <= end);
+  if (under < 0) return [];
+  const isName = (i: number) => i >= 0 && i < all.length && STARTS.test(all[i].word);
+  const isJoined = (i: number) => i > 0 && i < all.length && !STOPS.test(all[i - 1].word);
+  const found: string[] = [];
+  for (let from = Math.max(0, under - MAX_WORDS + 1); from <= under; from++) {
+    for (let to = Math.max(under, from + 1); to < Math.min(all.length, from + MAX_WORDS); to++) {
+      const inside = all.slice(from, to + 1);
+      if (!isName(from) || !isName(to)) continue;
+      if (!inside.every(({ word }, i) => isName(from + i) || LINKS.test(word))) continue;
+      if (inside.some((_, i) => i > 0 && !isJoined(from + i) && !/,$/.test(all[from + i - 1].word))) continue;
+      // "New York" inside "The New York Times" is part of a longer name.
+      if (isName(to + 1) && isJoined(to + 1)) continue;
+      const before = all[from - 1]?.word ?? '';
+      const isFirst = from < 2 || !isJoined(from - 1);
+      if (isName(from - 1) && isJoined(from) && !isFirst && !/[’']s?$/.test(before)) continue;
+      found.push(words.slice(all[from].start, all[to].end).replace(/^["“'‘(]+|[.,;:!?)"”’']+$/g, ''));
+    }
+  }
+  return [...new Set(found)].sort((a, b) => b.length - a.length);
+}
+
+export interface Hunch {
+  phrases: string[];
+  isAboutBooks: boolean;
+  element: Element;
+}
+
+const SET_APART = 'a, i, em, cite, b, strong, h1, h2, h3, h4, figcaption, img[alt]';
+
+/**
+ * Words that may be a title but have nothing beside them to prove it. The extension's own list
+ * settles it. A single word needs italics, because "Heat" is also just a word.
+ */
+function hunchAt(target: Element, under: { node: Text; at: number } | null): Hunch | null {
+  let phrases: string[] = [];
+  let element: Element = target;
+  const apart = target.closest(SET_APART);
+  if (apart) {
+    const found = tidy(apart.matches('img') ? text(apart.getAttribute('alt')) : text(apart.textContent));
+    const isItalic = apart.closest('i, em, cite') !== null || apart.querySelector('i, em, cite') !== null;
+    if (found && (isItalic || /\s/.test(found.title))) [phrases, element] = [[found.title], apart];
+  }
+  if (under && !apart?.matches('a')) {
+    phrases = [...phrases, ...phrasesAt(under.node.data, under.at)];
+    if (!apart) element = under.node.parentElement!;
+  }
+  if (!phrases.length) return null;
+  const about = around(element);
+  if (!ABOUT_WORKS.test(about)) return null;
+  const count = (pattern: RegExp) => about.match(new RegExp(pattern, 'gi'))?.length ?? 0;
+  const isAboutBooks = count(ABOUT_BOOKS) > count(/\b(?:films?|movies?|cinema|directed|director|starring|documentar(?:y|ies)|tv|television|episodes?|streaming)\b/);
+  return { phrases, isAboutBooks, element };
+}
+
+/** Titles in plain text have no element of their own, so this asks which letter the pointer is on. */
+export function readAt(x: number, y: number, target: Element): { spot: Spot | null; hunch: Hunch | null } {
+  if (target.closest(TYPED)) return { spot: null, hunch: null };
+  const under = textAt(x, y);
+  const element = under?.node.parentElement;
+  const title = element && under.node.data.includes('(') ? spotInWords(under.node.data, under.at, around(element)) : null;
+  return title ? { spot: { title, element: element! }, hunch: null } : { spot: null, hunch: hunchAt(target, under) };
 }
 
 const META = new RegExp(`^\\(?${YEAR}\\)?(?:\\s*[‧·•|,–-]\\s*(.+))?$`);

@@ -217,6 +217,7 @@ export enum MessageType {
 
   // From the pages the owner is browsing
   GET_CONTENT_PREFS = 'GET_CONTENT_PREFS',
+  KNOWN_TITLE = 'KNOWN_TITLE',
   CHECK_TITLE = 'CHECK_TITLE',
   KEEP_FROM_PAGE = 'KEEP_FROM_PAGE',
   UNDO_KEEP = 'UNDO_KEEP',

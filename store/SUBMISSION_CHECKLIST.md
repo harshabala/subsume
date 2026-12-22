@@ -1,6 +1,6 @@
 # Chrome Web Store — Submission Checklist (Subsume)
 
-Step-by-step path from a clean build to a reviewable upload for **v0.7.0**. Keep practices honest: client-side only, no Subsume backend, no remote code.
+Step-by-step path from a clean build to a reviewable upload for **v0.8.0**. Keep practices honest: client-side only, no Subsume backend, no remote code.
 
 Legend: items marked **(repo)** are already done in the repository and guarded by tests; items marked **(owner)** can only be done by you.
 
@@ -12,7 +12,7 @@ Legend: items marked **(repo)** are already done in the repository and guarded b
 - [ ] **(owner)** **One-time developer registration fee** paid (Google’s published fee; required for publishing).
 - [ ] **(owner)** Privacy policy **publicly reachable over HTTPS** (see hosting below).
 - [x] **(repo)** Support email ready: `harshabalakrishnan@proton.me`.
-- [x] **(repo)** `manifest.json`, `package.json`, and store docs all say 0.7.0 (`tests/releaseDocs.test.ts`).
+- [x] **(repo)** `manifest.json`, `package.json`, and store docs all say 0.8.0 (`tests/releaseDocs.test.ts`).
 - [ ] **(owner)** Confirm the Google OAuth consent screen and client for Drive (see `docs/GOOGLE_DRIVE_SETUP.md`). Do not claim Drive works for everyone if the app is still in Testing or the production OAuth client is not configured.
 
 ---

@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { spotInWords, spotUnder } from '@/content/spot';
+import { readFileSync } from 'node:fs';
+import { pickKnown, readKnown } from '@/background/knownTitles';
+import { phrasesAt, spotInWords, spotUnder } from '@/content/spot';
 
 /** What someone rests on in a day of reading: [what it is, html, where the pointer is, what it names, page title, address]. */
 type Case = [what: string, html: string, at: string, names: object | null, title?: string, url?: string];
@@ -73,5 +75,33 @@ describe('a title in the middle of a sentence', () => {
     expect(at('I finally saw Heat (1995) last night', 'last')).toBeNull();
     expect(at('The Treaty of Lisbon (2007) was signed', 'Lisbon', 'politics')).toBeNull();
     expect(at('it cost me a lot (2019)', 'lot')).toBeNull();
+  });
+});
+
+describe('a well-known title with nothing beside it', () => {
+  const known = readKnown(readFileSync('src/assets/known-titles.txt', 'utf8'));
+  const at = (words: string, under: string, isAboutBooks = false) =>
+    pickKnown(known, phrasesAt(words, words.indexOf(under) + 1), isAboutBooks);
+
+  it.each([
+    ['I watched Taxi Driver again last night', 'Driver', 'Taxi Driver'],
+    ['We saw The Silence of the Lambs, then went home', 'of', 'The Silence of the Lambs'],
+    ['Christopher Nolan’s The Dark Knight holds up', 'Dark', 'The Dark Knight'],
+    ['Have you seen The Good, the Bad and the Ugly?', 'Bad', 'The Good, the Bad and the Ugly'],
+    ['Nothing beats Breaking Bad.', 'Breaking', 'Breaking Bad'],
+    ['The best is Dilwale Dulhania Le Jayenge', 'Dulhania', 'Dilwale Dulhania Le Jayenge'],
+    ['Start with An Inconvenient Truth if you must', 'Truth', 'An Inconvenient Truth'],
+  ])('is found in "%s"', (words, under, title) => expect(at(words, under)).toMatchObject({ title }));
+
+  it('is left alone when it is only part of something else, or only a word', () => {
+    expect(at('I watched Taxi Driver again last night', 'night')).toBeNull();
+    expect(at('The heat was terrible', 'heat')).toBeNull();
+    expect(at('Heat was terrible', 'Heat')).toBeNull();
+    expect(at('He drove past the Taxi Driver Association', 'Taxi')).toBeNull();
+    expect(at('she was breaking bad habits', 'breaking')).toBeNull();
+  });
+
+  it('is a book where books are the subject', () => {
+    expect(at('I read The Lord of the Rings', 'Lord', true)).toMatchObject({ type: 'book' });
   });
 });

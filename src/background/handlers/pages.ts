@@ -12,6 +12,7 @@ import {
   type SpottedTitle,
 } from '@/shared/types';
 import { archiveChanged } from '../changes';
+import { knownTitle } from '../knownTitles';
 import { enrichStored, resolveTitle, store } from '../lookup';
 import { openTitle } from '../openTab';
 import { originHostFromSender, tryConsumeOriginRateLimit } from '../originRateLimit';
@@ -26,6 +27,7 @@ import { sameWork } from '../wiki';
 import { keep } from './journal';
 
 const MAX_TITLE = 200;
+const MAX_PHRASES = 40;
 /** An undo from a page only ever takes back what was just added. */
 const UNDO_FOR = 60_000;
 
@@ -89,6 +91,13 @@ export const pageHandlers = {
     return {
       hoverEnabled: hoverCardsEnabled && !isHostnameDisabled(String(hostname), disabledDomains),
     };
+  },
+
+  /** Answers from the list inside the extension. It says nothing about the person or their shelf. */
+  [MessageType.KNOWN_TITLE]: async (payload) => {
+    const phrases = Array.isArray(payload?.phrases) ? payload.phrases : [];
+    const likely = phrases.slice(0, MAX_PHRASES).filter((phrase) => typeof phrase === 'string' && phrase.length <= MAX_TITLE);
+    return likely.length ? knownTitle(likely, payload.isAboutBooks === true) : null;
   },
 
   [MessageType.CHECK_TITLE]: async (payload) => {

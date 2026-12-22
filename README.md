@@ -8,7 +8,7 @@ It runs in your browser. There is no server, no account, no ads, and no record o
 
 ## What it does
 
-- **Add from any page.** Rest on a title and a small button appears. Press it and the title is on your shelf. Nothing is looked up before you press.
+- **Add from any page.** Rest on a title and a small button appears. Press it and the title is on your shelf. Nothing is looked up before you press. About 20,000 well-known titles come with the extension (`npm run titles` rebuilds the list from Wikidata), so it can tell many by name alone.
 - **One shelf.** Seen, Next and New in a single line of covers. Flick it, scroll it, drag the ruler or use the arrow keys.
 - **Write on the back.** Turn a poster over: a score, what worked and what did not, whether you would go back, and your own words.
 - **You against everyone else.** Your score beside IMDb, Rotten Tomatoes, Metacritic and TMDb, where they are known.

@@ -9,7 +9,7 @@ import { MessageType } from '@/shared/types';
 import { attachClosedShadow } from './closedShadow';
 import { Pill } from './Pill';
 import css from './pill.css?inline';
-import { spotAt, spotUnder, type Spot } from './spot';
+import { readAt, spotUnder, type Spot } from './spot';
 
 const REST = 180;
 const GRACE = 420;
@@ -22,6 +22,8 @@ let host: HTMLElement | null = null;
 let shadow: ShadowRoot;
 let mount: HTMLElement;
 let current: Spot | null = null;
+/** The button is for some words in a longer text, so leaving those words is leaving it. */
+let isInWords = false;
 let isBusy = false;
 let isOver = false;
 let resting: number | undefined;
@@ -79,6 +81,7 @@ function place(element: Element): { left: number; top: number; from: string } {
 function show(spot: Spot): void {
   window.clearTimeout(leaving);
   current = spot;
+  isInWords = false;
   const element = ensureHost();
   const { left, top, from } = place(spot.element);
   render(null, mount);
@@ -131,17 +134,35 @@ document.addEventListener(
   },
   { passive: true, capture: true },
 );
+/** Reads the words themselves once the pointer stops, for titles that have no link or year to go by. */
+async function readWords(target: Element): Promise<void> {
+  if (isBusy || isOver || (current && !isInWords) || spotUnder(target, new URL(location.href))) return;
+  const { x, y } = pointer;
+  const { spot, hunch } = readAt(x, y, target);
+  let found = spot;
+  if (hunch && (await mayOffer())) {
+    const { phrases, isAboutBooks, element } = hunch;
+    const title = await sendMessage(MessageType.KNOWN_TITLE, { phrases, isAboutBooks }).then(({ data }) => data, () => null);
+    found = title && { title, element };
+  }
+  if (pointer.x !== x || pointer.y !== y || isBusy || isOver) return; // It has moved on.
+  if (!found) {
+    if (current) hideSoon();
+  } else if (found.title.title !== current?.title.title && (await mayOffer())) {
+    show(found);
+    isInWords = true;
+  }
+}
+
 document.addEventListener(
   'pointermove',
   (event) => {
     pointer = { x: event.clientX, y: event.clientY };
     window.clearTimeout(still);
-    if (event.pointerType !== 'mouse' || event.buttons || !(event.target instanceof Element) || event.target === host) return;
-    const { target } = event;
+    const [target] = event.composedPath();
+    if (event.pointerType !== 'mouse' || event.buttons || !(target instanceof Element) || event.target === host) return;
     // Moving along a sentence never leaves its paragraph, so this waits for the pointer to stop.
-    still = window.setTimeout(() => {
-      if (!isBusy && !isOver && !current) void offer(spotAt(pointer.x, pointer.y, target));
-    }, REST);
+    still = window.setTimeout(() => void readWords(target), REST);
   },
   { passive: true, capture: true },
 );

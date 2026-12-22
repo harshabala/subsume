@@ -2,7 +2,7 @@
 
 For Chrome Web Store review. It matches `manifest.json`; `tests/manifestPermissions.test.ts` fails on a permission nothing uses.
 
-**Version:** 0.7.0
+**Version:** 0.8.0
 **Privacy policy:** `https://harshabala.github.io/Subsume/privacy.html` (source: `docs/privacy.html`)
 
 ## Single purpose

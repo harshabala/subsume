@@ -37,6 +37,7 @@ export function sendMessage<K extends MessageType>(
 /** What a content script, which runs on someone else's page, may ask for. */
 const ALLOWED_FROM_PAGES: ReadonlySet<MessageType> = new Set([
   MessageType.GET_CONTENT_PREFS,
+  MessageType.KNOWN_TITLE,
   MessageType.CHECK_TITLE,
   MessageType.KEEP_FROM_PAGE,
   MessageType.UNDO_KEEP,

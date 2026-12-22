@@ -14,6 +14,7 @@ export default defineConfig(({ command }) => ({
     preact(),
     viteStaticCopy({
       targets: [
+        { src: 'src/assets/known-titles.txt', dest: '.', rename: { stripBase: true } },
         {
           src: 'manifest.json',
           dest: '.',

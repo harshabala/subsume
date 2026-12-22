@@ -87,7 +87,10 @@ export async function resolveTitle({ title, year, type, isbn, author }: SpottedT
   if (type === 'book') {
     const books = await orNone(searchBooks(author ? `${title} ${author}` : title));
     const surname = author?.split(' ').pop()!.toLowerCase();
-    return pick(surname ? books.filter(({ authors }) => authors?.some((name) => name.toLowerCase().includes(surname))) : books) ?? null;
+    const theirs = surname ? books.filter(({ authors }) => authors?.some((name) => name.toLowerCase().includes(surname))) : books;
+    // Open Library often leaves the subtitle off, so "Sapiens" answers to its full name.
+    const [short] = title.split(':');
+    return pick(theirs) ?? theirs.find((item) => sameWork({ title: short, year }, item)) ?? null;
   }
   if (type === 'tv') return pick(await orNone(searchTvMazeMulti(title))) ?? (await screen('tv')) ?? null;
   const found = (await screen(type)) ?? (type && !year ? undefined : pick(await orNone(searchTvMazeMulti(title))));
