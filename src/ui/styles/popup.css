@@ -52,6 +52,7 @@ body {
   --cover-h: 220px;
   flex: 1;
   margin-inline: calc(-1 * var(--spacing-lg));
+  animation: appear var(--t-enter) var(--ease-out); /* Also when the results give way to it. */
 }
 
 .caption {

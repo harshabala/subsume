@@ -5,6 +5,7 @@ import { MessageType, type EntryChange, type LibraryItem, type MediaItem, type T
 import { CoverFlow, type CoverFlowHandle, type FlowCover } from './components/CoverFlow';
 import { Detail } from './components/Detail';
 import { Icon } from './components/icons';
+import { MagnifyingGlass, Plus, SlidersHorizontal } from './components/phosphor';
 import { Ruler } from './components/Ruler';
 import { Search } from './components/Search';
 import { Settings, syncText, type Step } from './components/Settings';
@@ -72,7 +73,7 @@ export function App() {
   const [kind, setKind] = useState<Kind>('all');
   const [index, setIndex] = useState(0);
   const [opened, setOpened] = useState<Opened | null>(null);
-  const [tray, setTray] = useState<{ name: 'search' | 'settings'; open: boolean } | null>(null);
+  const [tray, setTray] = useState<{ name: 'search' | 'settings'; open: boolean; byKey?: boolean } | null>(null);
   const [step, setStep] = useState<Step>('all');
 
   const flow = useRef<CoverFlowHandle>(null);
@@ -147,7 +148,7 @@ export function App() {
       const isTyping = target.closest('input, textarea, select, [role="slider"]');
       if (event.key.toLowerCase() === 'k' && (event.metaKey || event.ctrlKey)) {
         event.preventDefault();
-        if (!opened) setTray({ name: 'search', open: true });
+        if (!opened) setTray({ name: 'search', open: true, byKey: true });
         return;
       }
       if (isTyping || opened || tray?.open || event.metaKey || event.ctrlKey || event.altKey) return;
@@ -156,7 +157,7 @@ export function App() {
         ArrowLeft: () => flow.current?.step(-1),
         Home: () => flow.current?.goTo(0),
         End: () => flow.current?.goTo(covers.length - 1),
-        '/': () => setTray({ name: 'search', open: true }),
+        '/': () => setTray({ name: 'search', open: true, byKey: true }),
         1: () => goToView('seen'),
         2: () => goToView('next'),
         3: () => goToView('new'),
@@ -216,7 +217,7 @@ export function App() {
               </button>
             )}
             <button ref={searchButton} type="button" className="btn btn--icon" aria-label="Search and add" aria-expanded={tray?.name === 'search' && tray.open} onClick={() => toggle('search')}>
-              <Icon name="search" />
+              <Icon of={MagnifyingGlass} />
             </button>
             <button
               ref={settingsButton}
@@ -226,7 +227,7 @@ export function App() {
               aria-expanded={tray?.name === 'settings' && tray.open}
               onClick={() => (tray?.name === 'settings' && tray.open ? toggle('settings') : openSettings('all'))}
             >
-              <Icon name="settings" />
+              <Icon of={SlidersHorizontal} />
             </button>
           </div>
         </header>
@@ -322,7 +323,7 @@ export function App() {
         </footer>
 
         {tray?.name === 'search' && (
-          <Tray wide open={tray.open} label="Search and add" source={() => searchButton.current} onClose={() => setTray({ name: 'search', open: false })} onGone={() => setTray(null)}>
+          <Tray wide open={tray.open} atOnce={tray.byKey} label="Search and add" source={() => searchButton.current} onClose={() => setTray({ name: 'search', open: false })} onGone={() => setTray(null)}>
             <Search
               entryOf={state.entryOf}
               onAdd={add}
@@ -419,7 +420,7 @@ function Caption({ cover, isTop, onAdd, onSeen, onDismiss }: CaptionProps) {
         {view === 'new' && (
           <>
             <button type="button" className="btn btn--primary" onClick={onAdd}>
-              <Icon name="plus" size={18} />
+              <Icon of={Plus} size={18} />
               Put it on the shelf
             </button>
             <button type="button" className="btn btn--quiet" onClick={onDismiss}>

@@ -126,6 +126,17 @@ textarea {
   letter-spacing: var(--tr-display);
 }
 
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The lights going up or down. */
+::view-transition-group(root) {
+  animation-duration: var(--t-enter);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -136,5 +147,12 @@ textarea {
     transition-duration: 0.01ms !important;
     transition-delay: 0s !important;
     scroll-behavior: auto !important;
+  }
+
+  /* Nothing travels, but nothing blinks into place either. */
+  .detail,
+  .tray-content,
+  .caption {
+    animation: appear var(--t-hover) var(--ease-out) !important;
   }
 }

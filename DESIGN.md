@@ -50,7 +50,8 @@ movement and never restarts it.
 - **In and out are the same path.** A title returns to the place on the shelf it came from. The tray goes back into
   its button.
 - **Words that change, change in place.** A button that becomes "One moment" does not jump.
-- **Reduced motion** jumps straight to the end. Nothing is lost, only the journey.
+- **Keys are quick.** A tray opened from the keyboard is simply there, and arrow keys move the shelf faster than a click.
+- **Reduced motion** goes straight to the end, with a short fade in place of the journey.
 
 CSS handles the rest: `--t-press` 120ms, `--t-hover` 160ms, `--t-move` 220ms, `--t-enter` 280ms, and `--spring` over
 `--t-spring` 480ms, which is the same physics sampled. Hover effects sit behind `@media (hover: hover)`.
@@ -83,6 +84,13 @@ colours of their own.
 
 Eight sizes, `--fs-xs` (12px) to `--fs-4xl` (44px). Nothing is smaller than 12px. The faces are bundled;
 nothing is fetched.
+
+## Icons
+
+[Phosphor](https://phosphoricons.com), and only Phosphor. Regular above 16px, Bold at 16px and below, so both look the
+same weight. To add one, put its name in [`scripts/phosphor.mjs`](./scripts/phosphor.mjs) and run `npm run icons`. A test
+fails if an icon is drawn any other way. When an icon becomes another one, the old one shrinks away as the new one
+grows in.
 
 ## Space and shape
 

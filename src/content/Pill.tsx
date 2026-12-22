@@ -2,7 +2,8 @@ import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { sendMessage } from '@/shared/messages';
 import { MessageType, type PageEntry, type SpottedTitle } from '@/shared/types';
-import { Icon, type IconName } from '@/ui/components/icons';
+import { Icon } from '@/ui/components/icons';
+import { Check, DotsThree, Plus, X, type Phosphor } from '@/ui/components/phosphor';
 import { Swap } from '@/ui/motion/Swap';
 import { isTrustedGesture } from './closedShadow';
 
@@ -66,13 +67,13 @@ export function Pill({ title, onBusy }: PillProps): JSX.Element {
     unknown: 'Could not find it',
     failed: 'Try again',
   } as const;
-  const icons: Record<State['name'], IconName> = {
-    offer: 'plus',
-    looking: 'wait',
-    kept: 'check',
-    known: 'check',
-    unknown: 'close',
-    failed: 'plus',
+  const icons: Record<State['name'], Phosphor> = {
+    offer: Plus,
+    looking: DotsThree,
+    kept: Check,
+    known: Check,
+    unknown: X,
+    failed: Plus,
   };
   const said = 'entry' in state ? textFor(state.entry) : words[state.name];
 
@@ -85,7 +86,7 @@ export function Pill({ title, onBusy }: PillProps): JSX.Element {
         onClick={(event) => void press(event)}
       >
         <span className="pill-icon">
-          <Icon name={icons[state.name]} size={16} />
+          <Icon of={icons[state.name]} size={16} />
         </span>
         <Swap on={said}>{said}</Swap>
       </button>

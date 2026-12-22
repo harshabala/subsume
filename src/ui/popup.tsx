@@ -4,6 +4,7 @@ import { sendMessage } from '@/shared/messages';
 import { MessageType, type EntryChange, type MediaItem } from '@/shared/types';
 import { CoverFlow, type CoverFlowHandle, type FlowCover } from './components/CoverFlow';
 import { Icon } from './components/icons';
+import { CaretRight } from './components/phosphor';
 import { NoticeProvider } from './components/NoticeProvider';
 import { Search } from './components/Search';
 import { usePreferences } from './hooks/usePreferences';
@@ -86,7 +87,7 @@ function Popup() {
         <p className="wordmark">Subsume</p>
         <button type="button" className="btn btn--quiet btn--small" onClick={() => void openShelf()}>
           Open the shelf
-          <Icon name="next" size={16} />
+          <Icon of={CaretRight} size={16} />
         </button>
       </header>
       <Search initial={guess} entryOf={entryOf} onAdd={(media) => void save(media)} onOpen={(media) => void openShelf(media)} />

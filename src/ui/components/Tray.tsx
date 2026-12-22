@@ -12,13 +12,15 @@ interface TrayProps {
   onGone: () => void;
   children: ComponentChildren;
   wide?: boolean;
+  /** Opened from the keyboard: it is simply there. */
+  atOnce?: boolean;
 }
 
 /**
  * A panel that grows out of the button that opened it and goes back into it. Its height follows
  * what is inside, so moving between steps stretches one tray instead of swapping two.
  */
-export function Tray({ open, label, source, onClose, onGone, children, wide }: TrayProps) {
+export function Tray({ open, label, source, onClose, onGone, children, wide, atOnce }: TrayProps) {
   const tray = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const shown = useMemo(() => new Spring(0), []);
@@ -54,7 +56,8 @@ export function Tray({ open, label, source, onClose, onGone, children, wide }: T
 
   useEffect(() => {
     if (open) {
-      shown.to(1, { response: 0.34, damping: 0.78 });
+      if (atOnce) shown.jump(1);
+      else shown.to(1, { response: 0.34, damping: 0.78 });
       const first = content.current?.querySelector<HTMLElement>('[autofocus], button, input');
       first?.focus({ preventScroll: true });
       return;

@@ -142,7 +142,8 @@ export function CoverFlow({ covers, at, away, onCentre, onOpen, handle }: CoverF
   useImperativeHandle(handle, () => ({
     rectOf: (id) => elements.current.get(id)?.getBoundingClientRect() ?? null,
     goTo: go,
-    step: (by) => go(Math.round(at.target) + by),
+    // Only keys step, and a key held down should not have to wait for the last cover.
+    step: (by) => go(Math.round(at.target) + by, { response: 0.26 }),
   }));
 
   // ── Drag and throw ──

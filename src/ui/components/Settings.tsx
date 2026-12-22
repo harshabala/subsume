@@ -10,6 +10,7 @@ import { agoOf } from '../lib/voice';
 import { prefersStillness } from '../motion/spring';
 import { Swap } from '../motion/Swap';
 import { Icon } from './icons';
+import { ArrowLeft, ArrowsDownUp, CaretRight, CursorClick, FilmStrip, GoogleDriveLogo, Sparkle, type Phosphor } from './phosphor';
 import { useNotice } from './NoticeProvider';
 import { Tabs } from './Tabs';
 
@@ -65,12 +66,12 @@ export function Settings(props: SettingsProps) {
     );
   }, [step]);
 
-  const rows: { id: Step; label: string; now: string }[] = [
-    { id: 'sync', label: 'Google Drive', now: syncText(sync.status) },
-    { id: 'ai', label: 'Your AI', now: preferences.llmApiKey ? PROVIDERS[preferences.llmProvider ?? 'anthropic'] : 'None' },
-    { id: 'pages', label: 'Adding from web pages', now: preferences.hoverCardsEnabled ? 'On' : 'Off' },
-    { id: 'sources', label: 'More sources', now: preferences.tmdbApiKey || preferences.omdbApiKey ? 'Added' : 'Optional' },
-    { id: 'data', label: 'Bring in, take out', now: '' },
+  const rows: { id: Step; icon: Phosphor; label: string; now: string }[] = [
+    { id: 'sync', icon: GoogleDriveLogo, label: 'Google Drive', now: syncText(sync.status) },
+    { id: 'ai', icon: Sparkle, label: 'Your AI', now: preferences.llmApiKey ? PROVIDERS[preferences.llmProvider ?? 'anthropic'] : 'None' },
+    { id: 'pages', icon: CursorClick, label: 'Adding from web pages', now: preferences.hoverCardsEnabled ? 'On' : 'Off' },
+    { id: 'sources', icon: FilmStrip, label: 'More sources', now: preferences.tmdbApiKey || preferences.omdbApiKey ? 'Added' : 'Optional' },
+    { id: 'data', icon: ArrowsDownUp, label: 'Bring in, take out', now: '' },
   ];
 
   return (
@@ -79,12 +80,13 @@ export function Settings(props: SettingsProps) {
         <>
           <h2>Settings</h2>
           <ul className="rows">
-            {rows.map(({ id, label, now }) => (
+            {rows.map(({ id, icon, label, now }) => (
               <li key={id}>
                 <button type="button" className="row" onClick={() => onStep(id)}>
+                  <Icon of={icon} size={18} />
                   {label}
                   <span className="row-now">{now}</span>
-                  <Icon name="next" size={16} />
+                  <Icon of={CaretRight} size={16} />
                 </button>
               </li>
             ))}
@@ -105,7 +107,7 @@ export function Settings(props: SettingsProps) {
         <>
           <header className="step-head">
             <button type="button" className="btn btn--icon" aria-label="All settings" onClick={() => onStep('all')}>
-              <Icon name="back" size={18} />
+              <Icon of={ArrowLeft} size={18} />
             </button>
             <h2>{rows.find(({ id }) => id === step)!.label}</h2>
           </header>

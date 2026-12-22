@@ -51,8 +51,10 @@
 .results {
   max-height: min(60dvh, 520px);
   margin: var(--spacing-md) calc(-1 * var(--spacing-sm)) calc(-1 * var(--spacing-sm));
+  padding-bottom: var(--spacing-lg);
   overflow-y: auto;
   scrollbar-width: none;
+  mask-image: linear-gradient(black calc(100% - var(--spacing-2xl)), transparent);
 }
 
 .result {
@@ -97,10 +99,26 @@
 }
 
 /* ── Settings ── */
+.field > .btn,
+.step > .field,
+.step > .problem {
+  animation: settle var(--t-move) var(--ease-out);
+}
+
 .settings,
 .step {
   display: grid;
   gap: var(--spacing-lg);
+}
+
+/* Fills the width it is given, in equal parts or as near as the words allow. */
+.settings .tabs {
+  display: flex;
+}
+
+.settings .tab {
+  flex: 1 1 auto;
+  justify-content: center;
 }
 
 .settings h2 {

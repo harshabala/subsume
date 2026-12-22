@@ -4,6 +4,7 @@ import { MessageType, type LibraryItem, type MediaItem } from '@/shared/types';
 import { factsOf, scoreText } from '../lib/voice';
 import { Swap } from '../motion/Swap';
 import { Icon } from './icons';
+import { Check, MagnifyingGlass, Plus } from './phosphor';
 import { Poster } from './Poster';
 
 interface SearchProps {
@@ -66,7 +67,7 @@ export function Search({ entryOf, onOpen, onAdd, initial = '' }: SearchProps) {
           if (row && found?.items[0]) onOpen(found.items[0], posterRect(row));
         }}
       >
-        <Icon name="search" size={18} />
+        <Icon of={MagnifyingGlass} size={18} />
         <input
           ref={input}
           type="text"
@@ -102,7 +103,7 @@ export function Search({ entryOf, onOpen, onAdd, initial = '' }: SearchProps) {
                   aria-label={entry ? `${media.canonicalTitle}: ${stateOf(entry)}` : `Add ${media.canonicalTitle}`}
                   onClick={(event) => onAdd(media, posterRect(event.currentTarget.parentElement!))}
                 >
-                  <Icon name={entry ? 'check' : 'plus'} size={16} />
+                  <Icon of={entry ? Check : Plus} size={16} />
                   <Swap on={stateOf(entry)}>{stateOf(entry)}</Swap>
                 </button>
               </li>

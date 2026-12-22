@@ -3,16 +3,36 @@
 
 .icon {
   flex-shrink: 0;
-  fill: none;
-  stroke: currentcolor;
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  overflow: visible;
+  fill: currentcolor;
 }
 
-/* The three-stroke icons turn into one another. */
+/* One icon becoming another. */
 .icon path {
-  transition: d var(--t-spring) var(--spring);
+  transform-box: view-box;
+  transform-origin: center;
+}
+
+.icon-in {
+  animation: icon-in var(--t-spring) var(--spring) backwards;
+}
+
+.icon-out {
+  animation: icon-out var(--t-press) var(--ease-out) forwards;
+}
+
+@keyframes icon-in {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+@keyframes icon-out {
+  to {
+    opacity: 0;
+    transform: scale(0.5);
+  }
 }
 
 /* ── Button ── */
@@ -40,7 +60,7 @@
     transform var(--t-spring) var(--spring);
 }
 
-.btn:has(> .icon:first-child) {
+.btn:not(.btn--icon):has(> .icon:first-child) {
   padding-inline-start: var(--spacing-md);
 }
 
@@ -49,7 +69,7 @@
 .part:active,
 .switch:active .switch-track,
 .sync:active {
-  transform: scale(0.93);
+  transform: scale(0.95);
   transition-duration: var(--t-press);
   transition-timing-function: var(--ease-out);
 }
@@ -316,7 +336,7 @@
 .notice {
   position: fixed;
   z-index: 60;
-  inset: auto auto var(--spacing-xl) 50%;
+  inset: auto auto var(--spacing-4xl) 50%; /* Clear of the ruler. */
   display: flex;
   align-items: center;
   gap: var(--spacing-md);
@@ -327,7 +347,7 @@
   background: var(--ink);
   color: var(--bg);
   box-shadow: var(--shadow-2);
-  transform: translate(-50%, calc(100% + var(--spacing-2xl))) scale(0.9);
+  transform: translate(-50%, calc(100% + var(--spacing-4xl))) scale(0.9);
   visibility: hidden;
   transition:
     transform var(--t-move) var(--ease-out),

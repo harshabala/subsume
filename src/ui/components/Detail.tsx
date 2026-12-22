@@ -9,6 +9,7 @@ import { Swap } from '../motion/Swap';
 import { factsOf, lengthOf, scoreText, verbs, verdict, whenOf, wordsOf } from '../lib/voice';
 import { Entry, tickOf } from './Entry';
 import { Icon } from './icons';
+import { ArrowLeft, ArrowSquareOut, ArrowsClockwise, BookOpen, Check, PencilSimpleLine, Play, Plus } from './phosphor';
 import { Poster } from './Poster';
 import { World } from './World';
 
@@ -161,7 +162,7 @@ export function Detail(props: DetailProps) {
       }}
     >
       <button type="button" className="btn btn--icon detail-back" aria-label="Back to the shelf" onClick={close}>
-        <Icon name="back" />
+        <Icon of={ArrowLeft} />
       </button>
 
       <div ref={card} className="card" onPointerDown={reopen}>
@@ -169,14 +170,14 @@ export function Detail(props: DetailProps) {
           <div className="card-front" inert={turned}>
             <Poster media={media} eager />
             <button type="button" className="card-turn" onClick={() => turnOver(true)}>
-              <Icon name="pen" size={16} />
+              <Icon of={PencilSimpleLine} size={16} />
               {seen ? 'What you wrote' : 'Write on the back'}
             </button>
           </div>
           <div className="card-back" inert={!turned}>
             <Entry media={media} entry={entry} score={score} tick={tick} onScore={onScore} onSave={onSave} />
             <button type="button" className="btn btn--icon card-return" aria-label="See the poster" onClick={() => turnOver(false)}>
-              <Icon name="turn" size={18} />
+              <Icon of={ArrowsClockwise} size={18} />
             </button>
           </div>
         </div>
@@ -189,23 +190,11 @@ export function Detail(props: DetailProps) {
         </header>
 
         <div className="about-part actions">
-          {!entry ? (
+          {!entry && (
             <button type="button" className="btn btn--primary" onClick={() => void onSave()}>
-              <Icon name="plus" size={18} />
+              <Icon of={Plus} size={18} />
               Put it on the shelf
             </button>
-          ) : (
-            !seen && (
-              <button
-                type="button"
-                className="btn"
-                aria-pressed={entry.status === 'watching'}
-                onClick={() => void onSave({ status: entry.status === 'watching' ? 'to-watch' : 'watching' })}
-              >
-                <Icon name={entry.status === 'watching' ? 'check' : 'next'} size={18} />
-                <Swap on={entry.status}>{entry.status === 'watching' ? verb.doing : `Start ${verb.doing.toLowerCase()}`}</Swap>
-              </button>
-            )
           )}
           {!seen && (
             <button
@@ -219,10 +208,15 @@ export function Detail(props: DetailProps) {
               {verb.done}
             </button>
           )}
-          {seen && (
-            <button type="button" className="btn" onClick={() => turnOver()}>
-              <Icon name="turn" size={18} />
-              <Swap on={turned ? 'back' : 'front'}>{turned ? 'See the poster' : 'See what you wrote'}</Swap>
+          {entry && !seen && (
+            <button
+              type="button"
+              className="btn"
+              aria-pressed={entry.status === 'watching'}
+              onClick={() => void onSave({ status: entry.status === 'watching' ? 'to-watch' : 'watching' })}
+            >
+              <Icon of={entry.status === 'watching' ? Check : media.type === 'book' ? BookOpen : Play} size={18} />
+              <Swap on={entry.status}>{entry.status === 'watching' ? verb.doing : `Start ${verb.doing.toLowerCase()}`}</Swap>
             </button>
           )}
           {entry && (
@@ -297,7 +291,7 @@ export function Detail(props: DetailProps) {
         <footer className="about-part facts">
           {looking ? 'Looking up the rest.' : link && (
             <a href={link.url} target="_blank" rel="noreferrer">
-              Look it up <Icon name="external" size={14} />
+              Look it up <Icon of={ArrowSquareOut} size={14} />
             </a>
           )}
         </footer>

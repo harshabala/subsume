@@ -75,7 +75,7 @@
 }
 
 .card-turn:active {
-  transform: translateX(-50%) scale(0.93);
+  transform: translateX(-50%) scale(0.95);
   transition-duration: var(--t-press);
 }
 
@@ -202,6 +202,11 @@
   transform: translateX(calc((1 - var(--open)) * (28px + var(--late) * 200px)));
 }
 
+/* Credits and scores can come in after the rest. They fade into place. */
+.about-part {
+  animation: appear var(--t-enter) var(--ease-out);
+}
+
 .about-part:nth-child(2) {
   --late: 0.06;
 }
@@ -230,6 +235,11 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-sm);
+}
+
+/* On its own it has no edge to show, so its words line up with the rest. */
+.about .actions > .btn--quiet:first-child {
+  margin-inline-start: calc(-1 * var(--spacing-md));
 }
 
 .story {
@@ -266,7 +276,10 @@
   --name-w: 8.5rem;
   --score-w: 4rem;
   position: relative;
-  margin-bottom: var(--spacing-md);
+}
+
+.world + .facts {
+  margin-top: var(--spacing-md);
 }
 
 .world-row {

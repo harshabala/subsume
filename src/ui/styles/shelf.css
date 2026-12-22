@@ -188,11 +188,7 @@
 }
 
 .caption > * {
-  animation: settle var(--t-enter) var(--ease-out) backwards;
-}
-
-.caption > :nth-child(n + 3) {
-  animation-delay: 50ms;
+  animation: settle var(--t-move) var(--ease-out) backwards;
 }
 
 @keyframes settle {
