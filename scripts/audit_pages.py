@@ -425,9 +425,9 @@ def main():
             goto_page(ui, base, "stats")
             ms = wait_ready(ui, ".stats, .empty-state")
             stats_text = ui.inner_text("body")
-            meta = ui.evaluate("() => Array.from(document.querySelectorAll('.stats-meta-item')).map(e => e.innerText.replace(/\\n/g,' '))")
-            pages_shown = ui.evaluate("() => Array.from(document.querySelectorAll('.stats-book-stat')).map(e => e.innerText.replace(/\\n/g,' '))")
-            genres = ui.evaluate("() => Array.from(document.querySelectorAll('.stats-genre-row')).map(e => e.innerText.replace(/\\n/g,' '))")
+            meta = ui.evaluate("() => Array.from(document.querySelectorAll('.stats > .figures .figure')).map(e => e.innerText.replace(/\\n/g,' '))")
+            pages_shown = ui.evaluate("() => Array.from(document.querySelectorAll('.stats section .figure')).map(e => e.innerText.replace(/\\n/g,' '))")
+            genres = ui.evaluate("() => Array.from(document.querySelectorAll('.stats .bar')).map(e => e.innerText.replace(/\\n/g,' '))")
             watched = [v for v in lib if v["library"]["status"] == "watched"]
             results["stats"] = dict(meta=meta, book_panel=pages_shown, genres=genres, watched=len(watched))
             record("stats", "all", **page_generic("stats", ms))

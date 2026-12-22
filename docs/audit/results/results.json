@@ -1,20 +1,20 @@
 {
- "generatedAt": "2026-11-29 00:21:30",
+ "generatedAt": "2026-12-22 10:03:58",
  "pages": {
   "onboarding": {
    "all": {
-    "ready_ms": 278,
+    "ready_ms": 438,
     "bad_text": [],
-    "chars": 687,
+    "chars": 589,
     "unstubbed_requests": 6
    }
   },
   "library": {
    "all": {
     "cards": 39,
-    "ready_ms": 637,
+    "ready_ms": 195,
     "bad_text": [],
-    "chars": 4304
+    "chars": 3843
    }
   },
   "home": {
@@ -25,10 +25,10 @@
      "tv": 1,
      "book": 6
     },
-    "hero": "NO. 001\nMidnight's Children\n\nWritten by Salman Rushdie\n\n\"Audit reflection.\"\nREFLECT\nARCHIVE",
-    "ready_ms": 181,
+    "hero": "Midnight's Children\n\nBy Salman Rushdie\n\nBook\n1981\n\nAudit reflection.\nReflect again\nDetails",
+    "ready_ms": 103,
     "bad_text": [],
-    "chars": 1962
+    "chars": 1612
    }
   },
   "recommendations": {
@@ -40,16 +40,16 @@
      "book": 2
     },
     "hero": null,
-    "ready_ms": 115,
+    "ready_ms": 66,
     "bad_text": [],
-    "chars": 1367
+    "chars": 1336
    }
   },
   "stats": {
    "all": {
-    "ready_ms": 78,
+    "ready_ms": 61,
     "bad_text": [],
-    "chars": 830
+    "chars": 628
    }
   },
   "people": {
@@ -57,19 +57,19 @@
     "cards": [
      {
       "title": "Arundhati Roy",
-      "text": "AR\nArundhati Roy\nAUTHOR\n50 works",
+      "text": "AR\nArundhati Roy\nAuthor, 50 titles",
       "imgs": [],
       "placeholder": false
      },
      {
       "title": "Kalki",
-      "text": "K\nKalki\nAUTHOR\n50 works",
+      "text": "K\nKalki\nAuthor, 50 titles",
       "imgs": [],
       "placeholder": false
      },
      {
       "title": "Mohanlal",
-      "text": "Mohanlal\nACTOR\n5 archive records",
+      "text": "Mohanlal\nActor, 5 titles",
       "imgs": [
        {
         "src": "https://image.tmdb.org/t/p/w300_and_h450_bestv2/qQLZgSwskFW7VxSVfyZMV933jUU.jpg",
@@ -80,7 +80,7 @@
      },
      {
       "title": "Cheran",
-      "text": "Cheran\nDIRECTOR\n1 archive record",
+      "text": "Cheran\nDirector, 1 title",
       "imgs": [
        {
         "src": "https://image.tmdb.org/t/p/w300_and_h450_bestv2/nCZmkDoFuBqKs3IbkXJ7qmRcHTW.jpg",
@@ -91,7 +91,7 @@
      },
      {
       "title": "Mammootty",
-      "text": "Mammootty\nACTOR\n2 archive records",
+      "text": "Mammootty\nActor, 2 titles",
       "imgs": [
        {
         "src": "https://image.tmdb.org/t/p/w300_and_h450_bestv2/c5ewp9XtDIOwK5QWhwA7TD0GzqO.jpg",
@@ -102,7 +102,7 @@
      },
      {
       "title": "Gautham Vasudev Menon",
-      "text": "Gautham Vasudev Menon\nDIRECTOR\n2 archive records",
+      "text": "Gautham Vasudev Menon\nDirector, 2 titles",
       "imgs": [
        {
         "src": "https://image.tmdb.org/t/p/w300_and_h450_bestv2/qOFycWPpr3Hi4kVXKWnTTKCAnGk.jpg",
@@ -113,7 +113,7 @@
      },
      {
       "title": "Kamal Haasan",
-      "text": "Kamal Haasan\nACTOR\n4 archive records",
+      "text": "Kamal Haasan\nActor, 4 titles",
       "imgs": [
        {
         "src": "https://image.tmdb.org/t/p/w300_and_h450_bestv2/17zscZgz4wOlGDd3Gziw4YbI3G.jpg",
@@ -124,7 +124,7 @@
      },
      {
       "title": "Mani Ratnam",
-      "text": "Mani Ratnam\nDIRECTOR\n3 archive records",
+      "text": "Mani Ratnam\nDirector, 3 titles",
       "imgs": [
        {
         "src": "https://image.tmdb.org/t/p/w300_and_h450_bestv2/iXRdku91Hp8nHSL3uWxnInxN6TH.jpg",
@@ -135,7 +135,7 @@
      },
      {
       "title": "Tom Cruise",
-      "text": "Tom Cruise\nACTOR\n2 archive records",
+      "text": "Tom Cruise\nActor, 2 titles",
       "imgs": [
        {
         "src": "https://image.tmdb.org/t/p/w300_and_h450_bestv2/3mShHjSQR7NXOVbdTu5rT2Qd0MN.jpg",
@@ -146,7 +146,7 @@
      },
      {
       "title": "Satyajit Ray",
-      "text": "Satyajit Ray\nDIRECTOR\n2 archive records",
+      "text": "Satyajit Ray\nDirector, 2 titles",
       "imgs": [
        {
         "src": "https://image.tmdb.org/t/p/w300_and_h450_bestv2/qP5mjuc3dL8n9c1zeY4W6L2w38L.jpg",
@@ -156,35 +156,35 @@
       "placeholder": false
      }
     ],
-    "ready_ms": 230,
+    "ready_ms": 102,
     "bad_text": [],
-    "chars": 601
+    "chars": 594
    }
   },
   "alerts": {
    "all": {
-    "text": "Subsume\nARCHIVE\nDISCOVERY\nSETTINGS\nSEARCH\nRECOMMENDATIONS\nNOW SHOWING\nCREATORS\nALERTS\nPremiere Alerts\n\nSet a programme of genres, platforms, keywords, or book authors. We will notify you when new screen releases or matching books appear.\n\nCREATE ALERT\nAudit book alert\n\nBooks · \"Intermezzo\" · author: \"Rooney\"\n\nLAST CHECKED: NEVER\n\nACTIVE\nDELETE\nAudit series alert\n\nSeries · \"dark\"\n\nLAST CHECKED: NEVER\n\nACTIVE\nDELETE\nAudit film alert\n\nFilm · \"night\"\n\nLAST CHECKED: NEVER\n\nACTIVE\nDELETE",
-    "ready_ms": 189,
+    "text": "Subsume\nDiscovery\nArchive\nSearch\nRecommendations\nNow Showing\nCreators\nStats\nAlerts\nSettings\nPremiere Alerts\n\nName what you are waiting for. A notification arrives when it does.\n\nNew alert\nAudit book alert\n\nBooks, title has “Intermezzo”, by “Rooney”\n\nLast checked never\n\nOn\nDelete\nAudit series alert\n\nSeries, title has “dark”\n\nLast checked never\n\nOn\nDelete\nAudit film alert\n\nFilm, title has “night”\n\nLast checked never\n\nOn\nDelete",
+    "ready_ms": 57,
     "bad_text": [],
-    "chars": 486
+    "chars": 428
    }
   },
   "new-releases": {
    "all": {
-    "ready_ms": 94,
+    "ready_ms": 58,
     "bad_text": [],
-    "chars": 436,
+    "chars": 278,
     "unstubbed_requests": 0,
-    "text": "Subsume\nARCHIVE\nDISCOVERY\nSETTINGS\nSEARCH\nRECOMMENDATIONS\nNOW SHOWING\nCREATORS\nCATALOGUE NO. 03 · HISTORIC THEATRE PROGRAMME\nNow Showing\n\nArchival calendar of trending acquisitions and contemporary releases across global auditoriums.\n\nFilms\nSeries\nOPTIONAL CATALOGUE KEY\nNow Showing needs a TMDb key\n\nNew film and series releases come from TMDb. Add a free TMDb key in Settings to see them. Your journal works without it.\n\nOPEN SETTINGS"
+    "text": "Subsume\nDiscovery\nArchive\nSearch\nRecommendations\nNow Showing\nCreators\nStats\nAlerts\nSettings\nNow Showing\n\nNew films and series, from TMDb.\n\nFilms\nSeries\nNow Showing needs a TMDb key\n\nNew releases come from TMDb. The key is free, and your journal works without one.\n\nOpen Settings"
    }
   },
   "settings": {
    "all": {
-    "ready_ms": 121,
+    "ready_ms": 63,
     "bad_text": [],
-    "chars": 785,
-    "unstubbed_requests": 3,
-    "text": "Subsume\nARCHIVE\nDISCOVERY\nSETTINGS\nSEARCH\nRECOMMENDATIONS\nNOW SHOWING\nCREATORS\nSETTINGS\nSettings\n\nChoose a category below. Each section explains what it controls, with no jargon without a plain description.\n\nLook & atmosphere\nTaste & platforms\nDiscovery sources\nAPI keys\nAI curator\nBrowsing & overlays\nBackup & sync\nDiagnostics\n\nTheme (dark, light, or system) and colour atmosphere presets. Changes preview immediately; use Save settings at the bottom to keep them.\n\nLook & atmosphere\nTHEME\nCinema Black\nWhite Canvas\nSystem\n\nPreview updates immediately. Save settings to keep your choice.\n\nCOLOR ACCE"
+    "chars": 326,
+    "unstubbed_requests": 0,
+    "text": "Subsume\nDiscovery\nArchive\nSearch\nRecommendations\nNow Showing\nCreators\nStats\nAlerts\nSettings\nSettings\nAppearance\nTaste\nDiscovery\nAPI keys\nAI curator\nBrowsing\nYour data\nDiagnostics\n\nYou see a change at once. Save it to keep it.\n\nTheme\nCinema Black\nWhite Canvas\nSystem\nColour\nRosso\nSunset Boulevard\nCannes Emerald\nMidnight French"
    }
   }
  },
@@ -204,7 +204,7 @@
     ],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 654
+    "ready_ms": 351
    },
    "search": {
     "saved": true,
@@ -213,7 +213,7 @@
     "wrong": [],
     "images_failed": 0,
     "results": 1,
-    "ready_ms": 153
+    "ready_ms": 109
    }
   },
   "seed_pather_panchali": {
@@ -231,7 +231,7 @@
     ],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 195
+    "ready_ms": 157
    },
    "search": {
     "saved": true,
@@ -240,7 +240,7 @@
     "wrong": [],
     "images_failed": 0,
     "results": 1,
-    "ready_ms": 123
+    "ready_ms": 105
    }
   },
   "seed_charulata": {
@@ -258,7 +258,7 @@
     ],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 183
+    "ready_ms": 156
    },
    "search": {
     "saved": true,
@@ -267,7 +267,7 @@
     "wrong": [],
     "images_failed": 0,
     "results": 1,
-    "ready_ms": 118
+    "ready_ms": 104
    },
    "home": {
     "shown": true,
@@ -297,7 +297,7 @@
     ],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 194
+    "ready_ms": 167
    },
    "search": {
     "saved": true,
@@ -306,7 +306,7 @@
     "wrong": [],
     "images_failed": 0,
     "results": 1,
-    "ready_ms": 109
+    "ready_ms": 104
    }
   },
   "seed_kireedam": {
@@ -324,7 +324,7 @@
     ],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 210
+    "ready_ms": 154
    },
    "search": {
     "saved": true,
@@ -333,7 +333,7 @@
     "wrong": [],
     "images_failed": 0,
     "results": 1,
-    "ready_ms": 107
+    "ready_ms": 104
    }
   },
   "seed_spadikam": {
@@ -351,7 +351,7 @@
     ],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 197
+    "ready_ms": 132
    },
    "search": {
     "saved": true,
@@ -360,7 +360,7 @@
     "wrong": [],
     "images_failed": 0,
     "results": 1,
-    "ready_ms": 107
+    "ready_ms": 105
    },
    "home": {
     "shown": true,
@@ -390,7 +390,7 @@
     ],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 168
+    "ready_ms": 162
    },
    "search": {
     "saved": true,
@@ -399,7 +399,7 @@
     "wrong": [],
     "images_failed": 0,
     "results": 1,
-    "ready_ms": 106
+    "ready_ms": 105
    }
   },
   "seed_iruvar": {
@@ -417,7 +417,7 @@
     ],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 359
+    "ready_ms": 172
    },
    "search": {
     "saved": true,
@@ -426,7 +426,7 @@
     "wrong": [],
     "images_failed": 0,
     "results": 1,
-    "ready_ms": 112
+    "ready_ms": 105
    }
   },
   "seed_vikram": {
@@ -444,7 +444,7 @@
     ],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 173
+    "ready_ms": 149
    },
    "search": {
     "saved": true,
@@ -453,7 +453,7 @@
     "wrong": [],
     "images_failed": 0,
     "results": 1,
-    "ready_ms": 120
+    "ready_ms": 105
    },
    "home": {
     "shown": true,
@@ -483,7 +483,7 @@
     ],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 238
+    "ready_ms": 137
    },
    "search": {
     "saved": true,
@@ -492,7 +492,7 @@
     "wrong": [],
     "images_failed": 0,
     "results": 1,
-    "ready_ms": 108
+    "ready_ms": 106
    }
   },
   "seed_meiyazhagan": {
@@ -510,7 +510,7 @@
     ],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 192
+    "ready_ms": 145
    },
    "search": {
     "saved": true,
@@ -519,7 +519,7 @@
     "wrong": [],
     "images_failed": 0,
     "results": 1,
-    "ready_ms": 118
+    "ready_ms": 104
    }
   },
   "seed_parasite": {
@@ -537,7 +537,7 @@
     ],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 162
+    "ready_ms": 155
    },
    "search": {
     "saved": true,
@@ -546,7 +546,7 @@
     "wrong": [],
     "images_failed": 0,
     "results": 1,
-    "ready_ms": 120
+    "ready_ms": 106
    },
    "home": {
     "shown": true,
@@ -576,7 +576,7 @@
     ],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 162
+    "ready_ms": 152
    },
    "search": {
     "saved": true,
@@ -585,7 +585,7 @@
     "wrong": [],
     "images_failed": 0,
     "results": 1,
-    "ready_ms": 113
+    "ready_ms": 104
    }
   },
   "seed_everything_everywhere": {
@@ -603,7 +603,7 @@
     ],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 186
+    "ready_ms": 150
    },
    "search": {
     "saved": true,
@@ -612,7 +612,7 @@
     "wrong": [],
     "images_failed": 0,
     "results": 1,
-    "ready_ms": 109
+    "ready_ms": 105
    }
   },
   "seed_free_solo": {
@@ -630,7 +630,7 @@
     ],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 194
+    "ready_ms": 162
    },
    "search": {
     "saved": true,
@@ -639,7 +639,7 @@
     "wrong": [],
     "images_failed": 0,
     "results": 1,
-    "ready_ms": 107
+    "ready_ms": 106
    },
    "home": {
     "shown": true,
@@ -669,7 +669,7 @@
     ],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 176
+    "ready_ms": 164
    },
    "search": {
     "saved": true,
@@ -678,7 +678,7 @@
     "wrong": [],
     "images_failed": 0,
     "results": 1,
-    "ready_ms": 107
+    "ready_ms": 105
    }
   },
   "synth_film_no_poster": {
@@ -703,7 +703,7 @@
     ],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 181
+    "ready_ms": 149
    },
    "search": {
     "saved": true,
@@ -716,7 +716,7 @@
     "wrong": [],
     "images_failed": 0,
     "results": 1,
-    "ready_ms": 104
+    "ready_ms": 105
    }
   },
   "synth_film_dead_poster": {
@@ -738,7 +738,7 @@
     ],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 362
+    "ready_ms": 183
    },
    "search": {
     "saved": true,
@@ -750,7 +750,7 @@
     "wrong": [],
     "images_failed": 0,
     "results": 1,
-    "ready_ms": 106
+    "ready_ms": 105
    },
    "recommendations": {
     "shown": true,
@@ -774,7 +774,7 @@
     "missing": [],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 348
+    "ready_ms": 160
    },
    "search": {
     "saved": true,
@@ -799,7 +799,7 @@
     "missing": [],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 275
+    "ready_ms": 154
    },
    "search": {
     "saved": true,
@@ -808,7 +808,7 @@
     "wrong": [],
     "images_failed": 0,
     "results": 1,
-    "ready_ms": 104
+    "ready_ms": 105
    }
   },
   "tv_money_heist": {
@@ -824,7 +824,7 @@
     "missing": [],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 356
+    "ready_ms": 163
    },
    "search": {
     "saved": true,
@@ -855,7 +855,7 @@
     "missing": [],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 362
+    "ready_ms": 129
    },
    "search": {
     "saved": true,
@@ -864,7 +864,7 @@
     "wrong": [],
     "images_failed": 0,
     "results": 1,
-    "ready_ms": 108
+    "ready_ms": 104
    }
   },
   "tv_twin_peaks": {
@@ -880,7 +880,7 @@
     "missing": [],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 209
+    "ready_ms": 154
    },
    "search": {
     "saved": true,
@@ -889,7 +889,7 @@
     "wrong": [],
     "images_failed": 0,
     "results": 1,
-    "ready_ms": 105
+    "ready_ms": 107
    }
   },
   "tv_severance": {
@@ -905,7 +905,7 @@
     "missing": [],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 245
+    "ready_ms": 159
    },
    "search": {
     "saved": true,
@@ -914,7 +914,7 @@
     "wrong": [],
     "images_failed": 0,
     "results": 1,
-    "ready_ms": 112
+    "ready_ms": 104
    },
    "home": {
     "shown": true,
@@ -942,7 +942,7 @@
     "missing": [],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 260
+    "ready_ms": 150
    },
    "search": {
     "saved": true,
@@ -951,7 +951,7 @@
     "wrong": [],
     "images_failed": 0,
     "results": 1,
-    "ready_ms": 106
+    "ready_ms": 105
    }
   },
   "tv_fleabag": {
@@ -967,7 +967,7 @@
     "missing": [],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 160
+    "ready_ms": 153
    },
    "search": {
     "saved": true,
@@ -976,7 +976,7 @@
     "wrong": [],
     "images_failed": 0,
     "results": 1,
-    "ready_ms": 104
+    "ready_ms": 105
    }
   },
   "book_the_great_gatsby": {
@@ -992,7 +992,7 @@
     "missing": [],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 313
+    "ready_ms": 190
    },
    "search": {
     "saved": true,
@@ -1001,7 +1001,7 @@
     "wrong": [],
     "images_failed": 0,
     "results": 16,
-    "ready_ms": 105
+    "ready_ms": 103
    }
   },
   "book_pride_and_prejudice": {
@@ -1021,7 +1021,7 @@
     ],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 281
+    "ready_ms": 247
    },
    "search": {
     "saved": true,
@@ -1032,7 +1032,7 @@
     "wrong": [],
     "images_failed": 0,
     "results": 19,
-    "ready_ms": 103
+    "ready_ms": 104
    }
   },
   "book_norwegian_wood": {
@@ -1055,7 +1055,7 @@
     ],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 415
+    "ready_ms": 164
    },
    "search": {
     "saved": true,
@@ -1067,7 +1067,13 @@
     "wrong": [],
     "images_failed": 0,
     "results": 12,
-    "ready_ms": 104
+    "ready_ms": 103
+   },
+   "home": {
+    "shown": true,
+    "missing": [],
+    "wrong": [],
+    "images_failed": 0
    }
   },
   "book_cien_años_de_soledad": {
@@ -1083,7 +1089,7 @@
     "missing": [],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 516
+    "ready_ms": 159
    },
    "search": {
     "saved": true,
@@ -1118,7 +1124,7 @@
     ],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 406
+    "ready_ms": 163
    },
    "search": {
     "saved": true,
@@ -1129,7 +1135,7 @@
     "wrong": [],
     "images_failed": 0,
     "results": 20,
-    "ready_ms": 110
+    "ready_ms": 105
    },
    "home": {
     "shown": true,
@@ -1151,7 +1157,7 @@
     "missing": [],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 309
+    "ready_ms": 158
    },
    "search": {
     "saved": true,
@@ -1160,7 +1166,7 @@
     "wrong": [],
     "images_failed": 0,
     "results": 18,
-    "ready_ms": 109
+    "ready_ms": 105
    },
    "home": {
     "shown": true,
@@ -1185,7 +1191,7 @@
     ],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 331
+    "ready_ms": 155
    },
    "search": {
     "saved": true,
@@ -1214,7 +1220,7 @@
     ],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 394
+    "ready_ms": 150
    },
    "search": {
     "saved": true,
@@ -1247,7 +1253,7 @@
     "missing": [],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 480
+    "ready_ms": 188
    },
    "search": {
     "saved": true,
@@ -1280,7 +1286,7 @@
     "missing": [],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 893
+    "ready_ms": 154
    },
    "search": {
     "saved": true,
@@ -1289,7 +1295,7 @@
     "wrong": [],
     "images_failed": 0,
     "results": 2,
-    "ready_ms": 105
+    "ready_ms": 104
    },
    "recommendations": {
     "shown": true,
@@ -1318,7 +1324,7 @@
     ],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 653
+    "ready_ms": 185
    },
    "search": {
     "saved": true,
@@ -1330,7 +1336,7 @@
     "wrong": [],
     "images_failed": 0,
     "results": 2,
-    "ready_ms": 115
+    "ready_ms": 104
    },
    "home": {
     "shown": true,
@@ -1354,7 +1360,7 @@
     "missing": [],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 247
+    "ready_ms": 160
    },
    "search": {
     "saved": true,
@@ -1363,13 +1369,7 @@
     "wrong": [],
     "images_failed": 0,
     "results": 20,
-    "ready_ms": 112
-   },
-   "home": {
-    "shown": true,
-    "missing": [],
-    "wrong": [],
-    "images_failed": 0
+    "ready_ms": 104
    }
   },
   "book_chemmeen": {
@@ -1387,7 +1387,7 @@
     ],
     "wrong": [],
     "images_failed": 0,
-    "ready_ms": 265
+    "ready_ms": 165
    },
    "search": {
     "saved": true,
@@ -1398,7 +1398,7 @@
     "wrong": [],
     "images_failed": 0,
     "results": 16,
-    "ready_ms": 108
+    "ready_ms": 104
    }
   },
   "book_zzqxv_unmatched_page_candidate": {
@@ -1658,18 +1658,20 @@
  ],
  "stats": {
   "meta": [
-   "26 experienced",
-   "5 hrs on screen (unknown for 12 titles)",
-   "8 books",
-   "7.0 avg rating"
+   "finished 26",
+   "hrs on screen (unknown for 12 titles) 5",
+   "average rating 7.0"
   ],
   "book_panel": [
-   "8 finished",
-   "0 currently reading",
-   "0 did not finish",
-   "1,626 pages among them (unknown for 3 titles)"
+   "finished 8",
+   "currently reading 0",
+   "did not finish 0",
+   "pages among them (unknown for 3 titles) 1,626"
   ],
   "genres": [
+   "Films 12 titles",
+   "Series 6 titles",
+   "Books 8 titles",
    "Drama 13 titles",
    "Fiction 5 titles",
    "History 4 titles",
@@ -1680,13 +1682,14 @@
  },
  "page_errors": [],
  "console_errors": [
+  "ui: [Subsume] Discovery feed failed Error: The live feed came back empty.\n    at Qt (chrome-extension://ehbkfdgpbemaimepgeeflenhbbpgokoj/ui/assets/ui-jCJG5dy1.js:1:26709)\n    at async chrome-extension://ehbkfdgpbemaimepgeeflenhbbpgokoj/ui/assets/ui-jCJG5dy1.js:1:27059\n    at async Promise.all (index 4)",
   "ui: Failed to load resource: the server responded with a status of 404 (Not Found)",
   "ui: Failed to load resource: the server responded with a status of 404 (Not Found)",
   "ui: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "ui: [Subsume] Discovery feed failed Error: The live feed came back empty.\n    at Qt (chrome-extension://ehbkfdgpbemaimepgeeflenhbbpgokoj/ui/assets/ui-jCJG5dy1.js:1:26709)\n    at async chrome-extension://ehbkfdgpbemaimepgeeflenhbbpgokoj/ui/assets/ui-jCJG5dy1.js:1:27059\n    at async Promise.all (index 4)",
   "ui: Failed to load resource: the server responded with a status of 404 (Not Found)"
  ],
  "unstubbed_requests": [
-  "https://api.trakt.tv/movies/trending?limit=1",
   "https://api.trakt.tv/movies/trending?limit=10",
   "https://api.trakt.tv/search/movie?query=96&limit=10",
   "https://api.trakt.tv/search/movie?query=Audit%20Fixture%20Film%20With%20Dead%20Poster&limit=10",
@@ -1750,7 +1753,6 @@
   "https://api.tvmaze.com/search/shows?q=Spadikam",
   "https://api.tvmaze.com/search/shows?q=Twin%20Peaks",
   "https://api.tvmaze.com/search/shows?q=Vikram",
-  "https://api.tvmaze.com/shows/1",
   "https://openlibrary.org/search.json?q=Arundhati%20Roy&limit=8&fields=key,title,subtitle,author_name,author_key,first_publish_year,cover_i,cover_edition_key,edition_count,isbn,subject,language,number_of_pages_median,publisher,first_sentence",
   "https://openlibrary.org/search.json?q=Fiction&limit=8&fields=key,title,subtitle,author_name,author_key,first_publish_year,cover_i,cover_edition_key,edition_count,isbn,subject,language,number_of_pages_median,publisher,first_sentence",
   "https://openlibrary.org/search.json?q=Kalki%20Kirushnamoorthy&limit=8&fields=key,title,subtitle,author_name,author_key,first_publish_year,cover_i,cover_edition_key,edition_count,isbn,subject,language,number_of_pages_median,publisher,first_sentence",
@@ -1765,8 +1767,7 @@
   "https://openlibrary.org/search.json?q=author%3A%22Salman%20Rushdie%22&limit=4&fields=key,title,subtitle,author_name,author_key,first_publish_year,cover_i,cover_edition_key,edition_count,isbn,subject,language,number_of_pages_median,publisher,first_sentence",
   "https://openlibrary.org/search.json?q=key%3A%2Fworks%2FOL2714378W&limit=1&fields=key,title,subtitle,author_name,author_key,first_publish_year,cover_i,cover_edition_key,edition_count,isbn,subject,language,number_of_pages_median,publisher,first_sentence",
   "https://openlibrary.org/works/OL2714378W.json",
-  "https://openlibrary.org/works/OL2714378W/editions.json?limit=25",
-  "https://query.wikidata.org/sparql?query=SELECT%20%3Fitem%20WHERE%20%7B%20%3Fitem%20wdt%3AP31%20wd%3AQ11424%20%7D%20LIMIT%201&format=json"
+  "https://openlibrary.org/works/OL2714378W/editions.json?limit=25"
  ],
  "images_failed_requests": [
   "https://image.tmdb.org/t/p/w500/DEADIMG.jpg"

@@ -3,6 +3,7 @@ import { creatorLine } from '@/shared/creator';
 import type { EmotionalSpectrum } from '@/shared/emotions';
 import { sendMessage } from '@/shared/messages';
 import { MessageType, type LibraryItem, type LibraryStatus, type MediaItem } from '@/shared/types';
+import { mediumLabel } from '@/shared/productCopy';
 import { yearOrUnknown } from '@/shared/year';
 import { formatUserError } from '../utils/formatUserError';
 import { formatDate } from '../lib/formatDate';
@@ -177,6 +178,7 @@ function Facts({ media }: { media: MediaItem }) {
   const rottenTomatoes = score('rt');
   return (
     <p className="media-card-meta">
+      <span>{mediumLabel(media.type)}</span>
       <span>{yearOrUnknown(media.year)}</span>
       {media.runtimeMinutes ? (
         <span className="detail-runtime">{media.runtimeMinutes} min</span>

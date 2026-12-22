@@ -190,7 +190,11 @@
 }
 
 .subsume-btn {
+  display: inline-flex;
   flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
   min-height: var(--control-h);
   padding: 0 var(--spacing-lg);
   background: none;

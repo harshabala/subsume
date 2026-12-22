@@ -38,7 +38,7 @@ describe('AuteurScreenplayDock (dock.ts)', () => {
     const shadow = dock.shadow!;
     const pill = shadow.querySelector('.dock-toggle-btn');
     expect(pill).not.toBeNull();
-    expect(pill?.textContent).toContain('✦ Reflection dock');
+    expect(pill?.textContent).toContain('Reflection dock');
     expect(shadow.querySelector('.dock-card')).toBeNull();
   });
 

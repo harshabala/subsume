@@ -79,7 +79,8 @@ behind `@media (hover: hover)`. With reduced motion, movement goes and short fad
 | `PageHeader` | A title and at most one sentence |
 
 Page overlays (hover card, dock, plaques) live in closed shadow roots and use the same tokens through
-[`src/shared/shadowTokens.ts`](./src/shared/shadowTokens.ts).
+[`src/shared/shadowTokens.ts`](./src/shared/shadowTokens.ts). They are always Cinema Black, whatever the theme, so
+they read as Subsume and never as part of someone else's page.
 
 ## What the check enforces
 

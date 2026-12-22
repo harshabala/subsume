@@ -191,7 +191,7 @@ export class AuteurScreenplayDock {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'dock-toggle-btn';
-    btn.textContent = '✦ Reflection dock';
+    btn.textContent = 'Reflection dock';
     btn.setAttribute('aria-expanded', 'false');
     btn.setAttribute('aria-label', 'Open reflection dock');
     btn.addEventListener('click', this.boundOnToggle!);
